@@ -10,9 +10,9 @@ ac_add_options --disable-dbus
 ac_add_options --disable-profiling
 ac_add_options --disable-dmd # dark matter detector
 ac_add_options --without-wasm-sandboxed-libraries # need clang wasi
+ac_add_options --disable-cargo-incremental
 
-# TODO: cairo-gtk3-x11-wayland or separate cairo-gtk3-wayland-only
-ac_add_options --enable-default-toolkit=cairo-gtk3-x11-only
+ac_add_options --enable-default-toolkit=cairo-gtk3-wayland-only
 ac_add_options --enable-bootstrap=-clang # only use our clang
 ac_add_options --disable-release # todo enable later
 ac_add_options --with-system-nspr

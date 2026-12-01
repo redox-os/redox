@@ -8,6 +8,7 @@ branch = "redox-150"
 shallow_clone = true
 [build]
 template = "custom"
+compiler = "no-lto"
 dependencies = [
     "libffi",
     "freetype2",
@@ -15,18 +16,16 @@ dependencies = [
     "pango",
     "libxkbcommon",
     "libice",
-    "mesa-x11",
+    "mesa",
     "nspr",
-    "libxrandr",
-    "libsm",
 # TODO: Should separate clang library and runtime 
     "clang21",
     # "nss-nspr",
     # "startup-notification",
     "zlib",
     # "ffmpeg6",
-    # "expat",
-    # "libepoxy",
+    "expat",
+    "libepoxy",
     # "pipewire",
 ]
 script = """
