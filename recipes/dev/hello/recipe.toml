@@ -1,0 +1,9 @@
+[package]
+description = "The GNU Hello program produces a familiar, friendly greeting"
+
+[source]
+tar = "http://ftp.gnu.org/gnu/hello/hello-2.12.3.tar.gz"
+blake3 = "ebf3e43242323dc98a30a84efe59774e896cd1cb14e953743f00f8af7e9c212f"
+
+[build]
+template = "configure"
