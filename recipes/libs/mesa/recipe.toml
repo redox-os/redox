@@ -12,13 +12,16 @@ dependencies = [
     "expat",
     "libdrm",
     "liborbital",
+    "libwayland",
     "llvm21",
+    "wayland-protocols",
     "zlib",
     # disabled, see https://gitlab.redox-os.org/redox-os/redox/-/work_items/1883
     # "libglvnd",
 ]
 dev-dependencies = [
     "llvm21.dev",
+    "host:libwayland",
 ]
 script = """
 DYNAMIC_INIT
@@ -30,7 +33,7 @@ export LDFLAGS+=" -lorbital"
 
 if [ "${COOKBOOK_DYNAMIC}" = "1" ]; then
     # TODO: Fix wayland-scanner and enable wayland platform
-    COOKBOOK_MESON_FLAGS+=(-Dshared-llvm=enabled -Degl=enabled -Dplatforms=redox -Dvulkan-drivers=swrast)
+    COOKBOOK_MESON_FLAGS+=(-Dshared-llvm=enabled -Degl=enabled -Dplatforms=redox,wayland -Dvulkan-drivers=swrast)
 else
     # No vulkan, lavapipe or EGL which is strictly requires shared library support
     COOKBOOK_MESON_FLAGS+=(-Dshared-llvm=disabled -Dshared-glapi=disabled -Dgbm=disabled -Dplatforms=)
