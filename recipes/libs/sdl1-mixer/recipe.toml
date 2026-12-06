@@ -17,6 +17,7 @@ dependencies = [
     "sdl1",
 ]
 template = "custom"
+compiler = "no-lto"
 script = """
 DYNAMIC_INIT
 export LIBS="-lvorbis -logg"

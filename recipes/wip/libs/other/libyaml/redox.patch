@@ -1,0 +1,12 @@
+diff -ruwN source/configure source-new/configure
+--- source/configure	2020-06-01 21:34:55.000000000 +0000
++++ source-new/configure	2026-12-05 05:53:03.943215325 +0000
+@@ -10983,7 +10983,7 @@
+   ;;
+ 
+ # This must be glibc/ELF.
+-linux* | k*bsd*-gnu | kopensolaris*-gnu | gnu*)
++linux* | k*bsd*-gnu | kopensolaris*-gnu | gnu* | redox*)
+   version_type=linux # correct to gnu/linux during the next big refactor
+   need_lib_prefix=no
+   need_version=no

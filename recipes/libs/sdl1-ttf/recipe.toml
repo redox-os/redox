@@ -11,6 +11,7 @@ script = """
 
 [build]
 template = "custom"
+compiler = "no-lto"
 dependencies = [
     "sdl1",
     "liborbital",

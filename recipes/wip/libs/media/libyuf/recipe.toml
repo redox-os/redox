@@ -1,7 +1,16 @@
 [source]
 git = "https://chromium.googlesource.com/libyuv/libyuv"
-branch = "stable"
+rev = "a149f275" # version 1986
 shallow_clone = true
 
 [build]
-template = "cmake"
+template = "custom"
+script = """
+DYNAMIC_INIT
+cookbook_cmake
+if [ "${COOKBOOK_DYNAMIC}" = "1" ]; then
+   rm "${COOKBOOK_STAGE}"/usr/lib/libyuv.a
+else
+   rm "${COOKBOOK_STAGE}"/usr/lib/libyuv.so
+fi
+"""
