@@ -1,6 +1,7 @@
 #TODO wayland only
 [source]
 tar = "https://archive.mesa3d.org/demos/mesa-demos-9.0.0.tar.xz"
+blake3 = "eef628aebdaa65d3bb1078bb6d6bdd7685c41fb67674e7f7b0e1e15f10433240"
 patches = [
     "redox.patch"
 ]
@@ -9,13 +10,25 @@ template = "meson"
 dependencies = [
     "freeglut",
     "mesa",
-    #this is possible, but demos remain using wayland (freeglut)
-    #"mesa-x11",
     "wayland-protocols",
     "libdecor",
+    "libvulkan",
 ]
 dev-dependencies = [
     "libstdcxx",
+    "host:libwayland",
+    "host:glslang",
+]
+mesonflags = [
+    "-Dx11=disabled",
+    "-Dwayland=enabled",
+    "-Degl=enabled",
+    "-Dgles1=enabled",
+    "-Dgles2=enabled",
+    "-Dglut=disabled",
+    "-Dosmesa=enabled",
+    "-Dvulkan=enabled",
+    "-Dlibdrm=disabled",
 ]
 
 [package]

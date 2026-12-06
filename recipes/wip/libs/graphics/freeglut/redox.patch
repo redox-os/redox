@@ -1,13 +1,21 @@
-diff -ruwN source/CMakeLists.txt source-new/CMakeLists.txt
---- source/CMakeLists.txt	2025-11-16 18:58:36.000000000 +0000
-+++ source-new/CMakeLists.txt	2026-09-13 16:56:44.965356983 +0000
-@@ -408,7 +408,8 @@
+diff -ruwN source/src/fg_geometry.c source-new/src/fg_geometry.c
+--- source/src/fg_geometry.c	2025-11-16 18:58:36.000000000 +0000
++++ source-new/src/fg_geometry.c	2026-12-06 16:14:18.981092677 +0000
+@@ -41,7 +41,7 @@
  
-     if(NOT CMAKE_VERSION VERSION_LESS "3.10")
-       FIND_PACKAGE(OpenGL REQUIRED COMPONENTS OpenGL)
--      LIST(APPEND LIBS OpenGL::GL)
-+      # Renamed to OpenGL::OpenGL to match with GLVND
-+      LIST(APPEND LIBS OpenGL::OpenGL)
-     else()
-       FIND_PACKAGE(OpenGL REQUIRED)
-       LIST(APPEND LIBS ${OPENGL_gl_LIBRARY})
+ /* declare for drawing using the different OpenGL versions here so we can
+    have a nice code order below */
+-#ifndef GL_VERSION_1_1
++#if !defined(GL_VERSION_1_1) && !defined(GL_VERSION_ES_CM_1_0)
+ static void fghDrawGeometryWire10(GLfloat *varr, GLfloat *narr, GLushort *iarr,
+ 		GLsizei nparts, GLsizei npartverts, GLenum prim, GLushort *iarr2,
+ 		GLsizei nparts2, GLsizei npartverts2);
+@@ -219,7 +219,7 @@
+     }
+ }
+ 
+-#ifndef GL_VERSION_1_1
++#if !defined(GL_VERSION_1_1) && !defined(GL_VERSION_ES_CM_1_0)
+ static void fghDrawGeometryWire10(GLfloat *varr, GLfloat *narr, GLushort *iarr,
+ 		GLsizei nparts, GLsizei npartverts, GLenum prim, GLushort *iarr2,
+ 		GLsizei nparts2, GLsizei npartverts2)

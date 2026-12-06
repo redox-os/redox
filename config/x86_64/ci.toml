@@ -112,6 +112,7 @@ go = {}
 goaccess = {}
 gobject-introspection = {}
 gitoxide = {}
+glslang = {}
 gstreamer = {}
 gzip = {}
 harfbuzz = {}

@@ -16,8 +16,10 @@ template = "cmake"
 cmakeflags = [
     "-DFREEGLUT_WAYLAND=ON",
     "-DFREEGLUT_X11=OFF",
-    "-DFREEGLUT_GLES=OFF",
+    "-DFREEGLUT_GLES=ON",
     "-DFREEGLUT_BUILD_DEMOS=OFF",
+    "-DOPENGL_opengl_LIBRARY=${COOKBOOK_SYSROOT}/usr/lib/libGLESv2.so",
+    "-DOPENGL_gl_LIBRARY=${COOKBOOK_SYSROOT}/usr/lib/libGLESv2.so",
 ]
 
 [package]
