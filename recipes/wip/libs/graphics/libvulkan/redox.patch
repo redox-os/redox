@@ -1,0 +1,53 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ea5aef3..bd6e4a8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -127,7 +127,7 @@ elseif(APPLE)
+     if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+         target_compile_definitions(platform_wsi INTERFACE VK_USE_PLATFORM_MACOS_MVK)
+     endif()
+-elseif(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|DragonFly|GNU|CYGWIN")
++elseif(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|DragonFly|GNU|CYGWIN|UnixPaths")
+     option(BUILD_WSI_XCB_SUPPORT "Build XCB WSI support" ON)
+     option(BUILD_WSI_XLIB_SUPPORT "Build Xlib WSI support" ON)
+     option(BUILD_WSI_XLIB_XRANDR_SUPPORT "Build X11 Xrandr WSI support" ON)
+diff --git a/loader/vk_loader_platform.h b/loader/vk_loader_platform.h
+index d642961..c2891a5 100644
+--- a/loader/vk_loader_platform.h
++++ b/loader/vk_loader_platform.h
+@@ -44,7 +44,7 @@
+ 
+ // Set of platforms with a common set of functionality which is queried throughout the program
+ #if defined(__linux__) || defined(__APPLE__) || defined(__Fuchsia__) || defined(__QNX__) || defined(__FreeBSD__) || \
+-    defined(__OpenBSD__) || defined(__NetBSD__) || defined(__DragonFly__) || defined(__GNU__) || defined(__CYGWIN__)
++    defined(__OpenBSD__) || defined(__NetBSD__) || defined(__DragonFly__) || defined(__GNU__) || defined(__CYGWIN__) || defined(__redox__)
+ #define COMMON_UNIX_PLATFORMS 1
+ #else
+ #define COMMON_UNIX_PLATFORMS 0
+@@ -363,7 +363,7 @@ static inline char *loader_platform_executable_path(char *buffer, size_t size) {
+ }
+ #elif defined(__Fuchsia__) || defined(__OpenBSD__)
+ static inline char *loader_platform_executable_path(char *buffer, size_t size) { return NULL; }
+-#elif defined(__QNX__)
++#elif defined(__redox__)
+ 
+ #ifndef SYSCONFDIR
+ #define SYSCONFDIR "/etc"
+@@ -373,7 +373,7 @@ static inline char *loader_platform_executable_path(char *buffer, size_t size) {
+ #include <sys/stat.h>
+ 
+ static inline char *loader_platform_executable_path(char *buffer, size_t size) {
+-    int fd = open("/proc/self/exefile", O_RDONLY);
++    int fd = open("/scheme/sys/exe", O_RDONLY);
+     size_t rdsize;
+ 
+     if (fd == -1) {
+@@ -389,7 +389,7 @@ static inline char *loader_platform_executable_path(char *buffer, size_t size) {
+ 
+     return buffer;
+ }
+-#endif  // defined (__QNX__)
++#endif  // defined (__redox__)
+ 
+ // Compatibility with compilers that don't support __has_feature
+ #if !defined(__has_feature)

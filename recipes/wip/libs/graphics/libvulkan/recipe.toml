@@ -2,10 +2,17 @@
 # build instructions: https://github.com/KhronosGroup/Vulkan-Loader/blob/main/BUILD.md
 [source]
 git = "https://github.com/KhronosGroup/Vulkan-Loader"
-rev = "vulkan-sdk-1.4.350.1"
+rev = "vulkan-sdk-1.4.363.0"
 shallow_clone = true
+patches = [
+    "redox.patch"
+]
+
 [build]
 template = "cmake"
+cmakeflags = [
+    "-DBUILD_WSI_XLIB_SUPPORT=OFF",
+]
 dependencies = [
     "vulkan-headers",
     "libxkbcommon",
