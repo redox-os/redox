@@ -2,8 +2,8 @@
 description = "Character-set conversion library"
 
 [source]
-tar = "https://ftp.gnu.org/gnu/libiconv/libiconv-1.17.tar.gz"
-blake3 = "820b3b9fd3e2181bfb95475f01e9a3451e6d751e4f8c98ebcdcca1d8aa720f7f"
+tar = "https://ftp.gnu.org/gnu/libiconv/libiconv-1.19.tar.gz"
+blake3 = "6409aefeadbc14a49e9c4983264a3bddbacb281071a5e4fb6dd969bf41d08f52"
 patches = [
     "01_redox.patch"
 ]
