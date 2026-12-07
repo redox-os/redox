@@ -1,18 +1,27 @@
 #TODO compiled but untested
-#TODO ninja error: unknown target 'install'
 [source]
 git = "https://github.com/kavan010/black_hole"
 rev = "dc263bb5a1b72f5a24190d2e38b84b5c8fe9a317"
 shallow_clone = true
+patches = [
+    "redox.patch"
+]
+
 [build]
 template = "custom"
 dependencies = [
+    "gl4es",
     "glew",
     "glfw3",
     "libglm",
-    "mesa",
 ]
 script = """
 DYNAMIC_INIT
+COOKBOOK_CMAKE_FLAGS+=(
+    "-DOPENGL_opengl_LIBRARY=${COOKBOOK_SYSROOT}/usr/lib/gl4es/libGL.so.1"
+    "-DOPENGL_gl_LIBRARY=${COOKBOOK_SYSROOT}/usr/lib/gl4es/libGL.so.1"
+)
 cookbook_cmake
+mkdir -p "${COOKBOOK_STAGE}/usr/games/black-hole-glfw"
+mv "${COOKBOOK_STAGE}/usr/bin"/* "${COOKBOOK_STAGE}/usr/games/black-hole-glfw/"
 """
