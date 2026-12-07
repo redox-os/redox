@@ -1,0 +1,15 @@
+[package]
+description = "Linux input event code headers for Wayland clients"
+
+[source]
+tar = "https://github.com/torvalds/linux/archive/refs/tags/v7.3.tar.gz"
+blake3 = "9674119af32737eec57cd9c95aa4fe6a07b2080bc9324c1ce3f89005dbf8c509"
+
+[build]
+template = "custom"
+script = """
+mkdir -p "${COOKBOOK_STAGE}/usr/include/linux"
+cp "${COOKBOOK_SOURCE}/include/uapi/linux/input-event-codes.h" \
+   "${COOKBOOK_STAGE}/usr/include/linux/input-event-codes.h"
+ln -s "input-event-codes.h" "${COOKBOOK_STAGE}/usr/include/linux/input.h"
+"""
