@@ -1,12 +1,12 @@
 diff -ruwN source/meson.build source-new/meson.build
---- source/meson.build	2023-03-22 19:13:43.000000000 +0700
-+++ source-new/meson.build	2026-06-12 05:37:17.049652059 +0700
+--- source/meson.build	2023-03-22 12:13:43.000000000 +0000
++++ source-new/meson.build	2026-12-06 16:45:03.928365202 +0000
 @@ -39,7 +39,7 @@
  dep_m = cc.find_library('m', required : false)
  dep_winmm = cc.find_library('winmm', required : false)
  
 -dep_gl = dependency('gl')
-+dep_gl = dependency('opengl')
++dep_gl = dependency('gl', required : false)
  
  dep_epoll = dependency('epoll-shim', required : false)
  dep_gles1 = dependency('glesv1_cm', required : get_option('gles1'))
@@ -20,8 +20,8 @@ diff -ruwN source/meson.build source-new/meson.build
    # symbols reside in libGL, so let's just use that.
    if cc.check_header('GL/glx.h', dependencies: dep_x11)
 diff -ruwN source/src/egl/eglut/eglut_wayland.c source-new/src/egl/eglut/eglut_wayland.c
---- source/src/egl/eglut/eglut_wayland.c	2023-03-22 19:13:43.000000000 +0700
-+++ source-new/src/egl/eglut/eglut_wayland.c	2026-06-12 06:13:45.751910615 +0700
+--- source/src/egl/eglut/eglut_wayland.c	2023-03-22 12:13:43.000000000 +0000
++++ source-new/src/egl/eglut/eglut_wayland.c	2026-12-06 16:45:03.928365202 +0000
 @@ -7,7 +7,7 @@
  #include <string.h>
  #include <stdbool.h>
@@ -73,8 +73,8 @@ diff -ruwN source/src/egl/eglut/eglut_wayland.c source-new/src/egl/eglut/eglut_w
        wl_keyboard_destroy(d->seat.keyboard);
        d->seat.keyboard = NULL;
 diff -ruwN source/src/egl/opengles2/es2gears.c source-new/src/egl/opengles2/es2gears.c
---- source/src/egl/opengles2/es2gears.c	2023-03-22 19:13:43.000000000 +0700
-+++ source-new/src/egl/opengles2/es2gears.c	2026-06-12 06:16:40.759435351 +0700
+--- source/src/egl/opengles2/es2gears.c	2023-03-22 12:13:43.000000000 +0000
++++ source-new/src/egl/opengles2/es2gears.c	2026-12-06 16:45:03.928365202 +0000
 @@ -155,6 +155,13 @@
     gear->vertices = calloc(gear->nvertices, sizeof(*gear->vertices));
     v = gear->vertices;
@@ -90,8 +90,8 @@ diff -ruwN source/src/egl/opengles2/es2gears.c source-new/src/egl/opengles2/es2g
        /* Calculate needed sin/cos for varius angles */
        sincos(i * 2.0 * M_PI / teeth, &s[0], &c[0]);
 diff -ruwN source/src/vulkan/wsi/wayland.c source-new/src/vulkan/wsi/wayland.c
---- source/src/vulkan/wsi/wayland.c	2023-03-22 19:13:43.000000000 +0700
-+++ source-new/src/vulkan/wsi/wayland.c	2026-06-12 06:14:03.701669367 +0700
+--- source/src/vulkan/wsi/wayland.c	2023-03-22 12:13:43.000000000 +0000
++++ source-new/src/vulkan/wsi/wayland.c	2026-12-06 17:03:36.758269291 +0000
 @@ -35,7 +35,7 @@
  #include <string.h>
  
@@ -101,7 +101,18 @@ diff -ruwN source/src/vulkan/wsi/wayland.c source-new/src/vulkan/wsi/wayland.c
  #include <unistd.h>
  
  #include <wayland-util.h>
-@@ -131,22 +131,12 @@
+@@ -50,6 +50,10 @@
+ 
+ #include "wsi.h"
+ 
++#ifdef __redox__
++#define uint uint32_t
++#endif
++
+ static struct wsi_callbacks wsi_callbacks;
+ 
+ static struct wl_display *display;
+@@ -131,21 +135,11 @@
  handle_key(uint key, enum wl_keyboard_key_state state)
  {
     xkb_keycode_t xkb_key = key + 8;
@@ -114,17 +125,16 @@ diff -ruwN source/src/vulkan/wsi/wayland.c source-new/src/vulkan/wsi/wayland.c
 -         timer.it_interval.tv_nsec = 1000000000 / keyboard_data.rate;
 -      } else {
 -         timer.it_interval.tv_sec = 1;
-       }
- 
+-      }
+-
 -      timer.it_value.tv_sec = keyboard_data.delay / 1000;
 -      timer.it_value.tv_nsec = (keyboard_data.delay % 1000) * 1000000;
--   }
+    }
 -   timerfd_settime(keyboard_data.keyboard_timer_fd, 0, &timer, NULL);
--
+ 
     dispatch_key(xkb_key, state);
  }
- 
-@@ -197,8 +187,6 @@
+@@ -197,8 +191,6 @@
  leave(void *data, struct wl_keyboard *keyboard, uint serial,
        struct wl_surface *surface)
  {
@@ -133,7 +143,7 @@ diff -ruwN source/src/vulkan/wsi/wayland.c source-new/src/vulkan/wsi/wayland.c
  }
  
  static void
-@@ -234,7 +222,7 @@
+@@ -234,7 +226,7 @@
     wl_registry_destroy(registry);
  
     keyboard_data.keyboard = wl_seat_get_keyboard(keyboard_data.seat);

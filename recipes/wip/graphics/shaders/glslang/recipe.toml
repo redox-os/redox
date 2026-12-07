@@ -1,8 +1,15 @@
+[package]
+description = "An OpenGL GLSL and OpenGL|ES GLSL (ESSL) front-end for reference validation and translation into AST"
+
 #TODO not compiled or tested
 # build instructions: https://github.com/KhronosGroup/glslang#building-cmake
 [source]
 git = "https://github.com/KhronosGroup/glslang"
-rev = "16.0.0"
+rev = "16.7.0"
 shallow_clone = true
 [build]
 template = "cmake"
+cmakeflags = [
+    "-DENABLE_OPT=OFF",
+    "-DGLSLANG_TESTS_DEFAULT=OFF",
+]
