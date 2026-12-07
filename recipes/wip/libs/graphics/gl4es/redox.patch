@@ -1,0 +1,86 @@
+diff --git a/src/gl/glstate.c b/src/gl/glstate.c
+index 1a642e4..08d955f 100644
+--- a/src/gl/glstate.c
++++ b/src/gl/glstate.c
+@@ -63,7 +63,7 @@ void CopyGLEShard(void* dst, const void* src)
+ 
+ void* NewGLState(void* shared_glstate, int es2only) {
+     glstate_t *glstate = (shared_glstate!=DEFAULT_STATE)?((glstate_t*)calloc(1, sizeof(glstate_t))):&default_glstate;
+-#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__)
++#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__) || defined(__redox__)
+     int def = 0;
+     if(shared_glstate==DEFAULT_STATE)
+         def = 1;
+@@ -384,13 +384,13 @@ void* NewGLState(void* shared_glstate, int es2only) {
+     }
+ 
+     // Grab ViewPort & Scissor
+-#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__)
++#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__) || defined(__redox__)
+     if(!def) {// if it's default_glstate, then there is probably no glcontext...
+ #endif
+     LOAD_GLES(glGetIntegerv);
+     gles_glGetIntegerv(GL_VIEWPORT, (GLint*)&glstate->raster.viewport);
+     gles_glGetIntegerv(GL_SCISSOR_BOX, (GLint*)&glstate->raster.scissor);
+-#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__)
++#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__) || defined(__redox__)
+     }
+ #endif
+     // FBO
+@@ -437,14 +437,14 @@ void* NewGLState(void* shared_glstate, int es2only) {
+     // Get the per/context hardware values
+     glstate->readf = GL_RGBA;
+     glstate->readt = GL_UNSIGNED_BYTE;
+-#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__)
++#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__) || defined(__redox__)
+     if(!def) // if it's default_glstate, then there is probably no glcontext...
+     {
+     LOAD_GLES(glGetIntegerv);
+ #endif
+     gles_glGetIntegerv(GL_IMPLEMENTATION_COLOR_READ_FORMAT_OES, (GLint *) &glstate->readf);
+     gles_glGetIntegerv(GL_IMPLEMENTATION_COLOR_READ_TYPE_OES, (GLint *) &glstate->readt);
+-#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__)
++#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__) || defined(__redox__)
+     }
+ #endif
+     //printf("LIBGL: Implementation Read is %s/%s\n", PrintEnum(glstate->readf), PrintEnum(glstate->readt));
+@@ -607,7 +607,7 @@ void ActivateGLState(void* new_glstate) {
+     glstate_t *newstate = (new_glstate)?(glstate_t*)new_glstate:&default_glstate;
+     if(glstate == newstate) return;  // same state, nothing to do
+     // check if viewport is correct
+-#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__)
++#if defined(AMIGAOS4) || defined(__EMSCRIPTEN__) || defined(__redox__)
+     if(glstate || newstate!=&default_glstate) // avoid getting gles info with no context
+ #endif
+     if(new_glstate && (newstate->raster.viewport.width==0 || newstate->raster.viewport.height==0)) {
+diff --git a/src/gl/init.c b/src/gl/init.c
+index 47ad047..9520427 100644
+--- a/src/gl/init.c
++++ b/src/gl/init.c
+@@ -96,7 +96,7 @@ void initialize_gl4es() {
+     globals4es.mergelist = 1;
+     globals4es.queries = 1;
+     globals4es.beginend = 1;
+-    #ifdef PYRA
++    #if defined(PYRA) || defined(__redox__)
+     GetEnvVarInt("LIBGL_DEEPBIND", &globals4es.deepbind, 0);
+     #else
+     GetEnvVarInt("LIBGL_DEEPBIND", &globals4es.deepbind, 1);
+@@ -224,7 +224,7 @@ void initialize_gl4es() {
+     load_libs();
+ #endif
+ 
+-#if (defined(NOEGL) && !defined(ANDROID) && !defined(__APPLE__)) || defined(__EMSCRIPTEN__)
++#if (defined(NOEGL) && !defined(ANDROID) && !defined(__APPLE__)) || defined(__EMSCRIPTEN__) || defined(__redox__)
+     int gl4es_notest = !gles_getProcAddress;
+ #else
+     int gl4es_notest = IsEnvVarTrue("LIBGL_NOTEST");
+@@ -678,7 +678,7 @@ void initialize_gl4es() {
+             cwd[0]='\0';
+             // TODO: What to do on ANDROID and EMSCRIPTEN?
+             const char* custom_psa = GetEnvVar("LIBGL_PSA_FOLDER");
+-#ifdef __linux__
++#if defined(__linux__) || defined(__redox__)
+             const char* home = GetEnvVar("HOME");
+             if(custom_psa)
+               strcpy(cwd, custom_psa);

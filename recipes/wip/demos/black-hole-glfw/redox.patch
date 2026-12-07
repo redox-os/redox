@@ -1,0 +1,14 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bdce39b..6401cb3 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -38,3 +38,9 @@ foreach(shader ${SHADERS})
+     )
+ endforeach()
+ 
++install(TARGETS BlackHole2D BlackHole3D
++    RUNTIME DESTINATION bin
++)
++install(FILES ${SHADERS}
++    DESTINATION bin
++)

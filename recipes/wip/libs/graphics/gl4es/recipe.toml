@@ -1,0 +1,29 @@
+[package]
+description = "OpenGL to OpenGL ES translation library"
+
+[source]
+git = "https://github.com/ptitSeb/gl4es.git"
+rev = "v1.1.6"
+shallow_clone = true
+patches = [
+    "redox.patch"
+]
+
+[build]
+template = "custom"
+dependencies = [
+    "mesa",
+]
+script = """
+DYNAMIC_INIT
+COOKBOOK_CMAKE_FLAGS+=(
+    -DNOX11=ON
+    -DNO_GBM=ON
+    -DDEFAULT_ES=2
+    -DGLX_STUBS=OFF
+    -DCMAKE_C_FLAGS=-DEGL_NO_X11
+)
+cookbook_cmake
+ln -s gl4es/libGL.so.1 "${COOKBOOK_STAGE}"/usr/lib/libGL.so.1
+ln -s libGL.so.1 "${COOKBOOK_STAGE}"/usr/lib/libGL.so
+"""

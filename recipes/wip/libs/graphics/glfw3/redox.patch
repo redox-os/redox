@@ -1,0 +1,127 @@
+diff --git a/src/wl_init.c b/src/wl_init.c
+index 3aff476..01360a1 100644
+--- a/src/wl_init.c
++++ b/src/wl_init.c
+@@ -35,7 +35,6 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/mman.h>
+-#include <sys/timerfd.h>
+ #include <unistd.h>
+ #include <time.h>
+ #include <assert.h>
+@@ -416,7 +415,7 @@ static GLFWbool loadCursorTheme(void)
+         wl_cursor_theme_load(themeName, cursorSize * 2, _glfw.wl.shm);
+ 
+     _glfw.wl.cursorSurface = wl_compositor_create_surface(_glfw.wl.compositor);
+-    _glfw.wl.cursorTimerfd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
++    // _glfw.wl.cursorTimerfd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
+     return GLFW_TRUE;
+ }
+ 
+@@ -855,8 +854,8 @@ int _glfwInitWayland(void)
+ 
+     if (wl_seat_get_version(_glfw.wl.seat) >= WL_KEYBOARD_REPEAT_INFO_SINCE_VERSION)
+     {
+-        _glfw.wl.keyRepeatTimerfd =
+-            timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
++        // _glfw.wl.keyRepeatTimerfd =
++        //     timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
+     }
+ 
+     if (!_glfw.wl.wmBase)
+diff --git a/src/wl_window.c b/src/wl_window.c
+index 5b491ff..192ebd5 100644
+--- a/src/wl_window.c
++++ b/src/wl_window.c
+@@ -38,9 +38,8 @@
+ #include <string.h>
+ #include <fcntl.h>
+ #include <sys/mman.h>
+-#include <sys/timerfd.h>
+ #include <poll.h>
+-#include <linux/input-event-codes.h>
++#include <linux/input.h>
+ 
+ #include "wayland-client-protocol.h"
+ #include "xdg-shell-client-protocol.h"
+@@ -1078,7 +1077,7 @@ static GLFWbool createNativeSurface(_GLFWwindow* window,
+ static void setCursorImage(_GLFWwindow* window,
+                            _GLFWcursorWayland* cursorWayland)
+ {
+-    struct itimerspec timer = {0};
++    // struct itimerspec timer = {0};
+     struct wl_cursor* wlCursor = cursorWayland->cursor;
+     struct wl_cursor_image* image;
+     struct wl_buffer* buffer;
+@@ -1100,9 +1099,9 @@ static void setCursorImage(_GLFWwindow* window,
+         if (!buffer)
+             return;
+ 
+-        timer.it_value.tv_sec = image->delay / 1000;
+-        timer.it_value.tv_nsec = (image->delay % 1000) * 1000000;
+-        timerfd_settime(_glfw.wl.cursorTimerfd, 0, &timer, NULL);
++        // timer.it_value.tv_sec = image->delay / 1000;
++        // timer.it_value.tv_nsec = (image->delay % 1000) * 1000000;
++        // timerfd_settime(_glfw.wl.cursorTimerfd, 0, &timer, NULL);
+ 
+         cursorWayland->width = image->width;
+         cursorWayland->height = image->height;
+@@ -1214,8 +1213,8 @@ static void handleEvents(double* timeout)
+     struct pollfd fds[] =
+     {
+         [DISPLAY_FD] = { wl_display_get_fd(_glfw.wl.display), POLLIN },
+-        [KEYREPEAT_FD] = { _glfw.wl.keyRepeatTimerfd, POLLIN },
+-        [CURSOR_FD] = { _glfw.wl.cursorTimerfd, POLLIN },
++        // [KEYREPEAT_FD] = { _glfw.wl.keyRepeatTimerfd, POLLIN },
++        // [CURSOR_FD] = { _glfw.wl.cursorTimerfd, POLLIN },
+         [LIBDECOR_FD] = { -1, POLLIN }
+     };
+ 
+@@ -1261,7 +1260,7 @@ static void handleEvents(double* timeout)
+         else
+             wl_display_cancel_read(_glfw.wl.display);
+ 
+-        if (fds[KEYREPEAT_FD].revents & POLLIN)
++        /*if (fds[KEYREPEAT_FD].revents & POLLIN)
+         {
+             uint64_t repeats;
+ 
+@@ -1279,14 +1278,14 @@ static void handleEvents(double* timeout)
+ 
+                 event = GLFW_TRUE;
+             }
+-        }
++        }*/
+ 
+         if (fds[CURSOR_FD].revents & POLLIN)
+         {
+             uint64_t repeats;
+ 
+-            if (read(_glfw.wl.cursorTimerfd, &repeats, sizeof(repeats)) == 8)
+-                incrementCursorImage(_glfw.wl.pointerFocus);
++            // if (read(_glfw.wl.cursorTimerfd, &repeats, sizeof(repeats)) == 8)
++            //     incrementCursorImage(_glfw.wl.pointerFocus);
+         }
+ 
+         if (fds[LIBDECOR_FD].revents & POLLIN)
+@@ -1754,8 +1753,8 @@ static void keyboardHandleLeave(void* userData,
+     if (!window)
+         return;
+ 
+-    struct itimerspec timer = {0};
+-    timerfd_settime(_glfw.wl.keyRepeatTimerfd, 0, &timer, NULL);
++    // struct itimerspec timer = {0};
++    // timerfd_settime(_glfw.wl.keyRepeatTimerfd, 0, &timer, NULL);
+ 
+     _glfw.wl.serial = serial;
+     _glfw.wl.keyboardFocus = NULL;
+@@ -1799,7 +1798,7 @@ static void keyboardHandleKey(void* userData,
+         }
+     }
+ 
+-    timerfd_settime(_glfw.wl.keyRepeatTimerfd, 0, &timer, NULL);
++    // timerfd_settime(_glfw.wl.keyRepeatTimerfd, 0, &timer, NULL);
+ 
+     _glfwInputKey(window, key, scancode, action, _glfw.wl.xkb.modifiers);
+ 
