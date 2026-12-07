@@ -140,8 +140,7 @@ then
 fi
 
 # To build the debug version of a Cargo program, add COOKBOOK_DEBUG=true, and
-# to not strip symbols from the final package, add COOKBOOK_NOSTRIP=true to the recipe
-# (or to your environment) before calling cookbook_cargo or cookbook_cargo_packages
+# to not strip symbols from the final package, add COOKBOOK_NOSTRIP=true to env
 build_type=release
 install_flags=--no-track
 build_flags=--release
@@ -151,6 +150,9 @@ then
     build_flags=
     build_type=debug
     export CPPFLAGS="${CPPFLAGS} -g"
+else
+    # cargo defaults to strip unlike other build system
+    export CARGO_PROFILE_RELEASE_STRIP=none
 fi
 
 if [ ! -z "${COOKBOOK_OFFLINE}" ]
@@ -440,22 +442,16 @@ function cookbook_python {
 "#;
 
 pub(crate) static BUILD_POSTSCRIPT: &str = r#"
-STRIP="${GNU_TARGET}-strip"
-STRIP_ARGS=""
-if [ -n "${COOKBOOK_VERBOSE_CMD}" ]; then
-STRIP_ARGS="-v"
-fi
+# do not strip debug symbols
+STRIP_ARGS="--strip-debug"
 
 if [[ "$REDOXER_USE_CLANG" = "1" || "$REDOXER_USE_CLANG" = "true" ]]; then
     STRIP="llvm-strip"
     # clang 21 does not support verbose flag, only 23 or above
-    # [ -n "${COOKBOOK_VERBOSE_CMD}" ] && STRIP_ARGS="--verbose"
-elif [[ "$REDOXER_USE_LTO" = "1" || "$REDOXER_USE_LTO" = "true" ]]; then
-    GCC_BIN=$(command -v "${GNU_TARGET}-gcc")
-    GCC_VER=$("${GNU_TARGET}-gcc" -dumpfullversion) 
-    PLUGIN_PATH=$(realpath "$(dirname "$GCC_BIN")/../libexec/gcc/${GNU_TARGET}/${GCC_VER}/liblto_plugin.so")
-    # binutils 2.41 does not support strip plugins, only 2.44 or above
-    # [ -f "$PLUGIN_PATH" ] && STRIP_ARGS="--plugin=${PLUGIN_PATH} -v" || echo "DEBUG: $PLUGIN_PATH not found"
+    # [ -n "${COOKBOOK_VERBOSE_CMD}" ] && STRIP_ARGS+=" --verbose"
+else
+    STRIP="${GNU_TARGET}-strip"
+    [ -n "${COOKBOOK_VERBOSE_CMD}" ] && STRIP_ARGS+=" -v"
 fi
 
 strip_directory() {
@@ -484,8 +480,6 @@ do
     fi
 done
 
-# do not strip symbols for libraries
-STRIP_ARGS+=" --strip-debug"
 # Remove libtool files and strip debugging information
 for dir in "${COOKBOOK_STAGE}/lib" "${COOKBOOK_STAGE}/usr/lib"
 do
