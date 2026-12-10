@@ -661,7 +661,7 @@ fn parse_args(args: Vec<String>) -> Result<(CliConfig, CliCommand, Vec<CookRecip
                     default_rule
                 };
 
-                if matches!(rule, RecipeRule::Source | RecipeRule::Local) {
+                if matches!(rule, RecipeRule::Source) {
                     source_names.push(recipe_name);
                 } else if rule == RecipeRule::Binary {
                     binary_names.push(recipe_name);
