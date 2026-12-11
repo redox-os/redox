@@ -1,38 +1,32 @@
-#TODO wayland-client, fix linux/input, wayland-scanner shim
+#TODO compiled but not tested
 [source]
-tar = "https://www.x.org/releases/individual/xserver/xwayland-24.1.8.tar.xz"
+tar = "https://xorg.freedesktop.org/archive/individual/xserver/xwayland-26.0.99.904.tar.xz"
+blake3 = "438f20b3d768b1f97dbe6c8d229ff7db28e0516ae0c354a903bd6a1fac157fca"
 patches = [
     "redox.patch"
 ]
 [build]
 template = "meson"
 dependencies = [
-    "libpthread-stubs",
     "libepoxy",
     "libxkbfile",
     "libxfont2",
-    "libffi",
-    "libpng",
     "pixman",
-    "x11proto",
-    "xtrans",
-    "libxau",
-    "libx11",
-    "libxcb",
     "openssl3",
-    "freetype2", 
     "libwayland",
-    "libfontenc", 
-    "wayland-protocols",
-    "zlib",
     "libxcvt",
     "libxdmcp",
     "libxshmfence",
+    "libdrm",
+]
+dev-dependencies = [
+    "host:libwayland",
+    "evdev-proto",
+    "wayland-protocols",
 ]
 mesonflags = [
     "-Ddrm=false",
     "-Dglamor=false",
     "-Dglx=false",
-    "-Dsecure-rpc=false",
     "-Dmitshm=false",
 ]

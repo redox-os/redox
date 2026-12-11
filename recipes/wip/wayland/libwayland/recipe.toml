@@ -1,8 +1,7 @@
-#TODO: Requires sys/signalfd.h SFD_CLOEXEC, sys/timerfd.h TFD_CLOEXEC
-#TODO: F_DUPFD_CLOEXEC, MSG_CMSG_CLOEXEC, MSG_NOSIGNAL TFD_TIMER_ABSTIME
+#TODO: Requires sys/signalfd.h SFD_CLOEXEC, sys/timerfd.h TFD_CLOEXEC TFD_TIMER_ABSTIME
 [source]
-tar = "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.24.0/downloads/wayland-1.24.0.tar.xz"
-blake3 = "8c3b2bc792e5e262e9fb821fb8222b376de6fdf5d7af9b86d46e51ecf79704b9"
+tar = "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.26.0/downloads/wayland-1.26.0.tar.xz"
+blake3 = "1c720640f57bc5356678131b3bd734cff8164892dcfe825361a80f9124970a17"
 patches = [
     #FIXME: This patch is just a shim. Remove this patch
     "redox.patch"
@@ -12,7 +11,6 @@ template = "meson"
 dependencies = [
     "libffi",
     "expat",
-    "libxml2",
 ]
 mesonflags = [
     "-Ddocumentation=false",
