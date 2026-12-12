@@ -2,8 +2,8 @@
 description = "Reference-implementation library for Portable Network Graphics format"
 
 [source]
-tar = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.46.tar.gz"
-blake3 = "36f4bbb48c70975116b00ab0cff577931b96f703b2774ac3b33131d001419435"
+tar = "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz"
+blake3 = "fad2f5d8c890ce80a332ea651d4bfbdc32500c05f0c348158e70652f2b3d1af3"
 script = """
 DYNAMIC_INIT
 chmod +w config.sub
