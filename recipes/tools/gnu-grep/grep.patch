@@ -1,12 +1,23 @@
-Only in source: grep.patch
-diff -ru source/lib/getprogname.c source-new/lib/getprogname.c
---- source/lib/getprogname.c	2017-01-16 09:29:13.000000000 -0800
-+++ source-new/lib/getprogname.c	2017-07-23 20:49:21.133618122 -0700
-@@ -43,13 +43,11 @@
+diff -ruwN source/gnulib-tests/getlocalename_l-unsafe.c source-new/gnulib-tests/getlocalename_l-unsafe.c
+--- source/gnulib-tests/getlocalename_l-unsafe.c	2025-04-02 21:47:17.000000000 +0000
++++ source-new/gnulib-tests/getlocalename_l-unsafe.c	2026-12-11 05:24:08.607334987 +0000
+@@ -469,6 +469,8 @@
+       struct gl_locale_category_t *plc =
+         &locale->category[gl_log2_lcmask_to_index (gl_log2_lc_mask (category))];
+       return (struct string_with_storage) { plc->name, STORAGE_OBJECT };
++#elif defined(__redox__)
++      const char *name = NULL; /* need NL_LOCALE_NAME */
+ #elif __GLIBC__ >= 2 && !defined __UCLIBC__
+       /* Work around an incorrect definition of the _NL_LOCALE_NAME macro in
+          glibc < 2.12.
+diff -ruwN source/lib/getprogname.c source-new/lib/getprogname.c
+--- source/lib/getprogname.c	2025-01-02 02:33:12.000000000 +0000
++++ source-new/lib/getprogname.c	2026-12-11 05:23:00.172138084 +0000
+@@ -42,13 +42,11 @@
  # include <string.h>
  #endif
  
--#ifdef __sgi
+-#if defined __sgi || defined __osf__
  # include <string.h>
  # include <unistd.h>
  # include <stdio.h>
@@ -15,11 +26,11 @@ diff -ru source/lib/getprogname.c source-new/lib/getprogname.c
 -#endif
 +# include <limits.h>
  
- #include "dirname.h"
- 
-@@ -178,7 +176,16 @@
+ #if defined __SCO_VERSION__ || defined __sysv5__
+ # include <fcntl.h>
+@@ -298,7 +296,16 @@
      }
-   return NULL;
+   return "?";
  # else
 -#  error "getprogname module not ported to this OS"
 +  char filename[PATH_MAX];
@@ -35,15 +46,15 @@ diff -ru source/lib/getprogname.c source-new/lib/getprogname.c
  # endif
  }
  
-diff -ru source/src/grep.c source-new/src/grep.c
---- source/src/grep.c	2017-07-02 10:41:41.000000000 -0700
-+++ source-new/src/grep.c	2017-07-23 20:53:10.439131874 -0700
-@@ -2895,7 +2895,7 @@
+diff -ruwN source/src/grep.c source-new/src/grep.c
+--- source/src/grep.c	2025-04-08 16:32:24.000000000 +0000
++++ source-new/src/grep.c	2026-12-11 05:21:41.854279210 +0000
+@@ -2998,7 +2998,7 @@
  #ifdef _SC_PAGESIZE
    long psize = sysconf (_SC_PAGESIZE);
  #else
 -  long psize = getpagesize ();
 +  long psize = 4096;
  #endif
-   if (! (0 < psize && psize <= (SIZE_MAX - sizeof (uword)) / 2))
+   if (! (0 < psize && psize <= (IDX_MAX - uword_size) / 2))
      abort ();
