@@ -318,6 +318,7 @@ webkitgtk3 = {}
 wget = {}
 winit = {}
 winit-wayland = {}
+xwayland = {}
 xxhash = {}
 xz = {}
 yadb = {}

@@ -1,7 +1,7 @@
-diff -ruwN source-old/meson.build source/meson.build
---- source-old/meson.build	2025-07-06 06:11:26.000000000 -0600
-+++ source/meson.build	2025-11-13 12:08:42.512612558 -0700
-@@ -80,8 +80,6 @@
+diff -ruwN source/meson.build source-new/meson.build
+--- source/meson.build	2026-07-16 15:24:51.000000000 +0000
++++ source-new/meson.build	2026-12-10 08:35:06.139374687 +0000
+@@ -85,8 +85,6 @@
  	ffi_dep = dependency('libffi')
  
  	decls = [
@@ -10,19 +10,10 @@ diff -ruwN source-old/meson.build source/meson.build
  		{ 'header': 'time.h', 'symbol': 'CLOCK_MONOTONIC' },
  	]
  
-diff -ruwN source-old/src/connection.c source/src/connection.c
---- source-old/src/connection.c	2025-07-06 06:11:26.000000000 -0600
-+++ source/src/connection.c	2025-11-13 12:08:42.512796844 -0700
-@@ -490,7 +490,7 @@
- 
- 		do {
- 			len = sendmsg(connection->fd, &msg,
--				      MSG_NOSIGNAL | MSG_DONTWAIT);
-+				      MSG_DONTWAIT);
- 		} while (len == -1 && errno == EINTR);
- 
- 		if (len == -1)
-@@ -1506,8 +1506,10 @@
+diff -ruwN source/src/connection.c source-new/src/connection.c
+--- source/src/connection.c	2026-07-16 15:24:51.000000000 +0000
++++ source-new/src/connection.c	2026-12-10 08:35:06.139374687 +0000
+@@ -1552,8 +1552,10 @@
  	char *buffer;
  	size_t buffer_length;
  
@@ -33,9 +24,9 @@ diff -ruwN source-old/src/connection.c source/src/connection.c
  		return;
  
  	clock_gettime(CLOCK_REALTIME, &tp);
-diff -ruwN source-old/src/event-loop.c source/src/event-loop.c
---- source-old/src/event-loop.c	2025-07-06 06:11:26.000000000 -0600
-+++ source/src/event-loop.c	2025-11-13 12:08:42.513005175 -0700
+diff -ruwN source/src/event-loop.c source-new/src/event-loop.c
+--- source/src/event-loop.c	2026-07-16 15:24:51.000000000 +0000
++++ source-new/src/event-loop.c	2026-12-10 08:35:06.139374687 +0000
 @@ -35,8 +35,8 @@
  #include <sys/socket.h>
  #include <sys/un.h>
@@ -124,10 +115,10 @@ diff -ruwN source-old/src/event-loop.c source/src/event-loop.c
  	sigprocmask(SIG_BLOCK, &mask, NULL);
  
  	source->func = func;
-diff -ruwN source-old/src/meson.build source/src/meson.build
---- source-old/src/meson.build	2025-07-06 06:11:26.000000000 -0600
-+++ source/src/meson.build	2025-11-13 12:08:42.513181686 -0700
-@@ -81,8 +81,7 @@
+diff -ruwN source/src/meson.build source-new/src/meson.build
+--- source/src/meson.build	2026-07-16 15:24:51.000000000 +0000
++++ source-new/src/meson.build	2026-12-10 08:35:15.142907789 +0000
+@@ -80,8 +80,7 @@
  endif
  
  if meson.is_cross_build() or not get_option('scanner')
@@ -137,35 +128,27 @@ diff -ruwN source-old/src/meson.build source/src/meson.build
  else
  	wayland_scanner_for_build = wayland_scanner
  endif
-diff -ruwN source-old/src/wayland-os.c source/src/wayland-os.c
---- source-old/src/wayland-os.c	2025-07-06 06:11:26.000000000 -0600
-+++ source/src/wayland-os.c	2025-11-13 12:08:42.513310047 -0700
-@@ -134,11 +134,13 @@
- {
- 	int newfd;
- 
-+#if defined(F_DUPFD_CLOEXEC)
- 	newfd = wl_fcntl(fd, F_DUPFD_CLOEXEC, minfd);
- 	if (newfd >= 0)
- 		return newfd;
- 	if (errno != EINVAL)
- 		return -1;
-+#endif
- 
- 	newfd = wl_fcntl(fd, F_DUPFD, minfd);
- 	return set_cloexec_or_close(newfd);
-@@ -189,7 +191,7 @@
- #else
- 	ssize_t len;
- 
--	len = wl_recvmsg(sockfd, msg, flags | MSG_CMSG_CLOEXEC);
-+	len = wl_recvmsg(sockfd, msg, flags);
- 	if (len >= 0)
- 		return len;
- 	if (errno != EINVAL)
-diff -ruwN source-old/src/wayland-server.c source/src/wayland-server.c
---- source-old/src/wayland-server.c	2025-07-06 06:11:26.000000000 -0600
-+++ source/src/wayland-server.c	2025-11-13 12:08:42.513500955 -0700
+@@ -139,7 +138,7 @@
+ 		target = custom_target(
+ 			target_name,
+ 			command: [
+-				wayland_scanner_for_build, '-s', scanner_args,
++				wayland_scanner_for_build, scanner_args,
+ 				'@INPUT@', '@OUTPUT@'
+ 			],
+ 			input: wayland_protocol_xml,
+@@ -154,7 +153,7 @@
+ 	wayland_protocol_c = custom_target(
+ 		'protocol source',
+ 		command: [
+-			wayland_scanner_for_build, '-s', 'public-code', '@INPUT@', '@OUTPUT@'
++			wayland_scanner_for_build, 'public-code', '@INPUT@', '@OUTPUT@'
+ 		],
+ 		input: wayland_protocol_xml,
+ 		output: 'wayland-protocol.c'
+diff -ruwN source/src/wayland-server.c source-new/src/wayland-server.c
+--- source/src/wayland-server.c	2026-07-16 15:24:51.000000000 +0000
++++ source-new/src/wayland-server.c	2026-12-10 08:35:06.139374687 +0000
 @@ -39,7 +39,7 @@
  #include <dlfcn.h>
  #include <sys/time.h>
@@ -175,7 +158,7 @@ diff -ruwN source-old/src/wayland-server.c source/src/wayland-server.c
  #include <sys/file.h>
  #include <sys/stat.h>
  
-@@ -1206,9 +1206,9 @@
+@@ -1303,9 +1303,9 @@
  		return NULL;
  	}
  

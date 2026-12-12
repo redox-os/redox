@@ -1,12 +1,41 @@
-diff -ruwN source/configure source-new/configure
---- source/configure	2020-03-09 17:33:16.000000000 +0100
-+++ source-new/configure	2026-05-22 06:50:44.989886255 +0200
-@@ -11645,7 +11645,7 @@
-   ;;
+diff -ruwN source/clutter/meson.build source-new/clutter/meson.build
+--- source/clutter/meson.build	2020-02-17 19:34:51.000000000 +0000
++++ source-new/clutter/meson.build	2026-12-10 14:29:37.004621329 +0000
+@@ -667,7 +667,7 @@
  
- # This must be glibc/ELF.
--linux* | k*bsd*-gnu | kopensolaris*-gnu | gnu*)
-+linux* | k*bsd*-gnu | kopensolaris*-gnu | gnu* | redox*)
-   version_type=linux # correct to gnu/linux during the next big refactor
-   need_lib_prefix=no
-   need_version=no
+ enabled_input_backends = []
+ 
+-if enabled_backends.contains('eglnative') or enabled_backends.contains('wayland')
++if enabled_backends.contains('eglnative')
+   enabled_input_backends += 'evdev'
+ endif
+ 
+@@ -679,6 +679,15 @@
+ 
+ need_xkb_utils = enabled_backends.contains('wayland') or enabled_backends.contains('mir')
+ 
++if need_xkb_utils
++  backend_deps += [
++    dependency('xkbcommon'),
++  ]
++  backend_sources += [
++    'evdev/clutter-xkb-utils.c',
++  ]
++endif
++
+ if enabled_input_backends.contains('evdev')
+   backend_deps += [
+     dependency('libinput', version: libinput_req_version),
+@@ -693,12 +702,6 @@
+     'evdev/clutter-event-evdev.c',
+   ]
+ 
+-  if need_xkb_utils
+-    backend_sources += [
+-      'evdev/clutter-xkb-utils.c',
+-    ]
+-  endif
+-
+   install_headers([
+       'evdev/clutter-evdev.h',
+     ],
