@@ -4,8 +4,8 @@ description = "GNU tools and libraries for multi-lingual software"
 # GNU gettext utilities are a set of tools that provides a framework to help
 # other GNU packages produce multi-lingual messages.
 [source]
-tar = "https://ftp.gnu.org/gnu/gettext/gettext-0.22.5.tar.gz"
-blake3 = "cb3f3a34da7ce1a92746df81f5b78c5d53841973a24eb80ab76537263d380ec0"
+tar = "https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.gz"
+blake3 = "32f6a70452d4f035215ece179cbe95b4e22d5e6096bc2fe444b895f8c2ab64dd"
 patches = [
     "redox.patch"
 ]
