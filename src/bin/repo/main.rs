@@ -1032,19 +1032,19 @@ fn handle_push(recipes: &Vec<CookRecipe>, config: &CliConfig) -> Result<()> {
         let r = match item.entry {
             WalkTreeEntry::Built(_) => {
                 let config = PUSH_CONFIG.get().unwrap();
-                let install_path = &config.sysroot_dir;
+                let install_path = pkg::PathIndex::from_base_path(config.sysroot_dir.clone());
                 let archive_path = item.recipe.stage_paths().1;
                 let mut state = if !config.no_metadata {
-                    Some(PackageState::from_sysroot(install_path).map_err(Error::from)?)
+                    Some(PackageState::from_sysroot(&install_path).map_err(Error::from)?)
                 } else {
                     None
                 };
-                let r = package_handle_push(state.as_mut(), &archive_path, install_path);
+                let r = package_handle_push(state.as_mut(), &archive_path, &install_path.base_dir);
                 if matches!(r, Ok(false)) && state.is_some() {
                     state
                         .unwrap()
-                        .to_sysroot(install_path)
-                        .map_err(|e| Error::from_io_error(e, "Extracting package"))?;
+                        .to_sysroot(&install_path)
+                        .map_err(|e| Error::PackageBackend(e))?;
                 }
                 r
             }
