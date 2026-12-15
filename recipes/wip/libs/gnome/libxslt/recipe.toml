@@ -15,6 +15,6 @@ dependencies = [
 template = "custom"
 script = """
 DYNAMIC_INIT
-export CFLAGS="-llzma -lz -I$COOKBOOK_TOOLCHAIN/include/libxml2"
+export CFLAGS="-llzma -lz -I${COOKBOOK_TOOLCHAIN:-$COOKBOOK_SYSROOT}/include/libxml2"
 cookbook_configure --without-python
 """
