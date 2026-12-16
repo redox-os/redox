@@ -1,7 +1,7 @@
 #TODO: promote
 [source]
-tar = "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz"
-blake3 = "6c529acc02344fe48377810debadaee8eb0511a5553a8b7bea685d5282ab00cb"
+tar = "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz"
+blake3 = "6cd691fafba9f42d14a2d0a5cb075d457107cd72d47a4244d05836e765abed3b"
 script = """
 autotools_recursive_regenerate
 """
@@ -15,6 +15,6 @@ dependencies = [
 template = "custom"
 script = """
 DYNAMIC_INIT
-export CFLAGS="-llzma -lz"
+export CFLAGS="-llzma -lz -I${COOKBOOK_TOOLCHAIN:-$COOKBOOK_SYSROOT}/include/libxml2"
 cookbook_configure --without-python
 """
