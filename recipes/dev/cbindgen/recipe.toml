@@ -1,0 +1,15 @@
+[source]
+tar = "https://static.crates.io/crates/cbindgen/cbindgen-0.29.4.crate"
+blake3 = "cc2f33a40856d0ea82473404183feec0766091d4a4b9df804d700002682744d5"
+
+[build]
+template = "custom"
+script = """
+# unset toolchain for bootstrapping prefix
+if [ "${COOKBOOK_HOST_SYSROOT}" = "/usr" ]; then
+export COOKBOOK_CARGO=cargo
+unset RUSTUP_TOOLCHAIN
+fi
+
+cookbook_cargo
+"""
