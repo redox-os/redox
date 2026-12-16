@@ -846,7 +846,6 @@ redox()
     # Core development packages that are available on x86_64 Redox
     # This list is based on list of "cookbook" and "dev-essential" recipe
     packages="autotools \
-    cbindgen \
     cmake \
     curl \
     expat \
@@ -1107,7 +1106,6 @@ else
 fi
 
 cargoInstall just 1.50.0
-cargoInstall cbindgen 0.29.0
 
 if [ "$dependenciesonly" = false ]; then
     boot

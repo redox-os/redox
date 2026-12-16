@@ -30,6 +30,7 @@ bash-completion = {}
 bootloader = {}
 bottom = {}
 ca-certificates = {}
+cbindgen = {}
 contain = {}
 coreutils = {}
 cosmic-edit = {}
