@@ -1,6 +1,7 @@
-#TODO compile and test
+#TODO compiled, not tested
 [source]
 tar = "https://www.libsdl.org/projects/SDL_ttf/release/SDL3_ttf-3.2.2.tar.gz"
+blake3 = "6d61f59cf944832971cfeaa9678cb68207db37c6aa841aa07c8131b150293a0b"
 [build]
 template = "cmake"
 cmakeflags = [
