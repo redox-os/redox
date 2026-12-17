@@ -1,0 +1,11 @@
+#TODO: discover minimum dependencies from cargo log
+# build instructions: https://github.com/mxmgorin/retsurf/blob/main/docs/BUILDING.md
+[source]
+git = "https://github.com/mxmgorin/retsurf"
+shallow_clone = true
+[build]
+template = "cargo"
+cargoflags = ["--no-default-features --features=software"]
+#dependencies = [
+#    "library1",
+#]
