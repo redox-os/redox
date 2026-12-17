@@ -1,5 +1,4 @@
 #TODO compiled but not tested
-# dependencies: https://github.com/libsdl-org/SDL/blob/main/docs/README-linux.md
 [source]
 git = "https://github.com/libsdl-org/SDL"
 rev = "release-3.4.22"

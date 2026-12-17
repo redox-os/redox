@@ -1,5 +1,4 @@
-#TODO build error
-# build instructions: https://github.com/hrydgard/ppsspp/wiki/Build-instructions
+#TODO compiled, not tested
 [source]
 tar = "https://github.com/hrydgard/ppsspp/releases/download/v2.0/ppsspp-2.0.tar.xz"
 blake3 = "01cc954d1ff8e411ce8b253b46e80d4bcd043e8245f9aa9d7a6f6e43ec2b0525"
