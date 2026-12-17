@@ -1,28 +1,28 @@
-#TODO not compiled or tested
-#TODO determine minimum dependencies from the cmake log
-# build instructions: https://github.com/libsdl-org/SDL/blob/main/docs/README-cmake.md
-# dependencies: https://github.com/libsdl-org/SDL/blob/main/docs/README-linux.md
+#TODO compiled but not tested
 [source]
-git = "https://gitlab.redox-os.org/redox-os/sdl3.git"
-branch = "redox-3.4.10"
+git = "https://github.com/libsdl-org/SDL"
+rev = "release-3.4.22"
+shallow_clone = true
+patches = [
+    "redox.patch"
+]
 
 [build]
 template = "cmake"
 cmakeflags = [
     "-DSDL_DBUS=OFF",
-    "-DSDL_DISABLE_INSTALL_DOCS=ON",
     "-DSDL_IBUS=OFF",
     "-DSDL_LIBUDEV=OFF",
     "-DSDL_LIBURING=OFF",
     "-DSDL_OPENGL=OFF",
-    "-DSDL_OPENGLES=OFF",
+    "-DSDL_OPENGLES=ON",
     "-DSDL_SHARED=ON",
     "-DSDL_STATIC=OFF",
     "-DSDL_TEST_LIBRARY=OFF",
-    #TODO: orbital support
-    "-DSDL_UNIX_CONSOLE_BUILD=ON",
+    "-DSDL_X11=OFF",
 ]
-#dependencies = [
-#    "liborbital",
-#    "mesa",
-#]
+dependencies = [
+    "mesa",
+    "libwayland",
+    "libdecor",
+]

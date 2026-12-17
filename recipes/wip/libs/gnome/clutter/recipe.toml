@@ -6,7 +6,7 @@ blake3 = "d4f369fd488111ad3a954e831b2e5525731c9c2cbc3d6a17f94ee42e60705227"
 patches = ["redox.patch"]
 
 [build]
-template = "configure"
+template = "meson"
 dependencies = [
     "glib",
     "json-glib",
@@ -21,8 +21,11 @@ dependencies = [
     "libxext",
     "libxkbcommon",
 ]
-configureflags = [
-    "--disable-wayland-compositor",
-    "--disable-egl-backend",
-    "--disable-examples"
+mesonflags = [
+    "-Dbackends=wayland,x11",
+    "-Dbuild_examples=false",
+    "-Dbuild_tests=false",
+    "-Ddocumentation=false",
+    "-Dintrospection=false",
+    "-Dpixbuf_tests=false",
 ]

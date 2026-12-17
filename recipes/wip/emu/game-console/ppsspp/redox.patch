@@ -1,0 +1,192 @@
+diff -ruwN source/Common/CPUDetect.cpp source-new/Common/CPUDetect.cpp
+--- source/Common/CPUDetect.cpp	2026-12-09 13:56:46.000000000 +0000
++++ source-new/Common/CPUDetect.cpp	2026-12-17 02:25:48.048122667 +0000
+@@ -67,7 +67,7 @@
+ 
+ #else  // !_WIN32
+ 
+-#ifdef _M_SSE
++#if defined(_M_SSE) || defined(__redox__)
+ 
+ #include <emmintrin.h>
+ 
+diff -ruwN source/Common/File/DiskFree.cpp source-new/Common/File/DiskFree.cpp
+--- source/Common/File/DiskFree.cpp	2026-12-09 13:56:46.000000000 +0000
++++ source-new/Common/File/DiskFree.cpp	2026-12-17 02:24:01.965840821 +0000
+@@ -51,8 +51,8 @@
+ 	int res = statvfs(path.c_str(), &diskstat);
+ 
+ 	if (res == 0) {
+-		// Not sure why we're excluding Android here anyway...
+-#ifndef __ANDROID__
++		// Not sure why we're excluding Redox here anyway...
++#ifndef __redox__
+ 		if (diskstat.f_flag & ST_RDONLY) {
+ 			// No space to write.
+ 			space = 0;
+diff -ruwN source/Core/HLE/NetInetConstants.cpp source-new/Core/HLE/NetInetConstants.cpp
+--- source/Core/HLE/NetInetConstants.cpp	2026-12-09 13:56:46.000000000 +0000
++++ source-new/Core/HLE/NetInetConstants.cpp	2026-12-17 02:31:46.171332153 +0000
+@@ -294,8 +294,10 @@
+ 		return IPPROTO_IGMP;
+ 	case PSP_NET_INET_IPPROTO_TCP:
+ 		return IPPROTO_TCP;
++#ifndef __redox__
+ 	case PSP_NET_INET_IPPROTO_EGP:
+ 		return IPPROTO_EGP;
++#endif
+ 	case PSP_NET_INET_IPPROTO_PUP:
+ 		return IPPROTO_PUP;
+ 	case PSP_NET_INET_IPPROTO_UDP:
+@@ -319,8 +321,10 @@
+ 		return PSP_NET_INET_IPPROTO_IGMP;
+ 	case IPPROTO_TCP:
+ 		return PSP_NET_INET_IPPROTO_TCP;
++#ifndef __redox__
+ 	case IPPROTO_EGP:
+ 		return PSP_NET_INET_IPPROTO_EGP;
++#endif
+ 	case IPPROTO_PUP:
+ 		return PSP_NET_INET_IPPROTO_PUP;
+ 	case IPPROTO_UDP:
+@@ -472,10 +476,12 @@
+ 		}
+ 	} else if (level == PSP_NET_INET_IPPROTO_IP) {
+ 		switch (optname) {
++#ifndef __redox__
+ 		case PSP_NET_INET_IP_OPTIONS:
+ 			return IP_OPTIONS;
+ 		case PSP_NET_INET_IP_HDRINCL:
+ 			return IP_HDRINCL;
++#endif
+ 		case PSP_NET_INET_IP_TOS:
+ 			return IP_TOS;
+ 		case PSP_NET_INET_IP_TTL:
+@@ -597,10 +603,12 @@
+ 		}
+ 	} else if (level == IPPROTO_IP) {
+ 		switch (optname) {
++#ifndef __redox__
+ 		case IP_OPTIONS:
+ 			return PSP_NET_INET_IP_OPTIONS;
+ 		case IP_HDRINCL:
+ 			return PSP_NET_INET_IP_HDRINCL;
++#endif
+ 		case IP_TOS:
+ 			return PSP_NET_INET_IP_TOS;
+ 		case IP_TTL:
+diff -ruwN source/Core/HLE/proAdhoc.cpp source-new/Core/HLE/proAdhoc.cpp
+--- source/Core/HLE/proAdhoc.cpp	2026-12-09 13:56:46.000000000 +0000
++++ source-new/Core/HLE/proAdhoc.cpp	2026-12-17 02:33:49.555640576 +0000
+@@ -2177,6 +2177,8 @@
+ 	struct timeval optval;
+ 	optval.tv_sec = static_cast<long>(timeout_usec) / 1000000L;
+ 	optval.tv_usec = static_cast<long>(timeout_usec) % 1000000L;
++#elif defined(__redox__)
++	struct timeval optval = { static_cast<long>(timeout_usec) / 1000000L, static_cast<int>(timeout_usec) % 1000000 };
+ #else
+ 	struct timeval optval = { static_cast<long>(timeout_usec) / 1000000L, static_cast<long>(timeout_usec) % 1000000L };
+ #endif
+diff -ruwN source/ext/aemu_postoffice/client/sock_impl_linux.c source-new/ext/aemu_postoffice/client/sock_impl_linux.c
+--- source/ext/aemu_postoffice/client/sock_impl_linux.c	2026-12-09 13:57:18.000000000 +0000
++++ source-new/ext/aemu_postoffice/client/sock_impl_linux.c	2026-12-17 02:45:30.023131369 +0000
+@@ -155,7 +155,7 @@
+ 	setsockopt(sock, SOL_SOCKET, SO_SNDBUF, &sockopt, sizeof(sockopt));
+ 	setsockopt(sock, SOL_SOCKET, SO_RCVBUF, &sockopt, sizeof(sockopt));
+ 
+-	#ifndef __linux__
++	#if !defined(__linux__) && !defined(__redox__)
+ 	sockopt = 1;
+ 	setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, &sockopt, sizeof(sockopt));
+ 	#endif
+diff -ruwN source/ext/aemu_postoffice/server_cpp/common.cpp source-new/ext/aemu_postoffice/server_cpp/common.cpp
+--- source/ext/aemu_postoffice/server_cpp/common.cpp	2026-12-09 13:57:18.000000000 +0000
++++ source-new/ext/aemu_postoffice/server_cpp/common.cpp	2026-12-17 02:17:53.662031084 +0000
+@@ -21,7 +21,7 @@
+ }
+ 
+ void set_thread_name(std::string name){
+-	#if __unix__
++	#if __unix__ && !defined(__redox__)
+ 	pthread_t tid = pthread_self();
+ 	pthread_setname_np(tid, name.c_str());
+ 	#else
+diff -ruwN source/ext/aemu_postoffice/server_cpp/native_socket_linux.cpp source-new/ext/aemu_postoffice/server_cpp/native_socket_linux.cpp
+--- source/ext/aemu_postoffice/server_cpp/native_socket_linux.cpp	2026-12-09 13:57:18.000000000 +0000
++++ source-new/ext/aemu_postoffice/server_cpp/native_socket_linux.cpp	2026-12-17 02:48:23.643422953 +0000
+@@ -163,7 +163,7 @@
+ 	setsockopt(accept_result, SOL_SOCKET, SO_SNDBUF, &sockopt, sizeof(sockopt));
+ 	setsockopt(accept_result, SOL_SOCKET, SO_RCVBUF, &sockopt, sizeof(sockopt));
+ 
+-	#ifndef __linux__
++	#if !defined(__linux__) && !defined(__redox__)
+ 	sockopt = 1;
+ 	setsockopt(accept_result, SOL_SOCKET, SO_NOSIGPIPE, &sockopt, sizeof(sockopt));
+ 	#endif
+diff -ruwN source/ext/armips/ext/filesystem/include/ghc/filesystem.hpp source-new/ext/armips/ext/filesystem/include/ghc/filesystem.hpp
+--- source/ext/armips/ext/filesystem/include/ghc/filesystem.hpp	2026-12-09 13:57:19.000000000 +0000
++++ source-new/ext/armips/ext/filesystem/include/ghc/filesystem.hpp	2026-12-17 02:18:32.325320596 +0000
+@@ -49,7 +49,7 @@
+ #ifndef GHC_OS_DETECTED
+ #if defined(__APPLE__) && defined(__MACH__)
+ #define GHC_OS_MACOS
+-#elif defined(__linux__)
++#elif defined(__linux__) || defined(__redox__)
+ #define GHC_OS_LINUX
+ #if defined(__ANDROID__)
+ #define GHC_OS_ANDROID
+diff -ruwN source/ext/CMakeLists.txt source-new/ext/CMakeLists.txt
+--- source/ext/CMakeLists.txt	2026-12-09 13:56:47.000000000 +0000
++++ source-new/ext/CMakeLists.txt	2026-12-17 02:47:55.511754805 +0000
+@@ -91,7 +91,7 @@
+ 	)
+ endif()
+ 
+-if(LINUX OR ANDROID OR MACOSX OR IOS OR BSD OR USE_LIBNX)
++if(LINUX OR ANDROID OR MACOSX OR IOS OR BSD OR USE_LIBNX OR UNIX)
+ 	list(APPEND aemu_postoffice_client_obj
+ 		aemu_postoffice/client/sock_impl_linux.c
+ 	)
+@@ -117,7 +117,7 @@
+ 	)
+ endif()
+ 
+-if(LINUX OR ANDROID OR MACOSX OR IOS OR BSD OR USE_LIBNX)
++if(LINUX OR ANDROID OR MACOSX OR IOS OR BSD OR USE_LIBNX OR UNIX)
+ 	list(APPEND aemu_postoffice_server_obj
+ 		aemu_postoffice/server_cpp/native_socket_linux.cpp
+ 	)
+diff -ruwN source/ext/naett-lib/src/naett_curl.c source-new/ext/naett-lib/src/naett_curl.c
+--- source/ext/naett-lib/src/naett_curl.c	2026-12-09 13:56:47.000000000 +0000
++++ source-new/ext/naett-lib/src/naett_curl.c	2026-12-17 02:47:14.047296051 +0000
+@@ -1,6 +1,6 @@
+ // PPSSPP addition - not part of upstream naett. See naett_curl.h.
+ 
+-#if (__linux__ || defined(__FreeBSD__)) && !__ANDROID__
++#if (__linux__ || defined(__FreeBSD__) || defined(__redox__)) && !__ANDROID__
+ 
+ #define NAETT_CURL_INTERNAL
+ #include "naett_curl.h"
+diff -ruwN source/ext/naett-lib/src/naett_internal.h source-new/ext/naett-lib/src/naett_internal.h
+--- source/ext/naett-lib/src/naett_internal.h	2026-12-09 13:56:47.000000000 +0000
++++ source-new/ext/naett-lib/src/naett_internal.h	2026-12-17 02:46:02.771071128 +0000
+@@ -106,7 +106,7 @@
+     pthread_t workerThread;
+     int closeRequested;
+ #endif
+-#if __LINUX__ || defined(__FreeBSD__)
++#if __LINUX__ || defined(__FreeBSD__) || defined(__redox__)
+     struct curl_slist* headerList;
+ #endif
+ #if __WINDOWS__
+diff -ruwN source/ext/naett-lib/src/naett_linux.c source-new/ext/naett-lib/src/naett_linux.c
+--- source/ext/naett-lib/src/naett_linux.c	2026-12-09 13:56:47.000000000 +0000
++++ source-new/ext/naett-lib/src/naett_linux.c	2026-12-17 02:44:02.240931763 +0000
+@@ -1,6 +1,6 @@
+ #include "naett_internal.h"
+ 
+-#if (__linux__ || defined(__FreeBSD__)) && !__ANDROID__
++#if (__linux__ || defined(__FreeBSD__) || defined(__redox__)) && !__ANDROID__
+ 
+ // PPSSPP: libcurl is dlopen'd rather than linked, see naett_curl.h. This header stands in
+ // for <curl/curl.h> and redirects the curl_* calls below through function pointers.

@@ -12,15 +12,26 @@ dependencies = [
     "libwayland",
     "libxkbcommon",
 ]
-template = "cmake"
-cmakeflags = [
-    "-DFREEGLUT_WAYLAND=ON",
-    "-DFREEGLUT_X11=OFF",
-    "-DFREEGLUT_GLES=ON",
-    "-DFREEGLUT_BUILD_DEMOS=OFF",
-    "-DOPENGL_opengl_LIBRARY=${COOKBOOK_SYSROOT}/usr/lib/libGLESv2.so",
-    "-DOPENGL_gl_LIBRARY=${COOKBOOK_SYSROOT}/usr/lib/libGLESv2.so",
-]
+template = "custom"
+script = """
+DYNAMIC_INIT
+COOKBOOK_CMAKE_FLAGS+=(
+    -DFREEGLUT_WAYLAND=ON
+    -DFREEGLUT_X11=OFF
+    -DFREEGLUT_GLES=ON
+    -DFREEGLUT_BUILD_DEMOS=OFF
+    -DFREEGLUT_BUILD_STATIC_LIBS=OFF
+    -DOPENGL_opengl_LIBRARY=${COOKBOOK_SYSROOT}/usr/lib/libGLESv2.so
+    -DOPENGL_gl_LIBRARY=${COOKBOOK_SYSROOT}/usr/lib/libGLESv2.so
+)
+
+if [ "${COOKBOOK_DYNAMIC}" = "1" ]; then
+    COOKBOOK_CMAKE_FLAGS+=( -DFREEGLUT_BUILD_STATIC_LIBS=OFF )
+else
+    COOKBOOK_CMAKE_FLAGS+=( -DFREEGLUT_BUILD_SHARED_LIBS=OFF )
+fi
+cookbook_cmake
+"""
 
 [package]
 description = "FreeGLUT (wayland only)"

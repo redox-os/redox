@@ -1,35 +1,41 @@
-#TODO build error
-# build instructions: https://github.com/hrydgard/ppsspp/wiki/Build-instructions
-#git = "https://github.com/jackpot51/ppsspp" # wip orbital port
+#TODO compiled, not tested
 [source]
-tar = "https://github.com/hrydgard/ppsspp/releases/download/v1.19.3/ppsspp-1.19.3.tar.xz"
+tar = "https://github.com/hrydgard/ppsspp/releases/download/v2.0/ppsspp-2.0.tar.xz"
+blake3 = "01cc954d1ff8e411ce8b253b46e80d4bcd043e8245f9aa9d7a6f6e43ec2b0525"
+patches = [
+    "redox.patch"
+]
 [build]
 template = "custom"
 dependencies = [
-    "mesa-x11",
-    "mesa-glu-x11",
-    "sdl2",
-    "sdl2-ttf",
+    "ffmpeg6",
+    "freetype2",
+    "libzip",
+    "mesa",
+    "mesa-glu",
+    "sdl3",
+    "sdl3-ttf",
     "zlib",
     "glew",
     "fontconfig",
     "curl",
+    "zstd",
 ]
 script = """
 DYNAMIC_INIT
+export CPPFLAGS+=" -DENET_IPV4_ONLY"
 COOKBOOK_CMAKE_FLAGS+=(
-    #-DCMAKE_C_FLAGS="-I${COOKBOOK_SYSROOT}/include" -I${COOKBOOK_SYSROOT}/include/SDL2"
-    #-DCMAKE_CXX_FLAGS="-I${COOKBOOK_SYSROOT}/include" -I${COOKBOOK_SYSROOT}/include/SDL2"
-    -DOPENGL_opengl_LIBRARY="/dev/null"
-    -DOPENGL_glx_LIBRARY="/dev/null"
+    -DPPSSPP_NO_X11=ON
     -DUSE_DISCORD=OFF
     -DUSE_FFMPEG=OFF
     -DUSE_MINIUPNPC=OFF
-    -DUSE_SYSTEM_LIBSDL2=ON
-    -DUSING_EGL=OFF
+    -DUSE_SYSTEM_FFMPEG=ON
+    -DUSE_SYSTEM_ZSTD=ON
+    -DUSE_SYSTEM_FREETYPE=ON
+    -DUSE_SYSTEM_LIBZIP=ON
+    -DUSING_EGL=ON
     -DUSING_FBDEV=OFF
-    -DUSING_GLES2=OFF
-    -DUSING_X11_VULKAN=OFF
+    -DUSING_GLES2=ON
     -DUNIX=ON
 )
 cookbook_cmake
