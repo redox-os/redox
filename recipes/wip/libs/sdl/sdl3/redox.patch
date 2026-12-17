@@ -1,0 +1,65 @@
+diff --git a/include/SDL3/SDL_platform_defines.h b/include/SDL3/SDL_platform_defines.h
+index 79631491d..5e731fe93 100644
+--- a/include/SDL3/SDL_platform_defines.h
++++ b/include/SDL3/SDL_platform_defines.h
+@@ -287,6 +287,16 @@
+ #define SDL_PLATFORM_QNXNTO 1
+ #endif
+ 
++#if defined(__redox__)
++
++/**
++ * A preprocessor macro that is only defined if compiling for Redox.
++ *
++ * \since This macro is custom defined.
++ */
++#define SDL_PLATFORM_REDOX 1
++#endif
++
+ #if defined(riscos) || defined(__riscos) || defined(__riscos__)
+ 
+ /**
+diff --git a/src/audio/disk/SDL_diskaudio.c b/src/audio/disk/SDL_diskaudio.c
+index d6c214e91..e74faa018 100644
+--- a/src/audio/disk/SDL_diskaudio.c
++++ b/src/audio/disk/SDL_diskaudio.c
+@@ -27,8 +27,8 @@
+ #include "../SDL_sysaudio.h"
+ #include "SDL_diskaudio.h"
+ 
+-#define DISKDEFAULT_OUTFILE "sdlaudio.raw"
+-#define DISKDEFAULT_INFILE  "sdlaudio-in.raw"
++#define DISKDEFAULT_OUTFILE "/scheme/audio"
++#define DISKDEFAULT_INFILE  "/scheme/zero"
+ 
+ static bool DISKAUDIO_WaitDevice(SDL_AudioDevice *device)
+ {
+@@ -171,13 +171,13 @@ static bool DISKAUDIO_Init(SDL_AudioDriverImpl *impl)
+     impl->CloseDevice = DISKAUDIO_CloseDevice;
+     impl->DetectDevices = DISKAUDIO_DetectDevices;
+ 
+-    impl->HasRecordingSupport = true;
++    impl->HasRecordingSupport = false;
+ 
+     return true;
+ }
+ 
+ AudioBootStrap DISKAUDIO_bootstrap = {
+-    "disk", "direct-to-disk audio", DISKAUDIO_Init, true, false
++    "disk", "direct-to-disk audio", DISKAUDIO_Init, false, false
+ };
+ 
+ #endif // SDL_AUDIO_DRIVER_DISK
+diff --git a/src/thread/pthread/SDL_systhread.c b/src/thread/pthread/SDL_systhread.c
+index f4d4c4d87..faac030b4 100644
+--- a/src/thread/pthread/SDL_systhread.c
++++ b/src/thread/pthread/SDL_systhread.c
+@@ -187,7 +187,7 @@ SDL_ThreadID SDL_GetCurrentThreadID(void)
+ 
+ bool SDL_SYS_SetThreadPriority(SDL_ThreadPriority priority)
+ {
+-#ifdef SDL_PLATFORM_RISCOS
++#if defined(SDL_PLATFORM_RISCOS) || defined(SDL_PLATFORM_REDOX)
+     // FIXME: Setting thread priority does not seem to be supported
+     return true;
+ #else
