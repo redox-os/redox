@@ -1,0 +1,106 @@
+diff --git a/src/bltin/times.c b/src/bltin/times.c
+index 252b084..f856c5c 100644
+--- a/src/bltin/times.c
++++ b/src/bltin/times.c
+@@ -13,6 +13,7 @@
+ #include "system.h"
+
+ int timescmd(int argc, char *argv[]) {
++#ifndef __redox__
+ 	struct tms buf;
+ 	long int clk_tck = sysconf(_SC_CLK_TCK);
+ 	int mutime, mstime, mcutime, mcstime;
+@@ -39,4 +40,7 @@ int timescmd(int argc, char *argv[]) {
+ 	printf("%dm%fs %dm%fs\n%dm%fs %dm%fs\n", mutime, utime, mstime, stime,
+ 	       mcutime, cutime, mcstime, cstime);
+ 	return 0;
++#else
++	return 1;
++#endif
+ }
+diff --git a/src/builtins.def.in b/src/builtins.def.in
+index 95e420c..2f76451 100644
+--- a/src/builtins.def.in
++++ b/src/builtins.def.in
+@@ -46,7 +46,7 @@
+  */
+
+ #ifndef JOBS
+-#define JOBS 1
++#define JOBS 0
+ #endif
+
+ #if JOBS
+diff --git a/src/eval.c b/src/eval.c
+index 0f2a7ba..b679e4c 100644
+--- a/src/eval.c
++++ b/src/eval.c
+@@ -913,8 +913,10 @@ bail:
+ 		/* Fork off a child process if necessary. */
+ 		if (!(flags & EV_EXIT) || have_traps()) {
+ 			INTOFF;
+-			jp = vforkexec(cmd, argv, path, cmdentry.u.index);
+-			break;
++			jp = makejob(1);
++			if (forkshell(jp, cmd, FORK_FG) != 0)
++				break;
++			FORCEINTON;
+ 		}
+ 		shellexec(argv, path, cmdentry.u.index);
+ 		/* NOTREACHED */
+diff --git a/src/jobs.c b/src/jobs.c
+index 914b383..8be673f 100644
+--- a/src/jobs.c
++++ b/src/jobs.c
+@@ -988,6 +988,7 @@ forkshell(struct job *jp, union node *n, int mode)
+ 	return pid;
+ }
+
++#ifndef __redox__
+ struct job *vforkexec(union node *n, char **argv, const char *path, int idx)
+ {
+ 	struct job *jp;
+@@ -1012,6 +1013,7 @@ struct job *vforkexec(union node *n, char **argv, const char *path, int idx)
+
+ 	return jp;
+ }
++#endif
+
+ /*
+  * Wait for job to finish.
+@@ -1208,7 +1210,7 @@ waitproc(int block, int *status)
+ #ifdef HAVE_WAIT3
+ 			err = wait3(status, flags, NULL);
+ #else
+-			err = waitpid((pid_t)-1, status, flags, NULL);
++			err = waitpid((pid_t)-1, status, flags);
+ #endif
+ 		while (err < 0 && errno == EINTR);
+
+diff --git a/src/jobs.h b/src/jobs.h
+index 2832d64..9d62bd8 100644
+--- a/src/jobs.h
++++ b/src/jobs.h
+@@ -104,7 +104,9 @@ void showjobs(struct output *, int);
+ int waitcmd(int, char **);
+ struct job *makejob(int);
+ int forkshell(struct job *, union node *, int);
++#ifndef __redox__
+ struct job *vforkexec(union node *n, char **argv, const char *path, int idx);
++#endif
+ int waitforjob(struct job *);
+ int stoppedjobs(void);
+
+diff --git a/src/shell.h b/src/shell.h
+index 98edc8b..f125962 100644
+--- a/src/shell.h
++++ b/src/shell.h
+@@ -52,7 +52,7 @@
+ #include <sys/param.h>
+
+ #ifndef JOBS
+-#define JOBS 1
++#define JOBS 0
+ #endif
+ #ifndef BSD
+ #define BSD 1
