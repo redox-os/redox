@@ -1,3 +1,4 @@
+#TODO use servo recipe patches
 #TODO: discover minimum dependencies from cargo log
 # build instructions: https://github.com/mxmgorin/retsurf/blob/main/docs/BUILDING.md
 [source]
