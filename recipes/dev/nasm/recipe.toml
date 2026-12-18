@@ -2,9 +2,8 @@
 description = "x86 assembler"
 
 [source]
-#TODO: nasm.us is down: tar = "https://www.nasm.us/pub/nasm/releasebuilds/2.14.02/nasm-2.14.02.tar.gz"
-tar = "https://gstreamer.freedesktop.org/src/mirror/nasm-2.14.02.tar.xz"
-blake3 = "f66c0cc852c3b9e3321f57c33ef336e17a128bd3d854ee095aae7e6f64629f20"
+tar = "https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz"
+blake3 = "2606cdb7b0655e448a37a6ac475def713a9625e04a30e554bcd37414af667961"
 
 [build]
 template = "configure"
