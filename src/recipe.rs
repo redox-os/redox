@@ -153,6 +153,7 @@ pub struct PackageRecipe {
     pub dependencies: Vec<PackageName>,
     pub version: Option<String>,
     pub description: Option<String>,
+    pub triggers: Vec<pkg::Trigger>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Serialize)]
@@ -167,6 +168,7 @@ pub struct OptionalPackageRecipe {
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct Recipe {
+    pub description: Option<String>,
     /// Specifies how to download the source for this recipe
     pub source: Option<SourceRecipe>,
     /// Specifies how to build this recipe

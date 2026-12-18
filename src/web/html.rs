@@ -24,6 +24,7 @@ pub fn generate_html_pkg(
         .package
         .description
         .as_ref()
+        .or(recipe.recipe.description.as_ref())
         .map(|desc| format!(r#"<p class="description">{}</p>"#, desc))
         .unwrap_or_default();
 
