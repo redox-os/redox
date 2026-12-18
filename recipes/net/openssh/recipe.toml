@@ -1,4 +1,3 @@
-[package]
 description = "SSH and SFTP client: server and tools"
 
 [source]
@@ -22,6 +21,7 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --disable-strip
     --with-ldns
     --with-libedit
+    --with-privsep-user=nobody
     --sysconfdir=/etc/ssh
     --disable-utmpx
 )
@@ -42,3 +42,19 @@ CONFIG_FILE="${COOKBOOK_STAGE}"/etc/ssh/sshd_config
 # ipv6 is not working yet
 sed -i "s/#AddressFamily any/AddressFamily inet/g" "${CONFIG_FILE}"
 """
+
+[[package.triggers]]
+files = [
+    "etc/ssh/ssh_host_rsa_key",
+    "etc/ssh/ssh_host_rsa_key.pub",
+    "etc/ssh/ssh_host_ecdsa_key",
+    "etc/ssh/ssh_host_ecdsa_key.pub",
+    "etc/ssh/ssh_host_ed25519_key",
+    "etc/ssh/ssh_host_ed25519_key.pub",
+]
+action = [
+    "usr/bin/ssh-keygen",
+    "-A",
+]
+once = true
+upward = false

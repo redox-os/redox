@@ -34,9 +34,7 @@ for size in 16 32 48 64 256; do
 done
 # TODO: /usr/share/gimp/3.0/images/gimp-splash.png
 
-rm "${COOKBOOK_STAGE}/usr/bin/gimp" # symlink to gimp-3.2
 cp "${COOKBOOK_RECIPE}/gimp.desktop" "${COOKBOOK_STAGE}/usr/share/applications/gimp.desktop"
-cp "${COOKBOOK_RECIPE}/gimp.sh" "${COOKBOOK_STAGE}/usr/bin/gimp"
 """
 dependencies = [
     "appstream",

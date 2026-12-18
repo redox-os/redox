@@ -1,4 +1,3 @@
-[package]
 description = "General-purpose C utility library from GNOME project"
 
 [source]
@@ -35,4 +34,53 @@ cookbook_meson \
 if [ "${COOKBOOK_DYNAMIC}" != "1" ]; then
     sed -i 's/^Libs:.*$/& -linotify/' "${COOKBOOK_STAGE}/usr/lib/pkgconfig/gio-2.0.pc"
 fi
+
+cd "${COOKBOOK_STAGE}"
+ln -sr var/lib/glib-2.0/schemas/gschemas.compiled \
+    "usr/share/glib-2.0/schemas/gschemas.compiled"
+ln -sr var/lib/gio/modules/giomodule.cache \
+    "usr/lib/gio/modules/giomodule.cache"
 """
+
+[[package.triggers]]
+paths = [
+    "usr/share/glib-2.0/schemas/*.gschema.xml",
+    "usr/share/glib-2.0/schemas/*.gschema.override",
+    "usr/share/glib-2.0/schemas/*.enums.xml",
+]
+dirs = [
+    "var/lib/glib-2.0/schemas",
+]
+action = [
+    "usr/bin/sh",
+    "-ec",
+    """
+mkdir -p /var/lib/glib-2.0/schemas
+glib-compile-schemas \
+    --targetdir=/var/lib/glib-2.0/schemas \
+    /usr/share/glib-2.0/schemas
+""",
+]
+upward = true
+
+[[package.triggers]]
+paths = [
+    "usr/lib/gio/modules/*.so",
+]
+dirs = [
+    "var/lib/gio/modules",
+]
+action = [
+    "usr/bin/sh",
+    "-ec",
+    """
+rm -rf /var/lib/gio/modules
+mkdir -p /var/lib/gio/modules
+for f in /usr/lib/gio/modules/*.so; do
+    ln -s "$f" /var/lib/gio/modules/
+done
+gio-querymodules /var/lib/gio/modules
+rm -f /var/lib/gio/modules/*.so
+""",
+]
+upward = true

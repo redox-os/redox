@@ -58,12 +58,6 @@ softbuffer = {}
 freepats = {}
 
 [[files]]
-path = "/usr/lib/init.d/20_glib"
-data = """
-glib-compile-schemas /usr/share/glib-2.0/schemas/
-"""
-
-[[files]]
 path = "/home/user/Welcome.txt"
 data = """
 ##############################################################################

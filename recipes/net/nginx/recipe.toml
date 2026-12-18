@@ -1,4 +1,3 @@
-[package]
 description = "Web server with cache and proxy abilities"
 
 #TODO FastCGI not working
@@ -24,20 +23,20 @@ COOKBOOK_CONFIGURE_FLAGS=(
     --with-cc="$CC"
     --with-cc-opt="$CFLAGS $CPPFLAGS"
     --with-ld-opt="$LDFLAGS"
-    --sbin-path=/usr/bin/nginx 
+    --sbin-path=/usr/bin/nginx
     --modules-path=/usr/lib/nginx/modules
     --conf-path=/etc/nginx/nginx.conf
     --error-log-path=/var/log/nginx/error.log
-    --http-log-path=/var/log/nginx/access.log 
-    --http-client-body-temp-path=/var/lib/nginx/body 
-    --http-proxy-temp-path=/var/lib/nginx/proxy 
-    --http-fastcgi-temp-path=/var/lib/nginx/fastcgi 
-    --http-uwsgi-temp-path=/var/lib/nginx/uwsgi 
-    --http-scgi-temp-path=/var/lib/nginx/scgi 
+    --http-log-path=/var/log/nginx/access.log
+    --http-client-body-temp-path=/var/lib/nginx/body
+    --http-proxy-temp-path=/var/lib/nginx/proxy
+    --http-fastcgi-temp-path=/var/lib/nginx/fastcgi
+    --http-uwsgi-temp-path=/var/lib/nginx/uwsgi
+    --http-scgi-temp-path=/var/lib/nginx/scgi
     --pid-path=/var/run/nginx.pid
     --lock-path=/var/lock/nginx.lock
-    --user=nginx
-    --group=nginx
+    --user=nobody
+    --group=nobody
     --with-compat
     --with-debug
     --with-pcre
@@ -59,10 +58,26 @@ COOKBOOK_CONFIGURE_FLAGS=(
 unset AR AS CC CXX LD LDFLAGS NM OBJCOPY OBJDUMP RANLIB READELF RUSTFLAGS STRIP
 
 cookbook_configure
-
-mkdir -p "$COOKBOOK_STAGE"/var/lib/nginx/{body,proxy,fastcgi,uwsgi,scgi} \
- "$COOKBOOK_STAGE"/var/log/nginx/
-#TODO: pkgar don't track empty directories
-touch "$COOKBOOK_STAGE"/var/lib/nginx/{body,proxy,fastcgi,uwsgi,scgi}/.tmp \
- "$COOKBOOK_STAGE"/var/log/nginx/.tmp
 """
+
+[[package.triggers]]
+dirs = [
+    "var/lib/nginx",
+    "var/lib/nginx/body",
+    "var/lib/nginx/proxy",
+    "var/lib/nginx/fastcgi",
+    "var/lib/nginx/uwsgi",
+    "var/lib/nginx/scgi",
+    "var/log/nginx",
+]
+action = [
+    "usr/bin/mkdir",
+    "-p",
+    "/var/lib/nginx/body",
+    "/var/lib/nginx/proxy",
+    "/var/lib/nginx/fastcgi",
+    "/var/lib/nginx/uwsgi",
+    "/var/lib/nginx/scgi",
+    "/var/log/nginx",
+]
+once = true

@@ -24,3 +24,10 @@ data = """
 requires_weak 30_console.target
 inputd -A 2
 """
+
+[[files]]
+path = "/usr/lib/init.d/40_pkg_trigger"
+data = """
+requires_weak 30_console.target
+pkg trigger
+"""
