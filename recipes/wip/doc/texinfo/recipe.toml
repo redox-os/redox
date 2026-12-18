@@ -1,5 +1,7 @@
-#TODO Compilation error
+# TODO: Compilation works, runtime error on Redox.
 [source]
-tar = "https://ftp.gnu.org/gnu/texinfo/texinfo-7.0.3.tar.xz"
+tar = "https://ftp.gnu.org/gnu/texinfo/texinfo-7.3.tar.xz"
+blake3 = "01eae8c848df2fbd6903aeba43fef7ac45a019b4c72d4cd853f9369404081025"
+
 [build]
 template = "configure"
