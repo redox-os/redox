@@ -207,7 +207,7 @@ pub fn walk_tree_entry(
     op: fn(TreeItem) -> Result<bool>,
 ) -> Result<()> {
     // To avoid confusion
-    if package_name.is_host() {
+    if package_name.is_host() && !matches!(tree_opt, TreeOptions::Cook) {
         return Ok(());
     }
 

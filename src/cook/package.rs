@@ -194,14 +194,6 @@ pub fn package_toml(
     Ok(())
 }
 
-pub fn package_target(name: &PackageName) -> &'static str {
-    if name.is_host() {
-        redoxer::host_target()
-    } else {
-        redoxer::target()
-    }
-}
-
 pub fn package_stage_paths(
     package: Option<&OptionalPackageRecipe>,
     target_dir: &Path,
