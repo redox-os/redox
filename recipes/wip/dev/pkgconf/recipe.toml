@@ -1,0 +1,10 @@
+#TODO compiled but not tested
+[package]
+description = "Package compiler and linker metadata toolkit"
+
+[source]
+tar = "https://github.com/pkgconf/pkgconf/releases/download/pkgconf-3.0.11/pkgconf-3.0.11.tar.xz"
+blake3 = "41edd8778628eab8fe62ba390126b2643a85086dbce6b7dc1ebf147d977a6ec0"
+
+[build]
+template = "meson"
