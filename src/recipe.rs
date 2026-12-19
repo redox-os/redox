@@ -306,7 +306,11 @@ impl Recipe {
 
 impl CookRecipe {
     pub fn new(name: PackageName, dir: PathBuf, mut recipe: Recipe) -> Result<Self, PackageError> {
-        let target = cook_package::package_target(&name);
+        let target = if name.is_host() {
+            redoxer::host_target()
+        } else {
+            redoxer::target()
+        };
         if name.is_host() {
             let thisname = name.without_host();
             let fn_map = |p: PackageName| {

@@ -5,7 +5,7 @@ use pkgar_keys::PublicKeyFile;
 
 use crate::config::CookConfig;
 use crate::cook::fetch_repo;
-use crate::cook::package::{package_source_paths, package_target};
+use crate::cook::package::package_source_paths;
 use crate::cook::{fetch, fs, pty::PtyOut, script::*};
 use crate::recipe::BuildCompiler;
 use crate::recipe::{AutoDeps, BuildKind, CookRecipe, OptionalPackageRecipe, Recipe};
@@ -450,7 +450,7 @@ pub fn build(
             command.env("COOKBOOK_REDOXER", &cookbook_redoxer_bin);
             command.arg("env").arg("bash").arg(bash_args);
             command.current_dir(&cookbook_build);
-            command.env("TARGET", package_target(name));
+            command.env("TARGET", cook_recipe.target);
             command.env("COOKBOOK_BUILD", &cookbook_build);
             command.env("COOKBOOK_NAME", name.name());
             command.env("COOKBOOK_HOST_TARGET", redoxer::host_target());

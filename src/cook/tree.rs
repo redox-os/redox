@@ -149,7 +149,10 @@ pub fn display_tree_entry(
                 DisplayOptions::Name => display_name_fn,
                 DisplayOptions::Path => display_path_fn,
                 DisplayOptions::Csv => display_csv_fn,
-                DisplayOptions::Tree => display_tree_fn,
+                DisplayOptions::Tree if matches!(tree_opt, TreeOptions::Cook) => {
+                    display_tree_fn_cook
+                }
+                DisplayOptions::Tree => display_tree_fn_push,
             },
         )?;
     }
@@ -207,7 +210,7 @@ pub fn walk_tree_entry(
     op: fn(TreeItem) -> Result<bool>,
 ) -> Result<()> {
     // To avoid confusion
-    if package_name.is_host() {
+    if package_name.is_host() && !matches!(tree_opt, TreeOptions::Cook) {
         return Ok(());
     }
 
@@ -318,10 +321,27 @@ pub fn walk_tree_entry(
     Ok(())
 }
 
-fn display_tree_fn(item: TreeItem) -> Result<bool> {
+fn display_tree_fn_push(item: TreeItem) -> Result<bool> {
     let size_str = match item.entry {
         WalkTreeEntry::Built(size) => format!("[{}]", format_size(size)),
         WalkTreeEntry::NotBuilt => "(not built)".to_string(),
+        WalkTreeEntry::Deduped => "".to_string(),
+        WalkTreeEntry::Missing => "(omitted)".to_string(),
+    };
+    let is_last = item.is_last;
+    let line_prefix = if is_last { "└── " } else { "├── " };
+    println!(
+        "{}{}{} {}",
+        item.prefix, line_prefix, item.recipe.name, size_str
+    );
+    // TODO: check dirty build by checking source ident
+    Ok(false)
+}
+
+fn display_tree_fn_cook(item: TreeItem) -> Result<bool> {
+    let size_str = match item.entry {
+        WalkTreeEntry::Built(_) => format!("[{}]", item.recipe.rule),
+        WalkTreeEntry::NotBuilt => format!("[{}] (not compiled)", item.recipe.rule),
         WalkTreeEntry::Deduped => "".to_string(),
         WalkTreeEntry::Missing => "(omitted)".to_string(),
     };
