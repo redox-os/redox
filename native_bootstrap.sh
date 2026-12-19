@@ -16,6 +16,22 @@ banner()
     echo "|------------------------------------------|"
 }
 
+###################################################################
+# This function determines the program to get administrative access
+# for installation (e.g. sudo, doas)
+###################################################################
+sudo_like()
+{
+    for BIN in sudo doas pkexec run0; do
+        if which -s "${BIN}"; then
+            echo "${BIN}"
+            return
+        fi
+    done
+    echo "Couldn't find a sudo-like program!"
+    exit 1
+}
+
 ############################################################################
 # This function takes care of installing a dependency via package manager of
 # choice for building Redox on BSDs (macOS, FreeBSD, etc.).
@@ -58,7 +74,7 @@ install_brew_cask_pkg()
 
 install_freebsd_pkg()
 {
-    install_bsd_pkg "sudo pkg" $@
+    install_bsd_pkg "$(sudo_like) pkg" $@
 }
 
 ##############################################################################
@@ -216,7 +232,7 @@ osx_homebrew()
 #######################################################################
 # This function takes care of installing all dependencies using pkg for
 # building Redox on FreeBSD
-# @params:    $1 the emulator to install, "virtualbox" or "qemu"
+# @params:    $1 the emulator to install, "virtualbox", "qemu", "bhyve"
 #######################################################################
 freebsd()
 {
@@ -226,27 +242,33 @@ freebsd()
 
     install_freebsd_pkg "git"
 
-    if [ "$1" == "qemu" ]; then
+    if [ -z "$1" ]; then
+        echo "No emulator specified."
+    elif [ "$1" == "qemu" ]; then
         install_freebsd_pkg "qemu" "qemu-system-x86_64"
     elif [ "$1" == "virtualbox" ]; then
         install_freebsd_pkg "virtualbox"
+    elif [ "$1" == "bhyve" ]; then
+        install_freebsd_pkg "bhyve-firmware"
     else
         echo "Unknown emulator: $1"
         exit 1
     fi
 
-    install_freebsd_pkg "autoconf"
+    # gcc13 specific version
+    install_freebsd_pkg "autoconf2.69"
     install_freebsd_pkg "automake"
     install_freebsd_pkg "bison"
     install_freebsd_pkg "cmake"
     install_freebsd_pkg "coreutils"
     install_freebsd_pkg "curl"
     install_freebsd_pkg "doxygen"
-    install_freebsd_pkg "expat2"
+    install_freebsd_pkg "expat"
     install_freebsd_pkg "file"
     install_freebsd_pkg "findutils"
     install_freebsd_pkg "flex"
     install_freebsd_pkg "fusefs-libs3"
+    # TODO - pin specific version? gcc13/gcc14
     install_freebsd_pkg "gcc"
     install_freebsd_pkg "gdb"
     install_freebsd_pkg "gettext"
@@ -262,14 +284,12 @@ freebsd()
     install_freebsd_pkg "p5-HTML-Parser"
     install_freebsd_pkg "patch"
     install_freebsd_pkg "patchelf"
-    install_freebsd_pkg "perl5.36"
+    install_freebsd_pkg "perl5"
     install_freebsd_pkg "pkgconf"
     install_freebsd_pkg "png"
     install_freebsd_pkg "po4a"
-    install_freebsd_pkg "py-protobuf-compiler"
-    install_freebsd_pkg "python"
-    install_freebsd_pkg "scons"
-    install_freebsd_pkg "sdl12"
+    install_freebsd_pkg "python3"
+    install_freebsd_pkg "sdl12-compat"
     install_freebsd_pkg "sdl2_ttf"
     install_freebsd_pkg "syslinux"
     install_freebsd_pkg "texinfo"
@@ -277,6 +297,9 @@ freebsd()
     install_freebsd_pkg "wget"
     install_freebsd_pkg "xdg-utils"
     install_freebsd_pkg "zip"
+    PYVER="py$(python3 -V | cut -d ' ' -f 2 | awk -F'.' '{print $1 $2}' )"
+    install_freebsd_pkg "${PYVER}-protobuf-compiler"
+    install_freebsd_pkg "scons-${PYVER}"
     set +x
 }
 
@@ -368,7 +391,8 @@ ubuntu()
     package_manager=$3
     echo "Detected Ubuntu/Debian"
     echo "Updating system..."
-    sudo $package_manager update
+    SUDO="$(sudo_like)"
+    $SUDO $package_manager update
 
     if [ $package_manager == "apt-get" ]; then
         if [ "$noninteractive" = true ]; then
@@ -452,7 +476,7 @@ ubuntu()
     case "$host_arch" in
         x86*|i?86) pkgs="$pkgs libc6-dev-i386 syslinux-utils";;
     esac
-    sudo $install_command $pkgs --no-install-recommends
+    $SUDO $install_command $pkgs --no-install-recommends
     if [ "$1" == "qemu" ]; then
         if [ -z "$(which qemu-system-x86_64)" ]; then
             echo "Installing QEMU..."
@@ -460,7 +484,7 @@ ubuntu()
             then riscv="qemu-system-riscv" # ubuntu 26 / debian 13
             else riscv="qemu-system-riscv64" # ubuntu 24 / debian 12
             fi
-            sudo $install_command qemu-system-x86 qemu-kvm \
+            $SUDO $install_command qemu-system-x86 qemu-kvm \
                 qemu-system-arm qemu-efi-aarch64 $riscv
         else
             echo "QEMU already installed!"
@@ -475,7 +499,7 @@ ubuntu()
                 exit 1
             else
                 echo "Installing VirtualBox..."
-                sudo $install_command virtualbox
+                $SUDO $install_command virtualbox
             fi
         else
             echo "VirtualBox already installed!"
@@ -494,6 +518,7 @@ ubuntu()
 ###############################################################################
 fedora()
 {
+    SUDO="$(sudo_like)"
     noninteractive=$2
 
     dnf_install="dnf install"
@@ -504,15 +529,15 @@ fedora()
     echo "Detected Fedora"
     if [ -z "$(which git)" ]; then
         echo "Installing git..."
-        sudo $dnf_install git-all
+        $SUDO $dnf_install git-all
     fi
 
     if [ "$1" == "qemu" ]; then
         if [ -z "$(which qemu-system-x86_64)" ]; then
             echo "Installing QEMU..."
-            sudo $dnf_install qemu-system-x86 qemu-kvm
-            sudo $dnf_install qemu-system-arm edk2-aarch64
-            sudo $dnf_install qemu-system-riscv
+            $SUDO $dnf_install qemu-system-x86 qemu-kvm
+            $SUDO $dnf_install qemu-system-arm edk2-aarch64
+            $SUDO $dnf_install qemu-system-riscv
         else
             echo "QEMU already installed!"
         fi
@@ -584,7 +609,7 @@ fedora()
     COUNT=$(echo $PKGS | wc -w)
     if [ $COUNT -ne 0 ]; then
         echo "Installing necessary build tools..."
-        sudo $dnf_install $PKGS
+        $SUDO $dnf_install $PKGS
     fi
 }
 
@@ -720,25 +745,26 @@ suse()
 ###############################################################################
 gentoo()
 {
+    SUDO="$(sudo_like)"
     echo "Detected Gentoo Linux"
     if [ -z "$(which nasm)" ]; then
         echo "Installing nasm..."
-        sudo emerge dev-lang/nasm
+        $SUDO emerge dev-lang/nasm
     fi
     if [ -z "$(which git)" ]; then
         echo "Installing git..."
-        sudo emerge dev-vcs/git
+        $SUDO emerge dev-vcs/git
     fi
     if [ -z "$(which fusermount 2>/dev/null)" ] && [ -z "$(which fusermount3 2>/dev/null)" ]; then
         echo "Installing fuse..."
-        sudo emerge sys-fs/fuse
+        $SUDO emerge sys-fs/fuse
     fi
 
     if [ "$1" == "qemu" ]; then
         if [ -z "$(which qemu-system-x86_64)" ]; then
             echo "Please install QEMU and re-run this script"
             echo "Step1. Add QEMU_SOFTMMU_TARGETS=\"x86_64\" to /etc/portage/make.conf"
-            echo "Step2. Execute \"sudo emerge app-emulation/qemu\""
+            echo "Step2. Execute \"${SUDO} emerge app-emulation/qemu\""
             exit 1
         else
             echo "QEMU already installed!"
@@ -758,10 +784,10 @@ gentoo()
 
     if [ -z "$(which cmake)" ]; then
         echo "Installing cmake..."
-        sudo emerge dev-util/cmake
+        $SUDO emerge dev-util/cmake
     fi
     if [ -z "$(ldconfig -p | grep fontconfig)" ]; then
-        sudo emerge media-libs/fontconfig
+        $SUDO emerge media-libs/fontconfig
     fi
 }
 
@@ -894,9 +920,13 @@ usage()
     echo "OPTIONS:"
     echo
     echo "   -h,--help      Show this prompt"
-    echo "   -u [branch]    Update git repo and update rust"
+    echo "   -u [branch]    Update git repo and quit"
     echo "                  If blank defaults to master"
-    echo "   -e [emulator]  Install specific emulator, virtualbox or qemu"
+    echo "   -e [emulator]  Install specific emulator."
+    echo "                  Supported:"
+    echo "                    - virtualbox"
+    echo "                    - qemu"
+    echo "                    - bhyve (FreeBSD-only, experimental)"
     echo "   -p [package    Choose an Ubuntu package manager, apt-fast or"
     echo "       manager]   aptitude"
     echo "   -d             Only install the dependencies, skip boot step"
@@ -938,6 +968,7 @@ rustInstall()
         # in redox OS, rustup is not available. Packages are managed by pkg
         return 0
     fi
+    SUDO="$(sudo_like)"
     noninteractive=$1
     # Check to see if multirust is installed, we don't want it messing with rustup
     # In the future we can probably remove this but I believe it's good to have for now
@@ -948,7 +979,7 @@ rustInstall()
         printf "Uninstall multirust (y/N):"
         read multirust
         if echo "$multirust" | grep -iq "^y" ;then
-            sudo /usr/local/lib/rustlib/uninstall.sh
+            $SUDO /usr/local/lib/rustlib/uninstall.sh
         else
             echo "Please manually uninstall multirust and any other versions of rust, then re-run bootstrap."
             exit 1
@@ -991,18 +1022,40 @@ rustInstall()
     fi
 }
 
+#######################################################################################
+# This function checks if the current working directory or an immediate child directory
+# are the redox repo. This prevents duplicate cloning.
+#######################################################################################
+check_repo()
+{
+    REPO_DIR=""
+    if [ "$(basename ${PWD})" == "redox" ]; then
+        REPO_DIR="${PWD}"
+    elif [ -d "redox" ]; then
+        REPO_DIR="${PWD}/redox"
+    fi
+    [ -z "${REPO_DIR}" ] && return 1; 
+    if [ "$(git -C ${REPO_DIR} status >/dev/null 2>&1)" ]; then
+        echo "Redox repo found: ${REPO_DIR}"
+        echo "Not cloning again."
+        return 0
+    else
+        return 1
+    fi
+}
+
 ###########################################################################
 # This function is the main logic for the bootstrap; it clones the git repo
 # then it installs the rust version manager and the latest version of rustc
 ###########################################################################
 boot()
 {
-    echo "Cloning gitlab repo..."
-    git clone https://gitlab.redox-os.org/redox-os/redox.git --origin upstream
-    echo "Creating .config with PODMAN_BUILD=0"
-    echo 'PODMAN_BUILD?=0' > redox/.config
-    echo "Cleaning up..."
-    rm native_bootstrap.sh
+    if ! check_repo; then       
+        echo "Cloning gitlab repo..."
+        git clone https://gitlab.redox-os.org/redox-os/redox.git --origin upstream
+        echo "Creating .config with PODMAN_BUILD=0"
+        echo 'PODMAN_BUILD?=0' > redox/.config
+    fi
     echo
     echo "---------------------------------------"
     echo "Well it looks like you are ready to go!"
@@ -1014,24 +1067,25 @@ boot()
     echo "Run the following commands to build Redox:"
     echo "cd redox"
     MAKE="make"
+    BHYVE=""
     if [[ "$(uname)" == "FreeBSD" ]]; then
         MAKE="gmake"
+        BHYVE=" or bhyve"
         echo "kldload fuse.ko # This loads the kernel module for FUSE"
+        echo "# If you want to make it persistent between reboots:"
+        echo "    # $(sudo_like) sysrc kld_list+=fuse.ko"
+        echo "  # If you want to use Bhyve:"
+        echo "  # kldload vmm # This loads the kernel module for Bhyve"
+        echo "    # If you want to make it persistent between reboots:"
+        echo "    # $(sudo_like) sysrc kld_list+=vmm"
     fi
     echo "$MAKE all"
-    echo "$MAKE virtualbox or qemu"
+    echo "$MAKE virtualbox or qemu${BHYVE}"
     echo
     echo "      Good luck!"
 
     exit
 }
-
-if [ "$1" == "-h" ] || [ "$1" == "--help" ]; then
-    usage
-elif [ "$1" == "-u" ]; then
-    git pull upstream master
-    exit
-fi
 
 host_arch=$(uname -m)
 emulator="qemu"
@@ -1046,7 +1100,7 @@ do
         e) emulator="$OPTARG";;
         p) defpackman="$OPTARG";;
         d) dependenciesonly=true;;
-        u) update=true;;
+        u) update=true; branch="${OPTARG:-master}";;
         h) usage;;
         y) noninteractive=true;;
         \?) echo "I don't know what to do with that option, try -h for help"; exit 1;;
@@ -1064,8 +1118,9 @@ if [ "Darwin" == "$(uname -s)" ]; then
     sleep 3
 fi
 
-if [ "$update" == "true" ]; then
-    git pull upstream master
+if $update; then
+    echo "Updating repo from ${branch}"
+    git pull upstream $branch
     exit
 fi
 
