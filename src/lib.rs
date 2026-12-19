@@ -5,7 +5,7 @@ pub mod staged_pkg;
 pub mod web;
 
 /// Default for maximum number of levels to descend down dependencies tree.
-pub const WALK_DEPTH: usize = 16;
+pub const WALK_DEPTH: usize = 24;
 
 /// Default remote package source, for recipes with build type = "remote".
 /// This is overridable with mirrors config (via `cookbook.toml`).
