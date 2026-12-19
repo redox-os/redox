@@ -11,6 +11,9 @@ COOKBOOK_NOSTRIP=1
 cd "${COOKBOOK_SOURCE}"
 make install BUILD="${COOKBOOK_BUILD}" DESTDIR="${COOKBOOK_STAGE}"
 """
+dev-dependencies = [
+    "host:nasm"
+]
 
 [[optional-packages]]
 name = "dev"
