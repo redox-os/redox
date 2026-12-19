@@ -20,7 +20,7 @@ banner()
 # This function determines the program to get administrative access
 # for installation (e.g. sudo, doas)
 ###################################################################
-sudo_like()
+su_tool()
 {
     for BIN in sudo doas pkexec run0; do
         if which -s "${BIN}"; then
@@ -31,6 +31,8 @@ sudo_like()
     echo "Couldn't find a sudo-like program!"
     exit 1
 }
+
+SU_TOOL=$(su_tool)
 
 ############################################################################
 # This function takes care of installing a dependency via package manager of
@@ -391,8 +393,7 @@ ubuntu()
     package_manager=$3
     echo "Detected Ubuntu/Debian"
     echo "Updating system..."
-    SUDO="$(sudo_like)"
-    $SUDO $package_manager update
+    $SU_TOOL $package_manager update
 
     if [ $package_manager == "apt-get" ]; then
         if [ "$noninteractive" = true ]; then
@@ -476,7 +477,7 @@ ubuntu()
     case "$host_arch" in
         x86*|i?86) pkgs="$pkgs libc6-dev-i386 syslinux-utils";;
     esac
-    $SUDO $install_command $pkgs --no-install-recommends
+    $SU_TOOL $install_command $pkgs --no-install-recommends
     if [ "$1" == "qemu" ]; then
         if [ -z "$(which qemu-system-x86_64)" ]; then
             echo "Installing QEMU..."
@@ -484,7 +485,7 @@ ubuntu()
             then riscv="qemu-system-riscv" # ubuntu 26 / debian 13
             else riscv="qemu-system-riscv64" # ubuntu 24 / debian 12
             fi
-            $SUDO $install_command qemu-system-x86 qemu-kvm \
+            $SU_TOOL $install_command qemu-system-x86 qemu-kvm \
                 qemu-system-arm qemu-efi-aarch64 $riscv
         else
             echo "QEMU already installed!"
@@ -499,7 +500,7 @@ ubuntu()
                 exit 1
             else
                 echo "Installing VirtualBox..."
-                $SUDO $install_command virtualbox
+                $SU_TOOL $install_command virtualbox
             fi
         else
             echo "VirtualBox already installed!"
@@ -518,7 +519,6 @@ ubuntu()
 ###############################################################################
 fedora()
 {
-    SUDO="$(sudo_like)"
     noninteractive=$2
 
     dnf_install="dnf install"
@@ -529,15 +529,15 @@ fedora()
     echo "Detected Fedora"
     if [ -z "$(which git)" ]; then
         echo "Installing git..."
-        $SUDO $dnf_install git-all
+        $SU_TOOL $dnf_install git-all
     fi
 
     if [ "$1" == "qemu" ]; then
         if [ -z "$(which qemu-system-x86_64)" ]; then
             echo "Installing QEMU..."
-            $SUDO $dnf_install qemu-system-x86 qemu-kvm
-            $SUDO $dnf_install qemu-system-arm edk2-aarch64
-            $SUDO $dnf_install qemu-system-riscv
+            $SU_TOOL $dnf_install qemu-system-x86 qemu-kvm
+            $SU_TOOL $dnf_install qemu-system-arm edk2-aarch64
+            $SU_TOOL $dnf_install qemu-system-riscv
         else
             echo "QEMU already installed!"
         fi
@@ -609,7 +609,7 @@ fedora()
     COUNT=$(echo $PKGS | wc -w)
     if [ $COUNT -ne 0 ]; then
         echo "Installing necessary build tools..."
-        $SUDO $dnf_install $PKGS
+        $SU_TOOL $dnf_install $PKGS
     fi
 }
 
@@ -745,19 +745,18 @@ suse()
 ###############################################################################
 gentoo()
 {
-    SUDO="$(sudo_like)"
     echo "Detected Gentoo Linux"
     if [ -z "$(which nasm)" ]; then
         echo "Installing nasm..."
-        $SUDO emerge dev-lang/nasm
+        $SU_TOOL emerge dev-lang/nasm
     fi
     if [ -z "$(which git)" ]; then
         echo "Installing git..."
-        $SUDO emerge dev-vcs/git
+        $SU_TOOL emerge dev-vcs/git
     fi
     if [ -z "$(which fusermount 2>/dev/null)" ] && [ -z "$(which fusermount3 2>/dev/null)" ]; then
         echo "Installing fuse..."
-        $SUDO emerge sys-fs/fuse
+        $SU_TOOL emerge sys-fs/fuse
     fi
 
     if [ "$1" == "qemu" ]; then
@@ -784,10 +783,10 @@ gentoo()
 
     if [ -z "$(which cmake)" ]; then
         echo "Installing cmake..."
-        $SUDO emerge dev-util/cmake
+        $SU_TOOL emerge dev-util/cmake
     fi
     if [ -z "$(ldconfig -p | grep fontconfig)" ]; then
-        $SUDO emerge media-libs/fontconfig
+        $SU_TOOL emerge media-libs/fontconfig
     fi
 }
 
@@ -968,7 +967,6 @@ rustInstall()
         # in redox OS, rustup is not available. Packages are managed by pkg
         return 0
     fi
-    SUDO="$(sudo_like)"
     noninteractive=$1
     # Check to see if multirust is installed, we don't want it messing with rustup
     # In the future we can probably remove this but I believe it's good to have for now
@@ -979,7 +977,7 @@ rustInstall()
         printf "Uninstall multirust (y/N):"
         read multirust
         if echo "$multirust" | grep -iq "^y" ;then
-            $SUDO /usr/local/lib/rustlib/uninstall.sh
+            $SU_TOOL /usr/local/lib/rustlib/uninstall.sh
         else
             echo "Please manually uninstall multirust and any other versions of rust, then re-run bootstrap."
             exit 1
