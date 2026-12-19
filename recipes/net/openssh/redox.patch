@@ -1,6 +1,6 @@
 diff -ruwN source/defines.h source-new/defines.h
---- source/defines.h	2026-08-11 09:22:17.000000000 +0700
-+++ source-new/defines.h	2026-09-11 07:06:03.149580789 +0700
+--- source/defines.h	2026-08-11 02:22:17.000000000 +0000
++++ source-new/defines.h	2026-12-18 10:42:13.921807208 +0000
 @@ -48,8 +48,9 @@
   * netinet/in.h.
   */
@@ -35,8 +35,8 @@ diff -ruwN source/defines.h source-new/defines.h
  #ifdef XAUTH_PATH
  #define _PATH_XAUTH XAUTH_PATH
 diff -ruwN source/hostfile.c source-new/hostfile.c
---- source/hostfile.c	2026-08-11 09:22:17.000000000 +0700
-+++ source-new/hostfile.c	2026-09-11 07:01:03.333834076 +0700
+--- source/hostfile.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/hostfile.c	2026-12-18 10:42:13.922046987 +0000
 @@ -44,7 +44,9 @@
  #include <netinet/in.h>
  
@@ -47,9 +47,65 @@ diff -ruwN source/hostfile.c source-new/hostfile.c
  #include <stdarg.h>
  #include <stdio.h>
  #include <stdlib.h>
+diff -ruwN source/misc.c source-new/misc.c
+--- source/misc.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/misc.c	2026-12-18 12:13:41.763456831 +0000
+@@ -2941,12 +2941,14 @@
+ 		}
+ 		closefrom(STDERR_FILENO + 1);
+ 
++		/* TODO: implement initgroups in redox!
+ 		if (geteuid() == 0 &&
+ 		    initgroups(pw->pw_name, pw->pw_gid) == -1) {
+ 			error("%s: initgroups(%s, %u): %s", tag,
+ 			    pw->pw_name, (u_int)pw->pw_gid, strerror(errno));
+ 			_exit(1);
+ 		}
++		*/
+ 		if (setresgid(pw->pw_gid, pw->pw_gid, pw->pw_gid) == -1) {
+ 			error("%s: setresgid %u: %s", tag, (u_int)pw->pw_gid,
+ 			    strerror(errno));
+@@ -3035,11 +3037,10 @@
+ ptimeout_init(struct timespec *pt)
+ {
+ 	/*
+-	 * Deliberately invalid for ppoll(2).
+-	 * Will be converted to NULL in ptimeout_get_tspec() later.
++	 * Deliberately polling at 0.08s because redox event system is not working for pty.
+ 	 */
+-	pt->tv_sec = -1;
+-	pt->tv_nsec = 0;
++	pt->tv_sec = 0;
++	pt->tv_nsec = 80*1000*1000;
+ }
+ 
+ /* Specify a poll/ppoll deadline of at most 'sec' seconds */
+diff -ruwN source/monitor.c source-new/monitor.c
+--- source/monitor.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/monitor.c	2026-12-18 12:12:45.133510499 +0000
+@@ -506,7 +506,8 @@
+ 		pfd[0].events = POLLIN;
+ 		pfd[1].fd = pmonitor->m_log_recvfd;
+ 		pfd[1].events = pfd[1].fd == -1 ? 0 : POLLIN;
+-		if (poll(pfd, pfd[1].fd == -1 ? 1 : 2, -1) == -1) {
++		// redox: the pty monitor is not responding
++		if (poll(pfd, pfd[1].fd == -1 ? 1 : 2, 500) == -1) {
+ 			if (errno == EINTR || errno == EAGAIN)
+ 				continue;
+ 			fatal_f("poll: %s", strerror(errno));
+@@ -1694,7 +1695,8 @@
+ 	res = pty_allocate(&s->ptyfd, &s->ttyfd, s->tty, sizeof(s->tty));
+ 	if (res == 0)
+ 		goto error;
+-	pty_setowner(authctxt->pw, s->tty);
++	// chmod-ing pty is nonsense in redox
++	// pty_setowner(authctxt->pw, s->tty);
+ 
+ 	if ((r = sshbuf_put_u32(m, 1)) != 0 ||
+ 	    (r = sshbuf_put_cstring(m, s->tty)) != 0)
 diff -ruwN source/openbsd-compat/getrrsetbyname.h source-new/openbsd-compat/getrrsetbyname.h
---- source/openbsd-compat/getrrsetbyname.h	2026-08-11 09:22:17.000000000 +0700
-+++ source-new/openbsd-compat/getrrsetbyname.h	2026-09-11 05:45:17.107967449 +0700
+--- source/openbsd-compat/getrrsetbyname.h	2026-08-11 02:22:17.000000000 +0000
++++ source-new/openbsd-compat/getrrsetbyname.h	2026-12-18 10:42:13.922467640 +0000
 @@ -54,9 +54,11 @@
  
  #include <sys/types.h>
@@ -64,8 +120,8 @@ diff -ruwN source/openbsd-compat/getrrsetbyname.h source-new/openbsd-compat/getr
  #ifndef HFIXEDSZ
  #define HFIXEDSZ 12
 diff -ruwN source/regress/netcat.c source-new/regress/netcat.c
---- source/regress/netcat.c	2026-08-11 09:22:17.000000000 +0700
-+++ source-new/regress/netcat.c	2026-09-11 07:01:28.245263830 +0700
+--- source/regress/netcat.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/regress/netcat.c	2026-12-18 10:42:13.923936245 +0000
 @@ -1380,7 +1380,9 @@
  #include <stdlib.h>
  #include <string.h>
@@ -76,9 +132,47 @@ diff -ruwN source/regress/netcat.c source-new/regress/netcat.c
  
  #define SOCKS_PORT	"1080"
  #define HTTP_PROXY_PORT	"3128"
+diff -ruwN source/session.c source-new/session.c
+--- source/session.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/session.c	2026-12-18 12:16:36.517963354 +0000
+@@ -1334,10 +1334,12 @@
+ 			exit(1);
+ 		}
+ 		/* Initialize the group list. */
++		/* TODO: implement initgroups in redox!
+ 		if (initgroups(pw->pw_name, pw->pw_gid) < 0) {
+ 			perror("initgroups");
+ 			exit(1);
+ 		}
++		*/
+ 		endgrent();
+ #endif
+ 
+@@ -1641,7 +1643,8 @@
+ 	if (!command) {
+ 		char argv0[256];
+ 
+-		/* Start the shell.  Set initial character to '-'. */
++		/* Redox: ld.so uses argv0 for loading the executable
++		Start the shell.  Set initial character to '-'.
+ 		argv0[0] = '-';
+ 
+ 		if (strlcpy(argv0 + 1, shell0, sizeof(argv0) - 1)
+@@ -1650,9 +1653,9 @@
+ 			perror(shell);
+ 			exit(1);
+ 		}
+-
++		 */
+ 		/* Execute the shell. */
+-		argv[0] = argv0;
++		argv[0] = shell;
+ 		argv[1] = NULL;
+ 		execve(shell, argv, env);
+ 
 diff -ruwN source/sshbuf-misc.c source-new/sshbuf-misc.c
---- source/sshbuf-misc.c	2026-08-11 09:22:17.000000000 +0700
-+++ source-new/sshbuf-misc.c	2026-09-11 07:01:51.946601518 +0700
+--- source/sshbuf-misc.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/sshbuf-misc.c	2026-12-18 10:42:13.924331665 +0000
 @@ -26,7 +26,9 @@
  #include <stdio.h>
  #include <limits.h>
@@ -89,9 +183,62 @@ diff -ruwN source/sshbuf-misc.c source-new/sshbuf-misc.c
  #include <ctype.h>
  #include <unistd.h>
  
+diff -ruwN source/sshd-auth.c source-new/sshd-auth.c
+--- source/sshd-auth.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/sshd-auth.c	2026-12-18 10:42:13.924442165 +0000
+@@ -186,22 +186,22 @@
+ #endif
+ 	/* Demote the child */
+ 	if (privsep_chroot) {
+-		/* Change our root directory */
++		/* TODO: implement chroot in redox! 
+ 		if (chroot(_PATH_PRIVSEP_CHROOT_DIR) == -1)
+ 			fatal("chroot(\"%s\"): %s", _PATH_PRIVSEP_CHROOT_DIR,
+-			    strerror(errno));
+-		if (chdir("/") == -1)
+-			fatal("chdir(\"/\"): %s", strerror(errno));
++			    strerror(errno)); */
++		if (chdir(_PATH_PRIVSEP_CHROOT_DIR) == -1)
++			fatal("chdir(\"%s\"): %s", _PATH_PRIVSEP_CHROOT_DIR, strerror(errno));
+ 
+-		/*
++		/* TODO: implement setgroups in redox!
+ 		 * Drop our privileges
+ 		 * NB. Can't use setusercontext() after chroot.
+-		 */
+ 		debug3("privsep user:group %u:%u", (u_int)privsep_pw->pw_uid,
+ 		    (u_int)privsep_pw->pw_gid);
+ 		gidset[0] = privsep_pw->pw_gid;
+ 		if (setgroups(1, gidset) == -1)
+ 			fatal("setgroups: %.100s", strerror(errno));
++		 */
+ 		permanently_set_uid(privsep_pw);
+ 	}
+ 
+diff -ruwN source/sshd-session.c source-new/sshd-session.c
+--- source/sshd-session.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/sshd-session.c	2026-12-18 10:42:13.924585979 +0000
+@@ -1217,8 +1217,6 @@
+ 		itv.it_value.tv_sec += ujitter / 1000000;
+ 		itv.it_value.tv_usec = ujitter % 1000000; 
+ 
+-		if (setitimer(ITIMER_REAL, &itv, NULL) == -1)
+-			fatal("login grace time setitimer failed");
+ 	}
+ 
+ 	ssh_packet_set_nonblocking(ssh);
+@@ -1252,8 +1250,6 @@
+ 	 */
+ 	timerclear(&itv.it_interval);
+ 	timerclear(&itv.it_value);
+-	if (setitimer(ITIMER_REAL, &itv, NULL) == -1)
+-		fatal("login grace time clear failed");
+ 	ssh_signal(SIGALRM, SIG_DFL);
+ 	authctxt->authenticated = 1;
+ 	if (startup_pipe != -1) {
 diff -ruwN source/sshkey.c source-new/sshkey.c
---- source/sshkey.c	2026-08-11 09:22:17.000000000 +0700
-+++ source-new/sshkey.c	2026-09-11 07:00:41.360425523 +0700
+--- source/sshkey.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/sshkey.c	2026-12-18 10:42:13.924873561 +0000
 @@ -45,7 +45,9 @@
  #include <stdio.h>
  #include <stdlib.h>
@@ -101,4 +248,41 @@ diff -ruwN source/sshkey.c source-new/sshkey.c
 +#endif
  #include <time.h>
  #include <util.h>
+ 
+diff -ruwN source/uidswap.c source-new/uidswap.c
+--- source/uidswap.c	2026-08-11 02:22:17.000000000 +0000
++++ source-new/uidswap.c	2026-12-18 10:42:13.925019000 +0000
+@@ -97,9 +97,11 @@
+ 
+ 	/* set and save the user's groups */
+ 	if (user_groupslen == -1 || user_groups_uid != pw->pw_uid) {
++		/* TODO: implement initgroups in redox!
+ 		if (initgroups(pw->pw_name, pw->pw_gid) == -1)
+ 			fatal("initgroups: %s: %.100s", pw->pw_name,
+ 			    strerror(errno));
++		*/
+ 
+ 		user_groupslen = getgroups(0, NULL);
+ 		if (user_groupslen == -1)
+@@ -116,8 +118,10 @@
+ 		user_groups_uid = pw->pw_uid;
+ 	}
+ 	/* Set the effective uid to the given (unprivileged) uid. */
++	/* TODO: implement setgroups in redox!
+ 	if (setgroups(user_groupslen, user_groups) == -1)
+ 		fatal("setgroups: %.100s", strerror(errno));
++	*/
+ #ifndef SAVED_IDS_WORK_WITH_SETEUID
+ 	/* Propagate the privileged gid to all of our gids. */
+ 	if (setgid(getegid()) == -1)
+@@ -167,8 +171,10 @@
+ 		fatal_f("setgid failed: %s", strerror(errno));
+ #endif /* SAVED_IDS_WORK_WITH_SETEUID */
+ 
++	/* TODO: implement setgroups in redox!
+ 	if (setgroups(saved_egroupslen, saved_egroups) == -1)
+ 		fatal("setgroups: %.100s", strerror(errno));
++	*/
+ 	temporarily_use_uid_effective = 0;
+ }
  

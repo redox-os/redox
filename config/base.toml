@@ -188,6 +188,12 @@ directory = true
 mode = 0o755
 
 [[files]]
+path = "/var/empty"
+data = ""
+directory = true
+mode = 0o755
+
+[[files]]
 path = "/var/lib"
 data = ""
 directory = true
@@ -228,6 +234,14 @@ shell = "/usr/bin/ion"
 # Password is unset
 password = ""
 shell = "/usr/bin/ion"
+
+[users.nobody]
+# Password is unset
+password = ""
+uid = 65534
+gid = 65534
+shell = "/usr/bin/false"
+home = "/nonexistent"
 
 # Group settings
 [groups.sudo]

@@ -3,7 +3,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use pkg::{InstallState, Package, PackageName, PackagePrefix, PackageState};
+use pkg::{
+    Package, PackageName, PackagePrefix, PackageState, PathIndex, RemotePackage, RepoPublicKeyFile,
+};
 use pkgar::{PackageFile, Transaction, ext::PackageSrcExt};
 use pkgar_core::HeaderFlags;
 use pkgar_keys::PublicKeyFile;
@@ -56,7 +58,7 @@ pub fn package(
         let (stage_dir, package_file, package_meta) = package_stage_paths(package, target_dir);
         // Rebuild package if stage is newer
         if package_file.is_file() && !build_result.cached {
-            log_to_pty!(logger, "DEBUG: updating '{}'", package_file.display());
+            log_to_pty!(logger, "DEBUG: updating {:?}", package_file.display());
             remove_all(&package_file)?;
             if package_meta.is_file() {
                 remove_all(&package_meta)?;
@@ -65,7 +67,7 @@ pub fn package(
 
         if !package_file.is_file() {
             if cook_config.compressed && cook_config.verbose {
-                log_to_pty!(logger, "DEBUG: compressing '{}'", package_file.display());
+                log_to_pty!(logger, "DEBUG: compressing {:?}", package_file.display());
             }
             pkgar::create_with_flags(
                 secret_path,
@@ -78,6 +80,7 @@ pub fn package(
                         false => pkgar_core::Packaging::Uncompressed,
                     },
                 ),
+                Some(cook_config.jobs),
             )?;
         }
 
@@ -187,6 +190,8 @@ pub fn package_toml(
         commit_identifier: ident_source.commit_identifier,
         source_identifier: ident_source.source_identifier,
         time_identifier: ident_source.time_identifier,
+        patch_identifier: ident_source.patch_identifier,
+        triggers: recipe.recipe.package.triggers.clone(),
         ..Default::default()
     };
 
@@ -256,6 +261,16 @@ pub fn package_handle_push(
     let pkg_toml = Package::from_file(&archive_toml)?;
     // "local" is what remote name from installer is hardcoded into
     let remote_name = "local".to_string();
+
+    for trigger in &pkg_toml.triggers {
+        trigger.validate().map_err(|bad| {
+            Error::PackageBackend(pkg::backend::Error::TriggerInvalidPath(
+                pkg_toml.name.clone(),
+                bad,
+            ))
+        })?;
+    }
+
     let Some(state) = state else {
         // Bare install without metadata, cache mechanism or anything
         if archive_path.is_file() {
@@ -265,35 +280,58 @@ pub fn package_handle_push(
         }
         return Ok(false);
     };
-    let (cached, pstate) = match state.installed.get(&pkg_toml.name) {
-        Some(s) if pkg_toml.blake3 == s.blake3 => (true, None),
-        Some(s) => (false, Some((s.manual, s.dependents.clone()))),
-        None => {
-            // TODO: Handle manual & dependents
-            (false, Some((true, BTreeSet::new())))
-        }
-    };
 
-    if let Some((manual, dependents)) = pstate {
-        if archive_path.is_file() {
-            let pkey = PublicKeyFile::open(pkey_path)?.pkey;
-            let mut package = PackageFile::new(archive_path, &pkey)?;
-            Transaction::install(&mut package, sysroot_dir)?.commit()?;
-            let head_path = sysroot_dir.join(format!(
-                "var/lib/packages/{}.pkgar_head",
-                pkg_toml.name.as_str()
-            ));
-            let head_parent = head_path.parent();
-            if head_parent.is_some_and(|s| !s.is_dir()) {
-                create_dir(head_parent.unwrap())?;
-            }
-            package.split(&head_path, None::<&Path>)?;
-        }
+    let hash_unchanged = state
+        .installed
+        .get(&pkg_toml.name)
+        .is_some_and(|s| s.blake3 == pkg_toml.blake3);
+    let triggers_unchanged = state.owned_triggers_match(&pkg_toml);
+    let key_present = state.pubkeys.contains_key(&remote_name);
 
-        // TODO: Check if we need to inject remote key
-        let install_state = InstallState::from_package(&pkg_toml, remote_name, manual, dependents);
-        state.installed.insert(pkg_toml.name.clone(), install_state);
+    if hash_unchanged && triggers_unchanged && key_present {
+        return Ok(true);
     }
 
-    Ok(cached)
+    let pkey = PublicKeyFile::open(pkey_path)?.pkey;
+    let install_path = PathIndex::from_base_path(sysroot_dir.to_path_buf());
+    if !hash_unchanged && archive_path.is_file() {
+        let head_path = install_path
+            .var_heads
+            .join(format!("{}.pkgar_head", pkg_toml.name.as_str()));
+
+        let mut package = PackageFile::new(archive_path, &pkey)?;
+
+        if head_path.is_file()
+            && let Ok(mut old_head) = PackageFile::new(&head_path, &pkey)
+        {
+            // this removing old files correctly
+            Transaction::replace(&mut old_head, &mut package, sysroot_dir)?.commit()?;
+        } else {
+            Transaction::install(&mut package, sysroot_dir)?.commit()?;
+        }
+
+        if let Some(head_parent) = head_path.parent()
+            && !head_parent.is_dir()
+        {
+            std::fs::create_dir_all(head_parent)
+                .map_err(wrap_io_err!(head_parent, "Creating dir"))?;
+        }
+        package.split(&head_path, None::<&Path>)?;
+    }
+
+    // Ensure "local" pubkey is inserted
+    state
+        .pubkeys
+        .insert(remote_name.clone(), RepoPublicKeyFile::new(pkey));
+
+    let rpkg = RemotePackage {
+        package: pkg_toml,
+        remote: remote_name,
+    };
+    let old_triggers = state.install_unchecked(&rpkg, true);
+    if let Some(old_triggers) = old_triggers {
+        state.cleanup_removed_triggers(&old_triggers, &install_path);
+    }
+
+    Ok(false)
 }
