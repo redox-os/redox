@@ -26,6 +26,7 @@ else
     COOKBOOK_CONFIGURE=./configure
 fi
 
+export CFLAGS="${CFLAGS} -std=c99"
 COOKBOOK_CONFIGURE_FLAGS+=(--enable-cxx)
 cookbook_configure
 """
