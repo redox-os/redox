@@ -28,6 +28,7 @@ dependencies = [
 script = """
 DYNAMIC_STATIC_INIT
 CROSS_GNU_TARGET=${COOKBOOK_CROSS_GNU_TARGET:-$GNU_TARGET}
+GNU_HOST=${COOKBOOK_GNU_HOST}
 
 if [ "${COOKBOOK_HOST_SYSROOT}" = "/usr" ]; then
 # not specifying --enable-shared as it will link shared deps
@@ -64,6 +65,12 @@ fi
 if [ "${CROSS_GNU_TARGET}" != "i586-unknown-redox" ]; then
 COOKBOOK_CONFIGURE_FLAGS+=(
     --enable-frame-pointer
+)
+fi
+
+if [ ! -z "${GNU_HOST}" ]; then
+COOKBOOK_CONFIGURE_FLAGS+=(
+    --build="${GNU_HOST}"
 )
 fi
 
