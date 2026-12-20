@@ -2,11 +2,14 @@
 description = "GNU implementation of awk text-processing language"
 
 [source]
-tar = "https://ftp.gnu.org/gnu/gawk/gawk-5.2.0.tar.xz"
-blake3 = "31b907e8223fc265b73d94f32a6fce8082993da8558ed6e9f4ec95cdb98ad032"
+tar = "https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz"
+blake3 = "866f769b1e97ea008f89cd211a2ec3e4d22a991df94b8a1dd126104bc4aba1bf"
 script = """
 autotools_recursive_regenerate
 """
+patches = [
+    "redox.patch"
+]
 
 [build]
 template = "configure"

@@ -1,0 +1,11 @@
+diff -ruwN source/posix/gawkmisc.c source-new/posix/gawkmisc.c
+--- source/posix/gawkmisc.c	2026-08-24 14:12:46.000000000 +0000
++++ source-new/posix/gawkmisc.c	2026-12-20 07:39:45.602557116 +0000
+@@ -37,6 +37,6 @@
+ #include <sys/personality.h>
+ #endif
+
+-#ifdef HAVE_SPAWN_H
++#if defined(HAVE_SPAWN_H) && !defined(__redox__)
+ #include <spawn.h>	// for macos
+ #endif
