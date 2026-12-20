@@ -3,8 +3,8 @@ description = "Library for data compression and decompression"
 
 # zlib-rs is compatible with zlib
 [source]
-tar = "https://github.com/trifectatechfoundation/zlib-rs/archive/refs/tags/v0.6.8.tar.gz"
-blake3 = "933487029f0a79a923545d60e3828da151194fcbff521acccecfb128ca738ee9"
+tar = "https://github.com/trifectatechfoundation/zlib-rs/archive/refs/tags/v0.6.10.tar.gz"
+blake3 = "8e8827cf89075b9b562d4c3626e190e3fe2259f416455a8047510b818bd33555"
 
 [build]
 template = "custom"
