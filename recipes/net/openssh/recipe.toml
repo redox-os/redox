@@ -1,8 +1,8 @@
 description = "SSH and SFTP client: server and tools"
 
 [source]
-tar = "https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz"
-blake3 = "60c9bdc9997dbd78d6011b4d52705fb9cd412104078020832c0f0154403615c1"
+tar = "https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz"
+blake3 = "5ac4ab37a02f6185f9cfb6373d29a8aac2dad021b16bfc810482780b2c105004"
 patches = [
     "redox.patch",
 ]
