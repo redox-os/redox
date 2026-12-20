@@ -118,6 +118,8 @@ ifeq ($(UNAME),Darwin)
 else ifeq ($(UNAME),FreeBSD)
 	FIND=gfind
 	FUMOUNT=sudo umount
+	COOKBOOK_MAKE=gmake
+	MAKE=gmake
 	VB_AUDIO=pulse # To check, will probably be OSS on most setups
 	VBM=VBoxManage
 else ifeq ($(UNAME),Redox)
