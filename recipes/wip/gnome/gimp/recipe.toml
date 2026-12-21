@@ -53,5 +53,6 @@ dependencies = [
     "shared-mime-info",
 ]
 dev-dependencies = [
-    "host:libxml2"
+    "host:libxml2",
+    "libstdcxx"
 ]
