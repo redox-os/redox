@@ -50,7 +50,7 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --disable-opcache
     --enable-bcmath
     --enable-calendar
-    --enable-fpm  # need times function
+    --enable-fpm
     --enable-gd
     --enable-intl
     --enable-mbstring
