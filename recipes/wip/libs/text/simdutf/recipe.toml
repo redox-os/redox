@@ -1,8 +1,7 @@
 #TODO: promote
-#TODO update to 8.x version
 [source]
 git = "https://github.com/simdutf/simdutf"
-rev = "v7.3.5"
+rev = "v9.6.0"
 shallow_clone = true
 [build]
 template = "cmake"

@@ -2,7 +2,8 @@ description = "Web server with cache and proxy abilities"
 
 #TODO FastCGI not working
 [source]
-tar = "https://nginx.org/download/nginx-1.28.0.tar.gz"
+tar = "https://nginx.org/download/nginx-1.30.9.tar.gz"
+blake3 = "6cbf60e4da7ef1274a5002b1f820dc8588a17a0f9d16cb41f28714f1a4c3afd7"
 patches = [
     "redox.patch"
 ]

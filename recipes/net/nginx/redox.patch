@@ -1,7 +1,7 @@
 diff -ruwN source/auto/cc/clang source-new/auto/cc/clang
---- source/auto/cc/clang	2025-04-23 18:48:54.000000000 +0700
-+++ source-new/auto/cc/clang	2026-02-24 07:55:59.340299231 +0700
-@@ -88,9 +88,6 @@
+--- source/auto/cc/clang	2026-12-03 15:17:00.000000000 +0000
++++ source-new/auto/cc/clang	2026-12-20 23:03:30.247045475 +0000
+@@ -79,9 +79,6 @@
      CFLAGS="$CFLAGS -Wno-deprecated-declarations"
  fi
  
@@ -12,9 +12,9 @@ diff -ruwN source/auto/cc/clang source-new/auto/cc/clang
  CFLAGS="$CFLAGS -g"
  
 diff -ruwN source/auto/cc/gcc source-new/auto/cc/gcc
---- source/auto/cc/gcc	2025-04-23 18:48:54.000000000 +0700
-+++ source-new/auto/cc/gcc	2026-02-24 07:56:03.156908192 +0700
-@@ -165,9 +165,6 @@
+--- source/auto/cc/gcc	2026-12-03 15:17:00.000000000 +0000
++++ source-new/auto/cc/gcc	2026-12-20 23:03:30.247133767 +0000
+@@ -157,9 +157,6 @@
  esac
  
  
@@ -25,8 +25,8 @@ diff -ruwN source/auto/cc/gcc source-new/auto/cc/gcc
  CFLAGS="$CFLAGS -g"
  
 diff -ruwN source/auto/feature source-new/auto/feature
---- source/auto/feature	2025-04-23 18:48:54.000000000 +0700
-+++ source-new/auto/feature	2025-09-16 02:44:58.617532926 +0700
+--- source/auto/feature	2026-12-03 15:17:00.000000000 +0000
++++ source-new/auto/feature	2026-12-20 23:03:30.247191455 +0000
 @@ -53,7 +53,7 @@
  
          yes)
@@ -50,8 +50,8 @@ diff -ruwN source/auto/feature source-new/auto/feature
  
          value)
 diff -ruwN source/auto/types/sizeof source-new/auto/types/sizeof
---- source/auto/types/sizeof	2025-04-23 18:48:54.000000000 +0700
-+++ source-new/auto/types/sizeof	2025-09-16 02:44:58.618532943 +0700
+--- source/auto/types/sizeof	2026-12-03 15:17:00.000000000 +0000
++++ source-new/auto/types/sizeof	2026-12-20 23:03:30.247276046 +0000
 @@ -33,7 +33,7 @@
  END
  
@@ -62,8 +62,8 @@ diff -ruwN source/auto/types/sizeof source-new/auto/types/sizeof
  
  eval "$ngx_test >> $NGX_AUTOCONF_ERR 2>&1"
 diff -ruwN source/auto/types/typedef source-new/auto/types/typedef
---- source/auto/types/typedef	2025-04-23 18:48:54.000000000 +0700
-+++ source-new/auto/types/typedef	2025-09-16 02:44:58.618532943 +0700
+--- source/auto/types/typedef	2026-12-03 15:17:00.000000000 +0000
++++ source-new/auto/types/typedef	2026-12-20 23:03:30.247327731 +0000
 @@ -34,7 +34,7 @@
  
  END
@@ -74,8 +74,8 @@ diff -ruwN source/auto/types/typedef source-new/auto/types/typedef
  
      eval "$ngx_test >> $NGX_AUTOCONF_ERR 2>&1"
 diff -ruwN source/src/os/unix/ngx_process.c source-new/src/os/unix/ngx_process.c
---- source/src/os/unix/ngx_process.c	2025-04-23 18:48:54.000000000 +0700
-+++ source-new/src/os/unix/ngx_process.c	2025-09-16 02:44:58.618532943 +0700
+--- source/src/os/unix/ngx_process.c	2026-12-03 15:17:00.000000000 +0000
++++ source-new/src/os/unix/ngx_process.c	2026-12-20 23:03:30.247857801 +0000
 @@ -143,6 +143,7 @@
          }
  
@@ -93,8 +93,8 @@ diff -ruwN source/src/os/unix/ngx_process.c source-new/src/os/unix/ngx_process.c
          if (fcntl(ngx_processes[s].channel[0], F_SETFD, FD_CLOEXEC) == -1) {
              ngx_log_error(NGX_LOG_ALERT, cycle->log, ngx_errno,
 diff -ruwN source/src/os/unix/ngx_process_cycle.c source-new/src/os/unix/ngx_process_cycle.c
---- source/src/os/unix/ngx_process_cycle.c	2025-04-23 18:48:54.000000000 +0700
-+++ source-new/src/os/unix/ngx_process_cycle.c	2025-09-27 02:17:21.509383985 +0700
+--- source/src/os/unix/ngx_process_cycle.c	2026-12-03 15:17:00.000000000 +0000
++++ source-new/src/os/unix/ngx_process_cycle.c	2026-12-20 23:03:30.248026531 +0000
 @@ -804,11 +804,13 @@
              exit(2);
          }
