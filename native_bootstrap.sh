@@ -242,8 +242,6 @@ freebsd()
     echo "FreeBSD detected!"
     echo "Installing missing packages..."
 
-    install_freebsd_pkg "git"
-
     if [ -z "$1" ]; then
         echo "No emulator specified."
     elif [ "$1" == "qemu" ]; then
@@ -270,12 +268,13 @@ freebsd()
     install_freebsd_pkg "findutils"
     install_freebsd_pkg "flex"
     install_freebsd_pkg "fusefs-libs3"
-    # TODO - pin specific version? gcc13/gcc14
-    install_freebsd_pkg "gcc"
+    install_freebsd_pkg "gcc14"
     install_freebsd_pkg "gdb"
     install_freebsd_pkg "gettext"
+    install_freebsd_pkg "git"
     install_freebsd_pkg "gmake"
     install_freebsd_pkg "gmp"
+    install_freebsd_pkg "gtar"
     install_freebsd_pkg "libjpeg-turbo"
     install_freebsd_pkg "libtool"
     install_freebsd_pkg "m4"

@@ -61,6 +61,8 @@ CONTAINERFILE?=podman/redox-base-containerfile
 NPROC=nproc
 SED=sed
 FIND=find
+TAR=tar
+MAKE=make
 REPO_BIN=./target/release/repo
 
 ifneq ($(PODMAN_BUILD),1)
@@ -121,6 +123,8 @@ else ifeq ($(UNAME),FreeBSD)
 	FUMOUNT=sudo umount
 	export COOKBOOK_MAKE=gmake
 	export MAKE=gmake
+	export COOKBOOK_TAR=gtar
+	export TAR=gtar
 	VB_AUDIO=pulse # To check, will probably be OSS on most setups
 	VBM=VBoxManage
 else ifeq ($(UNAME),Redox)

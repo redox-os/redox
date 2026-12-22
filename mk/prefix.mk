@@ -101,7 +101,7 @@ endif
 endif
 
 $(PREFIX)/relibc-install.tar.gz: $(PREFIX)/sysroot
-	tar \
+	$(COOKBOOK_TAR) \
 		--create \
 		--gzip \
 		--sort=name \
@@ -153,7 +153,7 @@ endif
 else
 
 $(PREFIX)/%.tar.gz: $(PREFIX)/%
-	tar \
+	$(COOKBOOK_TAR) \
 		--create \
 		--gzip \
 		--sort=name \
@@ -356,12 +356,12 @@ else
 	@echo "\033[1;36;49mBuilding rust-install\033[0m"
 	rm -rf "$@.partial" "$@"
 	mkdir -p "$@.partial"
-	tar --extract --file "$(PREFIX)/rustc-install.tar.xz" -C "$@.partial" rustc-nightly-$(HOST_TARGET)/rustc/ --strip-components=2
-	tar --extract --file "$(PREFIX)/cargo-install.tar.xz" --directory "$@.partial" cargo-nightly-$(HOST_TARGET)/cargo/ --strip-components=2
-	tar --extract --file "$(PREFIX)/rust-std-host-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(HOST_TARGET)/rust-std-$(HOST_TARGET)/ --strip-components=2
-	tar --extract --file "$(PREFIX)/rust-src-install.tar.xz" --directory "$@.partial" rust-src-nightly/rust-src/ --strip-components=2
+	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/rustc-install.tar.xz" -C "$@.partial" rustc-nightly-$(HOST_TARGET)/rustc/ --strip-components=2
+	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/cargo-install.tar.xz" --directory "$@.partial" cargo-nightly-$(HOST_TARGET)/cargo/ --strip-components=2
+	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/rust-std-host-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(HOST_TARGET)/rust-std-$(HOST_TARGET)/ --strip-components=2
+	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/rust-src-install.tar.xz" --directory "$@.partial" rust-src-nightly/rust-src/ --strip-components=2
 ifeq ($(TARGET),x86_64-unknown-redox)
-	tar --extract --file "$(PREFIX)/rust-std-target-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(TARGET)/rust-std-$(TARGET)/ --strip-components=2
+	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/rust-std-target-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(TARGET)/rust-std-$(TARGET)/ --strip-components=2
 endif
 	rm -f "$@.partial/manifest.in"
 	touch "$@.partial"

@@ -267,6 +267,8 @@ function generate_cookbook_cmake_file {
 
     if [[ "$target" == *"-linux-"* ]]; then
         system_name="Linux"
+    elif [[ "$target" == *"-freebsd"* ]]; then
+        system_name="FreeBSD"
     else
         system_name="UnixPaths"
     fi

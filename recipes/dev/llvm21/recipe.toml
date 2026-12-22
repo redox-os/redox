@@ -2,9 +2,9 @@
 description = "Libraries and tools for LLVM generic compiler backend, version 21"
 
 [source]
-git = "https://gitlab.redox-os.org/leaky_bsd_socket/llvm-project.git"
-upstream = "https://gitlab.redox-os.org/redox-os/llvm-project.git"
-branch = "redox_linker_flags"
+git = "https://gitlab.redox-os.org/redox-os/llvm-project.git"
+upstream = "https://github.com/rust-lang/llvm-project.git"
+branch = "redox-2025-10-03"
 shallow_clone = true
 
 [build]
