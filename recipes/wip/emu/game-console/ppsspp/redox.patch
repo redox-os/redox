@@ -137,7 +137,34 @@ diff -ruwN source/ext/armips/ext/filesystem/include/ghc/filesystem.hpp source-ne
  #define GHC_OS_ANDROID
 diff -ruwN source/ext/CMakeLists.txt source-new/ext/CMakeLists.txt
 --- source/ext/CMakeLists.txt	2026-12-09 13:56:47.000000000 +0000
-+++ source-new/ext/CMakeLists.txt	2026-12-17 02:47:55.511754805 +0000
++++ source-new/ext/CMakeLists.txt	2026-12-21 14:17:29.262720810 +0000
+@@ -26,7 +26,7 @@
+ 
+ # This works around a bug in cpu_features when ${CMAKE_BINARY_DIR} != ${CMAKE_CURRENT_BINRARY_DIR}.
+ # We also disable the list_cpu_features binary.
+-add_subdirectory(cmake/cpu_features EXCLUDE_FROM_ALL)
++add_subdirectory(cmake/cpu_features)
+ 
+ # Android Studio's sync collects compiler flags (including -include-pch) before the PCH is built,
+ # so every sync reports a missing cmake_pch.hxx.pch.
+@@ -34,14 +34,14 @@
+ 	set(ENABLE_PCH OFF CACHE BOOL "" FORCE)
+ endif()
+ 
+-set(SKIP_GLSLANG_INSTALL ON CACHE BOOL "" FORCE)
+-set(ENABLE_GLSLANG_INSTALL OFF)
++set(SKIP_GLSLANG_INSTALL OFF)
++set(ENABLE_GLSLANG_INSTALL ON)
+ 
+ # When compiling for the Switch (libnx), fake UNIX for glslang to compile Unix's OSDependent
+ if (USE_LIBNX)
+ 	set(UNIX ON CACHE BOOL "" FORCE)
+ endif()
+-add_subdirectory(glslang EXCLUDE_FROM_ALL)
++add_subdirectory(glslang)
+ if (USE_LIBNX)
+ 	unset(UNIX CACHE)
+ endif()
 @@ -91,7 +91,7 @@
  	)
  endif()
@@ -156,6 +183,34 @@ diff -ruwN source/ext/CMakeLists.txt source-new/ext/CMakeLists.txt
  	list(APPEND aemu_postoffice_server_obj
  		aemu_postoffice/server_cpp/native_socket_linux.cpp
  	)
+diff -ruwN source/ext/cpu_features/CMakeLists.txt source-new/ext/cpu_features/CMakeLists.txt
+--- source/ext/cpu_features/CMakeLists.txt	2026-12-09 13:57:20.000000000 +0000
++++ source-new/ext/cpu_features/CMakeLists.txt	2026-12-21 14:15:30.599680161 +0000
+@@ -256,7 +256,6 @@
+ #
+ # Install cpu_features and list_cpu_features
+ #
+-if(ENABLE_INSTALL)
+   include(GNUInstallDirs)
+   install(TARGETS cpu_features
+     EXPORT CpuFeaturesTargets
+@@ -299,4 +298,3 @@
+     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/CpuFeatures"
+     COMPONENT Devel
+   )
+-endif()
+diff -ruwN source/ext/imgui/CMakeLists.txt source-new/ext/imgui/CMakeLists.txt
+--- source/ext/imgui/CMakeLists.txt	2026-12-09 13:56:47.000000000 +0000
++++ source-new/ext/imgui/CMakeLists.txt	2026-12-21 14:11:20.239825392 +0000
+@@ -11,3 +11,8 @@
+ 
+ add_library(imgui ${IMGUI_FILES})
+ target_include_directories(imgui PRIVATE ../..)
++
++install(TARGETS imgui
++    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
++    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++)
 diff -ruwN source/ext/naett-lib/src/naett_curl.c source-new/ext/naett-lib/src/naett_curl.c
 --- source/ext/naett-lib/src/naett_curl.c	2026-12-09 13:56:47.000000000 +0000
 +++ source-new/ext/naett-lib/src/naett_curl.c	2026-12-17 02:47:14.047296051 +0000
