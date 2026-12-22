@@ -89,10 +89,10 @@ function GNU_CONFIG_GET {
 REDOXER_RUSTFLAGS_KEY=${REDOXER_RUSTFLAGS_KEY:-RUSTFLAGS}
 
 # Bash error hook
-error_hook() { 
-    local ec=$?; 
-    echo "Cookbook error : failed at line $1 with code $ec" >&2; 
-    echo "Error command  : $BASH_COMMAND" >&2; 
+error_hook() {
+    local ec=$?;
+    echo "Cookbook error : failed at line $1 with code $ec" >&2;
+    echo "Error command  : $BASH_COMMAND" >&2;
     [ -z "${COOKBOOK_VERBOSE_CMD}" ] && echo "Add 'export COOKBOOK_VERBOSE_CMD=1' in .config to see more" >&2;
     exit "$ec";
 }
