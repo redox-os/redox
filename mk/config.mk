@@ -121,7 +121,7 @@ else ifeq ($(UNAME),FreeBSD)
 	export COOKBOOK_FIND=gfind
 	export FIND=gfind
 	# TODO: fuser fails to build for missing feature flag 
-	export REDOXFS_NO_MOUNT=1
+	export FSTOOLS_NO_MOUNT=1
 	# FUMOUNT=sudo umount
 	export COOKBOOK_MAKE=gmake
 	export MAKE=gmake
