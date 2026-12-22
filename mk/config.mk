@@ -116,7 +116,8 @@ ifeq ($(UNAME),Darwin)
 	VB_AUDIO=coreaudio
 	VBM=/Applications/VirtualBox.app/Contents/MacOS/VBoxManage
 else ifeq ($(UNAME),FreeBSD)
-	FIND=gfind
+	export COOKBOOK_FIND=gfind
+	export FIND=gfind
 	FUMOUNT=sudo umount
 	export COOKBOOK_MAKE=gmake
 	export MAKE=gmake

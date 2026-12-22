@@ -273,11 +273,11 @@ function generate_cookbook_cmake_file {
 
 if [[ "$REDOXER_USE_CLANG" != "1" && "$REDOXER_USE_CLANG" != "true" ]]; then
 cat > $file <<EOF
-set(CMAKE_AR ${gcc_prefix}gcc-ar)
-set(CMAKE_CXX_COMPILER ${gcc_prefix}g++)
-set(CMAKE_C_COMPILER ${gcc_prefix}gcc)
-set(CMAKE_NM ${gcc_prefix}gcc-nm)
-set(CMAKE_RANLIB ${gcc_prefix}gcc-ranlib)
+set(CMAKE_AR ${COOKBOOK_AR:-${gcc_prefix}gcc-ar})
+set(CMAKE_CXX_COMPILER ${COOKBOOK_CXX:-${gcc_prefix}g++})
+set(CMAKE_C_COMPILER ${COOKBOOK_CC:-${gcc_prefix}gcc})
+set(CMAKE_NM ${COOKBOOK_NM:-${gcc_prefix}gcc-nm})
+set(CMAKE_RANLIB ${COOKBOOK_RANLIB:-${gcc_prefix}gcc-ranlib})
 EOF
 else
 cat > $file <<EOF

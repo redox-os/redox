@@ -2,7 +2,8 @@
 description = "Redox POSIX/C Standard Library"
 
 [source]
-git = "https://gitlab.redox-os.org/redox-os/relibc.git"
+git = "https://gitlab.redox-os.org/leaky_bsd_socket/relibc.git"
+branch = "makefile_find"
 
 [build]
 template = "custom"
@@ -16,6 +17,8 @@ if command -v rustup >/dev/null 2>&1; then
     popd
 fi
 fi
+
+export FIND=${COOKBOOK_FIND:-find}
 
 export CARGO=${CARGO:-env -u CARGO cargo}
 "${COOKBOOK_MAKE}" \
