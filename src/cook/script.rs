@@ -462,8 +462,12 @@ strip_directory() {
   find "$target_dir" -type f -print0 | while IFS= read -r -d '' file; do
     # check magic bytes for elf and ar before stripping
     local magic_bytes="$(od -An -t x1 -N 4 "$file" | tr -d ' \n')"
-    if [[ "$magic_bytes" = "7f454c46" || "$magic_bytes" = "213c6172" ]]; then
+    if [[ "$magic_bytes" = "7f454c46" ]]; then
       "${STRIP}" ${STRIP_ARGS} "$file"
+    fi
+    if [[ "$magic_bytes" = "213c6172" ]]; then
+      # this can fail in lto-ed static lib and rlib
+      "${STRIP}" ${STRIP_ARGS} "$file" || true
     fi
   done
 }
