@@ -1,8 +1,9 @@
 # TODO upstream what we can: see https://gitlab.redox-os.org/redox-os/redox/-/work_items/1839
-# TODO upgrade to v49.0.2 (curently on v49.0.0)
+# TODO upgrade rust toolchain to 1.98 or higher (wasmtime v52 requires it)
+# current wasmtime version on redox: 51.0.2
 [source]
 git = "https://github.com/auronandace/wasmtime"
-branch = "redox-49"
+branch = "redox-51"
 shallow_clone = true
 
 [build]
