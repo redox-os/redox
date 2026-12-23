@@ -17,8 +17,6 @@ if command -v rustup >/dev/null 2>&1; then
 fi
 fi
 
-export FIND=${COOKBOOK_FIND:-find}
-
 export CARGO=${CARGO:-env -u CARGO cargo}
 "${COOKBOOK_MAKE}" \
     -C "${COOKBOOK_SOURCE}" \

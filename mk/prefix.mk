@@ -85,23 +85,23 @@ endif
 ifneq ($(HOSTED_REDOX),1)
 	cp -r "$(RELIBC_TARGET)/stage/usr/". "$@.partial/$(GNU_TARGET)"
 	mkdir -p "$@.partial/$(GNU_TARGET)/usr"
-	ln -s "../include" "$@.partial/$(GNU_TARGET)/usr/include"
-	ln -s "../lib" "$@.partial/$(GNU_TARGET)/usr/lib"
+	$(LN) -s "../include" "$@.partial/$(GNU_TARGET)/usr/include"
+	$(LN) -s "../lib" "$@.partial/$(GNU_TARGET)/usr/lib"
 else
 	cp -r "$(RELIBC_TARGET)/stage/usr/". "$@.partial"
 	mkdir -p "$@.partial/usr"
-	ln -s "../include" "$@.partial/usr/include"
-	ln -s "../lib" "$@.partial/usr/lib"
+	$(LN) -s "../include" "$@.partial/usr/include"
+	$(LN) -s "../lib" "$@.partial/usr/lib"
 endif
 	mv "$@.partial" "$@"
 # adapt path for libtoolize
-	sed 's|/usr/share|$(ROOT)/$@/share|g' "$@/bin/libtoolize.orig" > "$@/bin/libtoolize"
+	$(SED) 's|/usr/share|$(ROOT)/$@/share|g' "$@/bin/libtoolize.orig" > "$@/bin/libtoolize"
 	chmod 0755 "$@/bin/libtoolize"
 	touch "$@"
 endif
 
 $(PREFIX)/relibc-install.tar.gz: $(PREFIX)/sysroot
-	$(COOKBOOK_TAR) \
+	$(TAR) \
 		--create \
 		--gzip \
 		--sort=name \
@@ -132,7 +132,7 @@ ifeq ($(PODMAN_BUILD),1)
 else
 	rm -rf "$@.partial" "$@"
 	mkdir -p "$@.partial"
-	tar --extract --file "$<" --directory "$@.partial" --no-same-owner --strip-components=1
+	$(TAR) --extract --file "$<" --directory "$@.partial" --no-same-owner --strip-components=1
 	touch "$@.partial"
 	mv "$@.partial" "$@"
 endif
@@ -153,7 +153,7 @@ endif
 else
 
 $(PREFIX)/%.tar.gz: $(PREFIX)/%
-	$(COOKBOOK_TAR) \
+	$(TAR) \
 		--create \
 		--gzip \
 		--sort=name \
@@ -177,7 +177,7 @@ else
 	cp -r "$(LIBTOOL_TARGET)/stage/usr/". "$@.partial"
 	mv "$@.partial/bin/libtoolize" "$@.partial/bin/libtoolize.orig"
 # adapt path for libtoolize
-	sed 's|/usr/share|$(ROOT)/$@/share|g' "$@.partial/bin/libtoolize.orig" > "$@.partial/bin/libtoolize"
+	$(TAR) 's|/usr/share|$(ROOT)/$@/share|g' "$@.partial/bin/libtoolize.orig" > "$@.partial/bin/libtoolize"
 	chmod 0755 "$@.partial/bin/libtoolize"
 	touch "$@.partial"
 	mv "$@.partial" "$@"
@@ -277,7 +277,7 @@ else
 	cp -r "$@-build.partial/usr/". "$@.partial"
 	@#TODO: in riscv64gc libgcc_s.so is a GNU ld script
 	rm -f "$@.partial"/$(GNU_TARGET)/lib/libgcc_s.so
-	ln -s libgcc_s.so.1 "$@.partial"/$(GNU_TARGET)/lib/libgcc_s.so
+	$(LN) -s libgcc_s.so.1 "$@.partial"/$(GNU_TARGET)/lib/libgcc_s.so
 	@#TODO: generates wrong lib path for libtool
 	rm -f "$@.partial"/$(GNU_TARGET)/lib/libstdc++.la
 	rm -f "$@.partial"/$(GNU_TARGET)/lib/libsupc++.la
@@ -356,12 +356,12 @@ else
 	@echo "\033[1;36;49mBuilding rust-install\033[0m"
 	rm -rf "$@.partial" "$@"
 	mkdir -p "$@.partial"
-	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/rustc-install.tar.xz" -C "$@.partial" rustc-nightly-$(HOST_TARGET)/rustc/ --strip-components=2
-	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/cargo-install.tar.xz" --directory "$@.partial" cargo-nightly-$(HOST_TARGET)/cargo/ --strip-components=2
-	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/rust-std-host-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(HOST_TARGET)/rust-std-$(HOST_TARGET)/ --strip-components=2
-	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/rust-src-install.tar.xz" --directory "$@.partial" rust-src-nightly/rust-src/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/rustc-install.tar.xz" -C "$@.partial" rustc-nightly-$(HOST_TARGET)/rustc/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/cargo-install.tar.xz" --directory "$@.partial" cargo-nightly-$(HOST_TARGET)/cargo/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/rust-std-host-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(HOST_TARGET)/rust-std-$(HOST_TARGET)/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/rust-src-install.tar.xz" --directory "$@.partial" rust-src-nightly/rust-src/ --strip-components=2
 ifeq ($(TARGET),x86_64-unknown-redox)
-	$(COOKBOOK_TAR) --extract --file "$(PREFIX)/rust-std-target-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(TARGET)/rust-std-$(TARGET)/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/rust-std-target-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(TARGET)/rust-std-$(TARGET)/ --strip-components=2
 endif
 	rm -f "$@.partial/manifest.in"
 	touch "$@.partial"
@@ -382,8 +382,8 @@ else
 		$(REPO_BIN) cook host:wasi-libc
 	cp -r "$(WASIP1_LIBC_TARGET)/stage/usr/". "$@.partial"
 	mkdir -p "$@.partial/share/wasi-sysroot"
-	ln -s "../../lib" "$@.partial/share/wasi-sysroot/lib"
-	ln -s "../../include" "$@.partial/share/wasi-sysroot/include"
+	$(LN) -s "../../lib" "$@.partial/share/wasi-sysroot/lib"
+	$(LN) -s "../../include" "$@.partial/share/wasi-sysroot/include"
 	mv "$@.partial" "$@"
 # TODO: Cache from WASIP1_LIBC_TARGET is currently not cleared.
 endif
@@ -423,10 +423,10 @@ else
 	cp -r "$(LLD_TARGET)/stage/usr/". "$@.partial"
 	rm -rf "$@.partial/lib/"*.a
 	echo "--sysroot=$(GCC_INSTALL)" > "$@.partial/bin/$(GNU_TARGET).cfg"
-	ln -s clang-21 "$@.partial/bin/wasm32-wasip1-clang"
-	ln -s clang-21 "$@.partial/bin/wasm32-wasip1-clang++"
-	ln -s clang-21 "$@.partial/bin/$(GNU_TARGET)-clang"
-	ln -s clang-21 "$@.partial/bin/$(GNU_TARGET)-clang++"
+	$(LN) -s clang-21 "$@.partial/bin/wasm32-wasip1-clang"
+	$(LN) -s clang-21 "$@.partial/bin/wasm32-wasip1-clang++"
+	$(LN) -s clang-21 "$@.partial/bin/$(GNU_TARGET)-clang"
+	$(LN) -s clang-21 "$@.partial/bin/$(GNU_TARGET)-clang++"
 	export PATH="$(ROOT)/$@.partial/bin:$$PATH" $(PREFIX_CONFIG) \
 		COOKBOOK_HOST_SYSROOT=/usr COOKBOOK_CROSS_TARGET=$(HOST_TARGET) && \
 		$(REPO_BIN) cook llvm-rt21

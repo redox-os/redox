@@ -89,10 +89,10 @@ function GNU_CONFIG_GET {
 REDOXER_RUSTFLAGS_KEY=${REDOXER_RUSTFLAGS_KEY:-RUSTFLAGS}
 
 # Bash error hook
-error_hook() { 
-    local ec=$?; 
-    echo "Cookbook error : failed at line $1 with code $ec" >&2; 
-    echo "Error command  : $BASH_COMMAND" >&2; 
+error_hook() {
+    local ec=$?;
+    echo "Cookbook error : failed at line $1 with code $ec" >&2;
+    echo "Error command  : $BASH_COMMAND" >&2;
     [ -z "${COOKBOOK_VERBOSE_CMD}" ] && echo "Add 'export COOKBOOK_VERBOSE_CMD=1' in .config to see more" >&2;
     exit "$ec";
 }
@@ -242,7 +242,10 @@ if [ -n "${COOKBOOK_VERBOSE_CMD}" ]; then
 COOKBOOK_NINJA_FLAGS+=(--verbose)
 fi
 
-COOKBOOK_MAKE=${COOKBOOK_MAKE:-make}
+COOKBOOK_MAKE=${MAKE:-make}
+COOKBOOK_FIND=${FIND:-find}
+COOKBOOK_LN=${LN:-ln}
+COOKBOOK_TAR=${TAR:-tar}
 
 function cookbook_configure {
     "${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}" "$@"
@@ -447,8 +450,10 @@ pub(crate) static BUILD_POSTSCRIPT: &str = r#"
 # do not strip debug symbols
 STRIP_ARGS="--strip-debug"
 
-if $STRIP | grep -qv 'elfutils'; then 
-    [ -n "${COOKBOOK_VERBOSE_CMD}" ] && STRIP_ARGS+=" -v"
+if [ -n "${COOKBOOK_VERBOSE_CMD}" ]; then
+    if $STRIP --help 2>&1 | grep -q -- '--verbose'; then
+        STRIP_ARGS+=" --verbose"
+    fi
 fi
 
 

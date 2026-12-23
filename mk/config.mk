@@ -58,11 +58,12 @@ SCCACHE_BUILD?=$(shell [ -f /run/.containerenv ] && echo 1 || echo 0)
 CONTAINERFILE?=podman/redox-base-containerfile
 
 # Per host variables
-NPROC=nproc
-SED=sed
-FIND=find
-TAR=tar
-MAKE=make
+export NPROC=nproc
+export SED=sed
+export FIND=find
+export TAR=tar
+export MAKE=make
+export LN=ln
 REPO_BIN=./target/release/repo
 
 ifneq ($(PODMAN_BUILD),1)
@@ -118,17 +119,14 @@ ifeq ($(UNAME),Darwin)
 	VB_AUDIO=coreaudio
 	VBM=/Applications/VirtualBox.app/Contents/MacOS/VBoxManage
 else ifeq ($(UNAME),FreeBSD)
-	export COOKBOOK_FIND=gfind
-	export FIND=gfind
-	export COOKBOOK_LN=gln
-	export LN=gln
-	# TODO: fuser fails to build for missing feature flag 
-	export FSTOOLS_NO_MOUNT=1
+	FIND=gfind
+	LN=gln
+	MAKE=gmake
+	TAR=gtar
+	SED=gsed
+	# TODO: fuser fails to build for missing feature flag
+	FSTOOLS_NO_MOUNT=1
 	# FUMOUNT=sudo umount
-	export COOKBOOK_MAKE=gmake
-	export MAKE=gmake
-	export COOKBOOK_TAR=gtar
-	export TAR=gtar
 	VB_AUDIO=pulse # To check, will probably be OSS on most setups
 	VBM=VBoxManage
 else ifeq ($(UNAME),Redox)
