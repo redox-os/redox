@@ -120,6 +120,8 @@ ifeq ($(UNAME),Darwin)
 else ifeq ($(UNAME),FreeBSD)
 	export COOKBOOK_FIND=gfind
 	export FIND=gfind
+	export COOKBOOK_LN=gln
+	export LN=gln
 	# TODO: fuser fails to build for missing feature flag 
 	export FSTOOLS_NO_MOUNT=1
 	# FUMOUNT=sudo umount
