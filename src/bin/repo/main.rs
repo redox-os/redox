@@ -966,7 +966,7 @@ fn handle_cook(
     }
 
     if !config.cook.tui && !config.cook.logs {
-        let log_path = target_dir.join("log");
+        let log_path = target_dir.join("build.log");
         if log_path.is_symlink() {
             remove_all(&log_path)?;
         }
