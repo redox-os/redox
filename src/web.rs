@@ -69,7 +69,8 @@ pub fn generate_web(all_packages: &Vec<String>, config: &CliWebConfig) {
         let Some(recipe_path) = staged_pkg::find(package_name.name()) else {
             continue;
         };
-        let Ok(mut package) = staged_pkg::from_path(recipe_path, package_name.suffix()) else {
+        let Ok(mut package) = staged_pkg::from_path(recipe_path, false, package_name.suffix())
+        else {
             // TODO: report failed build
             continue;
         };
