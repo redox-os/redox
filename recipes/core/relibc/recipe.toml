@@ -2,8 +2,7 @@
 description = "Redox POSIX/C Standard Library"
 
 [source]
-git = "https://gitlab.redox-os.org/leaky_bsd_socket/relibc.git"
-branch = "makefile_find"
+git = "https://gitlab.redox-os.org/redox-os/relibc.git"
 
 [build]
 template = "custom"
