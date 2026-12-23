@@ -17,6 +17,7 @@ GNU_CONFIG_GET ./cnf/config.sub
 template = "custom"
 script = """
 DYNAMIC_INIT
+export COOKBOOK_NOSTRIP=true
 rsync -av --delete "${COOKBOOK_SOURCE}/" ./
 
 #Note: since perl-cross can run only inside the source-tree (out-of-tree is bugged) it's easier to do everything in the build directory
