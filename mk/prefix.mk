@@ -292,6 +292,7 @@ else
 	mv "$@.partial" "$@"
 # no longer needed, delete build files to save disk space
 	rm -rf $(BINUTILS_TARGET) $(LIBTOOL_TARGET) $(GCC_TARGET) $(LIBSTDCXX_TARGET) $(RELIBC_FREESTANDING_TARGET)
+	rm -rf $(LIBGCC_TARGET) $(LIBCPP_TARGET) $(LIBMPC_TARGET) $(LIBGMP_TARGET) $(LIBMPFR_TARGET)
 endif
 
 # RUST FROM UPSTREAM COMPILER ---------------------------------------------------
@@ -385,7 +386,6 @@ else
 	ln -s "../../lib" "$@.partial/share/wasi-sysroot/lib"
 	ln -s "../../include" "$@.partial/share/wasi-sysroot/include"
 	mv "$@.partial" "$@"
-# TODO: Cache from WASIP1_LIBC_TARGET is currently not cleared.
 endif
 
 $(PREFIX)/rust-install: | $(PREFIX)/wasip1-libc-install $(PREFIX)/gcc-install $(PREFIX_FETCH_TAG)
@@ -399,8 +399,10 @@ else
 		$(REPO_BIN) cook host:rust
 	cp -r "$(RUST_TARGET)/stage/usr/". "$@.partial"
 	mv "$@.partial" "$@"
-# TODO: Cache from RUST_TARGET and LLVM_TARGET is currently not cleared.
-# TIP: If you're developing std for rust, remove COOKBOOK_CLEAN_BUILD=true
+# no longer needed, delete build files to save disk space
+	rm -rf $(RUST_TARGET) $(LLVM_TARGET) $(WASIP1_LIBC_TARGET)
+	rm -rf $(LIBZSTD_TARGET) $(LIBZLIB_TARGET) $(LIBSSL_TARGET) $(LIBHTTP2_TARGET) $(LIBCURL_TARGET)
+# TIP: If you're developing std for rust, remove this line and COOKBOOK_CLEAN_BUILD=true
 #      at the top of this file so your next rust build reuses the build cache
 endif
 
