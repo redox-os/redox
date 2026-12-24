@@ -1,6 +1,18 @@
 #TODO discover minimum dependencies from cmake log
 # cmake build instructions: https://github.com/qt/qtbase/blob/dev/cmake/README.md
 [source]
-tar = "https://download.qt.io/official_releases/qt/6.11/6.11.1/submodules/qtbase-everywhere-src-6.11.1.tar.xz"
+tar = "https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz"
 [build]
 template = "cmake"
+dependencies = [
+    "libwayland",
+]
+dev-dependencies = [
+    "host:qt6-base",
+    "wayland-protocols",
+]
+cmakeflags = [
+    "-DREDOX=1",
+    "-DUNIX=1",
+    "-DQT_QMAKE_TARGET_MKSPEC=redox-clang",
+]
