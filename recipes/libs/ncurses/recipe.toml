@@ -9,6 +9,7 @@ patches = [
 template = "custom"
 script = """
 DYNAMIC_INIT
+export CPPFLAGS+=" -D__STDC_NO_VLA__=0"
 COOKBOOK_CONFIGURE_FLAGS+=(
     --disable-db-install
     --disable-stripping
