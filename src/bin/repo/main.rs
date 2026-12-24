@@ -422,8 +422,13 @@ fn repo_inner(config: &CliConfig, command: &CliCommand, recipe: &CookRecipe) -> 
                 flush_pty(&mut logger);
                 let log_path =
                     log_path.join(format!("{}/{}.log", recipe.target, recipe.name.name()));
+                let log_sym = recipe.target_dir().join("build.log");
                 status_tx
-                    .send(StatusUpdate::FlushLog(recipe.name.clone(), log_path))
+                    .send(StatusUpdate::FlushLog(
+                        recipe.name.clone(),
+                        log_path,
+                        log_sym,
+                    ))
                     .unwrap_or_default();
                 if dump_fail_logs && result.is_err() {
                     status_tx
@@ -959,6 +964,14 @@ fn handle_cook(
             }
         }
     }
+
+    if !config.cook.tui && !config.cook.logs {
+        let log_path = target_dir.join("build.log");
+        if log_path.is_symlink() {
+            remove_all(&log_path)?;
+        }
+    }
+
     Ok(build_result.cached)
 }
 

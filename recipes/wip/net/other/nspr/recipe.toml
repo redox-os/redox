@@ -7,10 +7,17 @@ shallow_clone = true
 [build]
 template = "custom"
 script = """
+DYNAMIC_INIT
 export HOST_CC="cc"
 COOKBOOK_CONFIGURE_FLAGS+=(
     --enable-optimize
     --disable-debug
 )
 cookbook_configure
+
+if [ "${COOKBOOK_DYNAMIC}" = "1" ]; then
+    rm "${COOKBOOK_STAGE}/usr/lib"/*.a
+else
+    rm "${COOKBOOK_STAGE}/usr/lib"/*.so
+fi
 """

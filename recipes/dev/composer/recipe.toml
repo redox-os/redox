@@ -6,7 +6,7 @@ description = "A dependency manager for PHP"
 template = "custom"
 script = """
 mkdir -p "${COOKBOOK_STAGE}"/usr/bin
-wget -c https://getcomposer.org/download/2.8.12/composer.phar
+wget -c https://getcomposer.org/download/2.11.4/composer.phar
 chmod a+x composer.phar
 cp composer.phar ${COOKBOOK_STAGE}/usr/bin/composer
 """

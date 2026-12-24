@@ -1,0 +1,80 @@
+#TODO requires stdc++20
+[source]
+tar = "https://nodejs.org/dist/v26.15.1/node-v26.15.1.tar.xz"
+blake3 = "c29c10ab2d4b6f2597b804902e3a4b6442a512b2080faaddda7c558a4bb296ca"
+patches = ["redox.patch"]
+
+[build]
+template = "custom"
+compiler = "clang"
+dependencies = [
+#   "ada",
+    "libatomic",
+    "libbrotli",
+    "c-ares",
+    "libuv",
+    "ngtcp2",
+    "nghttp2",
+#   "http-parser",
+    "nghttp3",
+    "openssl3",
+    "simdjson",
+    "simdutf",
+    "sqlite3",
+#   "uvwasi",
+    "zlib",
+    "zstd",
+]
+
+dev-dependencies = [
+    "host:libuv",
+    "host:libatomic",
+    "host:simdutf",
+]
+
+script = """
+DYNAMIC_INIT
+export PYTHONDONTWRITEBYTECODE=1 COOKBOOK_NOSTRIP=true
+if [[ "$REDOXER_USE_CLANG" != "1" && "$REDOXER_USE_CLANG" != "true" ]]; then
+export CC_host="$CC_WRAPPER gcc" CXX_host="$CC_WRAPPER g++"
+else
+export CC_host="$CC_WRAPPER clang" CXX_host="$CC_WRAPPER clang++" LDFLAGS_host="-fuse-ld=lld"
+fi
+LDFLAGS_host+=" -lsimdutf -latomic"
+rsync -av  --delete "${COOKBOOK_SOURCE}/" ./
+
+case "${TARGET}" in
+    x86_64-unknown-linux-gnu)  export NODE_CPU=x64 NODE_OS=linux;;
+    aarch64-unknown-linux-gnu) export NODE_CPU=arm64 NODE_OS=linux;;
+    i586-unknown-redox)        export NODE_CPU=ia32 NODE_OS=redox;;
+    x86_64-unknown-redox)      export NODE_CPU=x64 NODE_OS=redox;;
+    aarch64-unknown-redox)     export NODE_CPU=arm64 NODE_OS=redox;;
+esac
+
+COOKBOOK_CONFIGURE_FLAGS=(
+  --prefix=${COOKBOOK_STAGE}
+  --dest-cpu=${NODE_CPU}
+  --dest-os=${NODE_OS}
+  --experimental-quic
+  --shared-cares
+  --shared-libuv
+  --shared-ngtcp2
+  --shared-nghttp2
+  --shared-nghttp3
+  --shared-openssl
+  --shared-simdutf
+  --shared-zlib
+  --without-inspector
+# TODO: Find a way to separate host and target flags instead?
+# --shared-zlib-includes="${COOKBOOK_TOOLCHAIN}/include"
+  --shared-openssl-includes="${COOKBOOK_SYSROOT}/include"
+  --shared-zlib-libpath="${COOKBOOK_TOOLCHAIN}/lib"
+  --shared-openssl-libpath="${COOKBOOK_SYSROOT}/lib"
+  --cross-compiling
+)
+if [[ "$REDOXER_USE_LTO" = "1" || "$REDOXER_USE_LTO" = "true" ]]; then
+COOKBOOK_CONFIGURE_FLAGS+=(--enable-lto)
+fi
+COOKBOOK_CONFIGURE="./configure"
+cookbook_configure
+"""

@@ -1,0 +1,681 @@
+diff -ruwN source/common.gypi source-new/common.gypi
+--- source/common.gypi	2026-12-17 09:50:05.000000000 +0000
++++ source-new/common.gypi	2026-12-21 12:26:55.287070996 +0000
+@@ -599,7 +599,7 @@
+         'cflags': [ '-pthread' ],
+         'ldflags': [ '-pthread' ],
+       }],
+-      [ 'OS in "linux freebsd openbsd solaris android aix os400 cloudabi openharmony zos"', {
++      [ 'OS in "linux freebsd openbsd solaris android aix os400 cloudabi openharmony redox zos"', {
+         'cflags': [ '-Wall', '-Wextra', '-Wno-unused-parameter', ],
+         'cflags_cc': [
+           '-fno-rtti',
+diff -ruwN source/configure.py source-new/configure.py
+--- source/configure.py	2026-12-17 09:50:05.000000000 +0000
++++ source-new/configure.py	2026-12-21 12:26:55.288071055 +0000
+@@ -44,8 +44,8 @@
+ # parse our options
+ parser = argparse.ArgumentParser()
+ 
+-valid_os = ('win', 'mac', 'solaris', 'freebsd', 'openbsd', 'linux',
+-            'android', 'aix', 'cloudabi', 'os400', 'ios', 'openharmony')
++valid_os = ('win', 'mac', 'solaris', 'freebsd', 'openbsd', 'linux', 'android',
++            'aix', 'cloudabi', 'os400', 'ios', 'openharmony', 'redox')
+ valid_arch = ('arm', 'arm64', 'ia32', 'mips', 'mipsel', 'mips64el',
+               'ppc64', 'x64', 'x86', 'x86_64', 's390x', 'riscv64', 'loong64')
+ valid_arm_float_abi = ('soft', 'softfp', 'hard')
+diff -ruwN source/deps/icu-small/source/common/unicode/platform.h source-new/deps/icu-small/source/common/unicode/platform.h
+--- source/deps/icu-small/source/common/unicode/platform.h	2026-12-17 09:50:05.000000000 +0000
++++ source-new/deps/icu-small/source/common/unicode/platform.h	2026-12-21 12:26:55.293071352 +0000
+@@ -722,7 +722,9 @@
+      * Doesn't work on Mac C11 (see workaround in ptypes.h)
+      * or Cygwin less than 3.5.
+      */
+-#   if defined(__cplusplus)
++#   if defined(__redox__)
++#       define U_HAVE_CHAR16_T 0
++#   elif defined(__cplusplus)
+ #       define U_HAVE_CHAR16_T 1
+ #   elif U_PLATFORM_IS_DARWIN_BASED || (U_PLATFORM == U_PF_CYGWIN && CYGWIN_VERSION_DLL_MAJOR < 3005)
+ #       define U_HAVE_CHAR16_T 0
+diff -ruwN source/deps/v8/bazel/config/BUILD.bazel source-new/deps/v8/bazel/config/BUILD.bazel
+--- source/deps/v8/bazel/config/BUILD.bazel	2026-12-17 09:50:08.000000000 +0000
++++ source-new/deps/v8/bazel/config/BUILD.bazel	2026-12-21 12:26:55.296071530 +0000
+@@ -144,6 +144,11 @@
+ )
+ 
+ config_setting(
++    name = "is_redox",
++    constraint_values = ["@platforms//os:redox"],
++)
++
++config_setting(
+     name = "is_linux",
+     constraint_values = ["@platforms//os:linux"],
+ )
+@@ -186,6 +191,7 @@
+ selects.config_setting_group(
+     name = "is_posix",
+     match_any = [
++        ":is_redox",
+         ":is_linux",
+         ":is_android",
+         ":is_macos",
+diff -ruwN source/deps/v8/BUILD.bazel source-new/deps/v8/BUILD.bazel
+--- source/deps/v8/BUILD.bazel	2026-12-17 09:50:08.000000000 +0000
++++ source-new/deps/v8/BUILD.bazel	2026-12-21 12:26:55.298071649 +0000
+@@ -985,6 +985,11 @@
+             "src/base/debug/stack_trace_posix.cc",
+             "src/base/platform/platform-darwin.cc",
+         ],
++        "@v8//bazel/config:is_redox": [
++            "src/base/debug/stack_trace_posix.cc",
++            "src/base/platform/platform-redox.cc",
++            "src/base/platform/platform-redox.h",
++        ],
+         "@v8//bazel/config:is_windows": [
+             "src/base/debug/stack_trace_win.cc",
+             "src/base/platform/platform-win32.cc",
+diff -ruwN source/deps/v8/BUILD.gn source-new/deps/v8/BUILD.gn
+--- source/deps/v8/BUILD.gn	2026-12-17 09:50:08.000000000 +0000
++++ source-new/deps/v8/BUILD.gn	2026-12-21 12:26:55.304072005 +0000
+@@ -6457,8 +6457,9 @@
+     if (v8_enable_webassembly) {
+       # iOS Xcode simulator builds run on an x64 target. iOS and macOS are both
+       # based on Darwin and thus POSIX-compliant to a similar degree.
+-      if (is_linux || is_chromeos || is_mac || is_ios ||
++      if (is_linux || is_redox || is_chromeos || is_mac || is_ios ||
+           target_os == "freebsd") {
++        assert(false, "gatchs")
+         sources += [
+           "src/trap-handler/handler-inside-posix.cc",
+           "src/trap-handler/handler-outside-posix.cc",
+@@ -6509,8 +6510,8 @@
+     ]
+     if (v8_enable_webassembly) {
+       # Trap handling is enabled on arm64 and x64, on Linux, Mac and Windows.
+-      if ((current_cpu == "arm64" && (is_linux || is_chromeos || is_apple)) ||
+-          (current_cpu == "x64" && (is_linux || is_chromeos || is_mac))) {
++      if ((current_cpu == "arm64" && (is_linux || is_redox || is_chromeos || is_apple)) ||
++          (current_cpu == "x64" && (is_linux || is_redox || is_chromeos || is_mac))) {
+         sources += [
+           "src/trap-handler/handler-inside-posix.cc",
+           "src/trap-handler/handler-outside-posix.cc",
+@@ -7207,6 +7208,11 @@
+       "src/base/debug/stack_trace_posix.cc",
+       "src/base/platform/platform-darwin.cc",
+     ]
++  } else if (is_redox) {
++    sources += [
++      "src/base/debug/stack_trace_posix.cc",
++      "src/base/platform/platform-redox.cc",
++    ]
+   } else if (is_ios) {
+     sources += [
+       "src/base/debug/stack_trace_posix.cc",
+diff -ruwN source/deps/v8/include/v8config.h source-new/deps/v8/include/v8config.h
+--- source/deps/v8/include/v8config.h	2026-12-17 09:50:08.000000000 +0000
++++ source-new/deps/v8/include/v8config.h	2026-12-21 12:26:55.305072064 +0000
+@@ -175,6 +175,11 @@
+ # define V8_OS_QNX 1
+ # define V8_OS_STRING "qnx"
+ 
++#elif defined(__redox__)
++# define V8_OS_POSIX 1
++# define V8_OS_REDOX 1
++# define V8_OS_STRING "redox"
++
+ #elif defined(_WIN32)
+ # define V8_OS_WIN 1
+ # define V8_OS_STRING "windows"
+@@ -208,6 +213,7 @@
+   && !defined(V8_TARGET_OS_TVOS) \
+   && !defined(V8_TARGET_OS_LINUX) \
+   && !defined(V8_TARGET_OS_MACOS) \
++  && !defined(V8_TARGET_OS_REDOX) \
+   && !defined(V8_TARGET_OS_WIN) \
+   && !defined(V8_TARGET_OS_CHROMEOS)
+ #  error No known target OS defined.
+@@ -221,6 +227,7 @@
+   || defined(V8_TARGET_OS_TVOS) \
+   || defined(V8_TARGET_OS_LINUX) \
+   || defined(V8_TARGET_OS_MACOS) \
++  || defined(V8_TARGET_OS_REDOX) \
+   || defined(V8_TARGET_OS_WIN) \
+   || defined(V8_TARGET_OS_CHROMEOS)
+ #  error A target OS is defined but V8_HAVE_TARGET_OS is unset.
+@@ -251,6 +258,10 @@
+ # define V8_TARGET_OS_MACOS
+ #endif
+ 
++#ifdef V8_OS_REDOX
++# define V8_TARGET_OS_REDOX
++#endif
++
+ #ifdef V8_OS_WIN
+ # define V8_TARGET_OS_WIN
+ #endif
+@@ -267,6 +278,8 @@
+ # define V8_TARGET_OS_STRING "linux"
+ #elif defined(V8_TARGET_OS_MACOS)
+ # define V8_TARGET_OS_STRING "macos"
++#elif defined(V8_TARGET_OS_REDOX)
++# define V8_TARGET_OS_STRING "redox"
+ #elif defined(V8_TARGET_OS_WINDOWS)
+ # define V8_TARGET_OS_STRING "windows"
+ #else
+diff -ruwN source/deps/v8/src/base/platform/platform-posix.cc source-new/deps/v8/src/base/platform/platform-posix.cc
+--- source/deps/v8/src/base/platform/platform-posix.cc	2026-12-17 09:50:08.000000000 +0000
++++ source-new/deps/v8/src/base/platform/platform-posix.cc	2026-12-21 12:26:55.306072124 +0000
+@@ -30,6 +30,10 @@
+ #include <sys/sysctl.h>  // for sysctl
+ #endif
+ 
++#if defined(__redox__)
++  #define PTHREAD_STACK_MIN 1024 * 1024
++#endif
++
+ #if defined(ANDROID) && !defined(V8_ANDROID_LOG_STDOUT)
+ #define LOG_TAG "v8"
+ #include <android/log.h>
+@@ -74,7 +78,7 @@
+ #include <sys/resource.h>
+ #endif
+ 
+-#if !defined(_AIX) && !defined(V8_OS_FUCHSIA) && !V8_OS_ZOS
++#if !defined(_AIX) && !defined(V8_OS_FUCHSIA) && !defined(V8_OS_REDOX) && !V8_OS_ZOS
+ #include <sys/syscall.h>
+ #endif
+ 
+@@ -153,9 +157,9 @@
+   flags |= (page_type == PageType::kShared) ? MAP_SHARED : MAP_PRIVATE;
+   if (access == OS::MemoryPermission::kNoAccess ||
+       access == OS::MemoryPermission::kNoAccessWillJitLater) {
+-#if !V8_OS_AIX && !V8_OS_FREEBSD && !V8_OS_QNX
++#if !V8_OS_AIX && !V8_OS_FREEBSD && !V8_OS_QNX && !V8_OS_REDOX
+     flags |= MAP_NORESERVE;
+-#endif  // !V8_OS_AIX && !V8_OS_FREEBSD && !V8_OS_QNX
++#endif  // !V8_OS_AIX && !V8_OS_FREEBSD && !V8_OS_QNX && !V8_OS_REDOX
+ #if V8_OS_QNX
+     flags |= MAP_LAZY;
+ #endif  // V8_OS_QNX
+@@ -659,14 +663,8 @@
+     // MADV_FREE_REUSABLE sometimes fails, so fall back to MADV_DONTNEED.
+     ret = madvise(address, size, MADV_DONTNEED);
+   }
+-#elif defined(_AIX) || defined(V8_OS_SOLARIS)
+-  int ret = madvise(reinterpret_cast<caddr_t>(address), size, MADV_FREE);
+-  if (ret != 0 && errno == ENOSYS) {
+-    return true;  // madvise is not available on all systems.
+-  }
+-  if (ret != 0 && errno == EINVAL) {
+-    ret = madvise(reinterpret_cast<caddr_t>(address), size, MADV_DONTNEED);
+-  }
++#elif defined(_AIX) || defined(V8_OS_SOLARIS) || defined(V8_OS_REDOX)
++  int ret = 0; // madvise is not available on all systems.
+ #else
+   int ret = madvise(address, size, MADV_DONTNEED);
+ #endif
+@@ -933,7 +931,7 @@
+   return static_cast<int>(pthread_mach_thread_np(pthread_self()));
+ #elif V8_OS_LINUX
+   return static_cast<int>(syscall(__NR_gettid));
+-#elif V8_OS_ANDROID
++#elif V8_OS_ANDROID || V8_OS_REDOX
+   return static_cast<int>(gettid());
+ #elif V8_OS_AIX
+   return static_cast<int>(thread_self());
+diff -ruwN source/deps/v8/src/base/platform/platform-redox.cc source-new/deps/v8/src/base/platform/platform-redox.cc
+--- source/deps/v8/src/base/platform/platform-redox.cc	1970-01-01 00:00:00.000000000 +0000
++++ source-new/deps/v8/src/base/platform/platform-redox.cc	2026-12-23 10:45:30.831878095 +0000
+@@ -0,0 +1,47 @@
++// Copyright 2014 the V8 project authors. All rights reserved.
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++// Platform specific code for Redox goes here. For the POSIX comaptible parts
++// the implementation is in platform-posix.cc.
++
++#include <signal.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <pthread.h>
++#include <sys/time.h>
++
++#include <cmath>
++
++#undef MAP_TYPE
++
++#include "src/base/macros.h"
++#include "src/base/platform/platform-posix-time.h"
++#include "src/base/platform/platform-posix.h"
++#include "src/base/platform/platform.h"
++
++namespace v8 {
++namespace base {
++
++static unsigned StringToLong(char* buffer) {
++  return static_cast<unsigned>(strtol(buffer, nullptr, 16));
++}
++
++TimezoneCache* OS::CreateTimezoneCache() { return new PosixDefaultTimezoneCache(); }
++
++std::vector<OS::SharedLibraryAddress> OS::GetSharedLibraryAddresses() {
++  return std::vector<SharedLibraryAddress>();
++}
++
++void OS::SignalCodeMovingGC() {}
++
++void OS::AdjustSchedulingParams() {}
++
++std::optional<OS::MemoryRange> OS::GetFirstFreeMemoryRangeWithin(
++    OS::Address boundary_start, OS::Address boundary_end, size_t minimum_size,
++    size_t alignment) {
++  return std::nullopt;
++}
++
++}  // namespace base
++}  // namespace v8
+diff -ruwN source/deps/v8/src/libsampler/sampler.cc source-new/deps/v8/src/libsampler/sampler.cc
+--- source/deps/v8/src/libsampler/sampler.cc	2026-12-17 09:50:09.000000000 +0000
++++ source-new/deps/v8/src/libsampler/sampler.cc	2026-12-21 12:26:55.307072183 +0000
+@@ -19,11 +19,11 @@
+ 
+ #include "src/base/platform/memory-protection-key.h"
+ 
+-#if !V8_OS_QNX && !V8_OS_AIX && !V8_OS_ZOS
++#if !V8_OS_QNX && !V8_OS_AIX && !V8_OS_REDOX && !V8_OS_ZOS
+ #include <sys/syscall.h>
+ #endif
+ 
+-#if V8_OS_AIX || V8_TARGET_ARCH_S390X
++#if V8_OS_AIX || V8_OS_REDOX || V8_TARGET_ARCH_S390X
+ 
+ #include "src/base/platform/time.h"
+ 
+diff -ruwN source/deps/v8/src/trap-handler/handler-inside-posix.cc source-new/deps/v8/src/trap-handler/handler-inside-posix.cc
+--- source/deps/v8/src/trap-handler/handler-inside-posix.cc	2026-12-17 09:50:09.000000000 +0000
++++ source-new/deps/v8/src/trap-handler/handler-inside-posix.cc	2026-12-21 12:26:55.307072183 +0000
+@@ -24,6 +24,7 @@
+ // context. Some additional code is used both inside and outside the signal
+ // handler. This code can be found in handler-shared.cc.
+ 
++#ifndef __redox__
+ #include "src/trap-handler/handler-inside-posix.h"
+ 
+ #include <signal.h>
+@@ -115,7 +116,6 @@
+     asm("v8_simulator_probe_memory_continuation");
+ #endif
+ #endif  // V8_TRAP_HANDLER_VIA_SIMULATOR
+-
+ bool TryHandleSignal(int signum, siginfo_t* info, void* context) {
+   // Check if it is safe to handle the signal.
+   if (TrapHandlerGuard::IsActiveOnCurrentThread()) return false;
+@@ -234,3 +234,5 @@
+ }  // namespace trap_handler
+ }  // namespace internal
+ }  // namespace v8
++
++#endif
+diff -ruwN source/deps/v8/src/trap-handler/handler-inside-posix.h source-new/deps/v8/src/trap-handler/handler-inside-posix.h
+--- source/deps/v8/src/trap-handler/handler-inside-posix.h	2026-12-17 09:50:09.000000000 +0000
++++ source-new/deps/v8/src/trap-handler/handler-inside-posix.h	2026-12-21 12:26:55.307072183 +0000
+@@ -4,7 +4,7 @@
+ 
+ #ifndef V8_TRAP_HANDLER_HANDLER_INSIDE_POSIX_H_
+ #define V8_TRAP_HANDLER_HANDLER_INSIDE_POSIX_H_
+-
++#ifndef __redox__
+ #include <signal.h>
+ 
+ #include "include/v8config.h"
+@@ -28,5 +28,5 @@
+ }  // namespace trap_handler
+ }  // namespace internal
+ }  // namespace v8
+-
++#endif
+ #endif  // V8_TRAP_HANDLER_HANDLER_INSIDE_POSIX_H_
+diff -ruwN source/deps/v8/src/wasm/std-object-sizes.h source-new/deps/v8/src/wasm/std-object-sizes.h
+--- source/deps/v8/src/wasm/std-object-sizes.h	2026-12-17 09:50:09.000000000 +0000
++++ source-new/deps/v8/src/wasm/std-object-sizes.h	2026-12-21 12:26:55.307072183 +0000
+@@ -60,24 +60,7 @@
+   return raw * 4 / 3;
+ }
+ 
+-// To make it less likely for size estimation functions to become outdated
+-// when the classes they're responsible for change, we insert static asserts
+-// about the respective class's size into them to at least catch some possible
+-// future modifications. Since object sizes are toolchain specific, we define
+-// restrictions here under which we enable these checks.
+-// When one of these checks fails, that probably means you've added fields to
+-// a class guarded by it. Update the respective EstimateCurrentMemoryConsumption
+-// function accordingly, and then update the check's expected size.
+-#if V8_TARGET_ARCH_X64 && defined(__clang__) && V8_TARGET_OS_LINUX &&          \
+-    !V8_USE_ADDRESS_SANITIZER && !V8_USE_MEMORY_SANITIZER && defined(DEBUG) && \
+-    V8_COMPRESS_POINTERS && !defined(V8_GC_MOLE) && defined(_LIBCPP_VERSION)
+-#define UPDATE_WHEN_CLASS_CHANGES(classname, size)                       \
+-  static_assert(sizeof(classname) == size,                               \
+-                "Update {EstimateCurrentMemoryConsumption} when adding " \
+-                "fields to " #classname)
+-#else
+ #define UPDATE_WHEN_CLASS_CHANGES(classname, size) (void)0
+-#endif
+ 
+ }  // namespace v8::internal::wasm
+ 
+diff -ruwN source/deps/v8/third_party/abseil-cpp/absl/base/config.h source-new/deps/v8/third_party/abseil-cpp/absl/base/config.h
+--- source/deps/v8/third_party/abseil-cpp/absl/base/config.h	2026-12-17 09:50:10.000000000 +0000
++++ source-new/deps/v8/third_party/abseil-cpp/absl/base/config.h	2026-12-23 07:07:40.133666663 +0000
+@@ -379,7 +379,7 @@
+     defined(__EMSCRIPTEN__) || defined(__Fuchsia__) || defined(__sun) ||  \
+     defined(__myriad2__) || defined(__HAIKU__) || defined(__OpenBSD__) || \
+     defined(__NetBSD__) || defined(__QNX__) || defined(__VXWORKS__) ||    \
+-    defined(__hexagon__) || defined(__XTENSA__) ||                        \
++    defined(__hexagon__) || defined(__XTENSA__) || defined(__redox__) ||  \
+     defined(_WASI_EMULATED_MMAN)
+ #define ABSL_HAVE_MMAP 1
+ #endif
+diff -ruwN source/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc source-new/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc
+--- source/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc	2026-12-17 09:50:10.000000000 +0000
++++ source-new/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc	2026-12-21 12:26:55.308072242 +0000
+@@ -456,6 +456,10 @@
+ 
+ pid_t GetTID() { return static_cast<pid_t>(_lwp_self()); }
+ 
++#elif defined(__redox__)
++
++pid_t GetTID() { return gettid(); }
++
+ #elif defined(__Fuchsia__)
+ 
+ pid_t GetTID() {
+diff -ruwN source/node.gyp source-new/node.gyp
+--- source/node.gyp	2026-12-17 09:50:11.000000000 +0000
++++ source-new/node.gyp	2026-12-21 18:37:31.455106485 +0000
+@@ -584,7 +584,7 @@
+           '-Wl,-bnoerrmsg',
+         ],
+       }],
+-      ['OS=="linux" and clang==1', {
++      ['OS in "linux redox" and clang==1', {
+         'libraries': ['-latomic'],
+       }],
+     ],
+@@ -1682,6 +1682,9 @@
+         [ 'node_shared_libuv=="false"', {
+           'dependencies': [ 'deps/uv/uv.gyp:libuv#host' ],
+         }],
++        ['node_shared_libuv=="true"', {
++          'libraries': ['-luv'],
++        }],
+         [ 'OS in "linux mac openharmony"', {
+           'defines': ['NODE_JS2C_USE_STRING_LITERALS'],
+         }],
+diff -ruwN source/src/debug_utils.cc source-new/src/debug_utils.cc
+--- source/src/debug_utils.cc	2026-12-17 09:50:11.000000000 +0000
++++ source-new/src/debug_utils.cc	2026-12-21 12:26:55.308072242 +0000
+@@ -14,7 +14,7 @@
+ 
+ #if defined(__linux__) && !defined(__GLIBC__) || \
+     defined(__UCLIBC__) || \
+-    defined(_AIX)
++    defined(_AIX) || defined(__redox__)
+ #define HAVE_EXECINFO_H 0
+ #else
+ #define HAVE_EXECINFO_H 1
+diff -ruwN source/src/node_credentials.cc source-new/src/node_credentials.cc
+--- source/src/node_credentials.cc	2026-12-17 09:50:11.000000000 +0000
++++ source-new/src/node_credentials.cc	2026-12-21 12:26:55.308072242 +0000
+@@ -219,7 +219,7 @@
+ 
+ static uid_t uid_by_name(Isolate* isolate, Local<Value> value) {
+   if (value->IsUint32()) {
+-    static_assert(std::is_same<uid_t, uint32_t>::value);
++    // static_assert(std::is_same<uid_t, uint32_t>::value);
+     return value.As<Uint32>()->Value();
+   } else {
+     Utf8Value name(isolate, value);
+@@ -229,7 +229,7 @@
+ 
+ static gid_t gid_by_name(Isolate* isolate, Local<Value> value) {
+   if (value->IsUint32()) {
+-    static_assert(std::is_same<gid_t, uint32_t>::value);
++    // static_assert(std::is_same<gid_t, uint32_t>::value);
+     return value.As<Uint32>()->Value();
+   } else {
+     Utf8Value name(isolate, value);
+diff -ruwN source/src/node_report.cc source-new/src/node_report.cc
+--- source/src/node_report.cc	2026-12-17 09:50:11.000000000 +0000
++++ source-new/src/node_report.cc	2026-12-21 12:26:55.308072242 +0000
+@@ -560,7 +560,7 @@
+     while (line != -1) {
+       l = ss.substr(0, line);
+       l.erase(l.begin(), std::ranges::find_if(l, [](int ch) {
+-                return !std::iswspace(ch);
++                return !std::isspace(ch);
+               }));
+       writer->json_element(l);
+       ss = ss.substr(line + 1);
+diff -ruwN source/src/tcp_wrap.cc source-new/src/tcp_wrap.cc
+--- source/src/tcp_wrap.cc	2026-12-17 09:50:11.000000000 +0000
++++ source-new/src/tcp_wrap.cc	2026-12-21 12:35:34.182875101 +0000
+@@ -41,7 +41,9 @@
+ #ifndef _WIN32
+ #include <netinet/in.h>
+ #include <netinet/ip.h>
++#ifndef __redox__
+ #include <netinet/ip6.h>
++#endif
+ #include <sys/socket.h>
+ #include <unistd.h>  // dup(), close()
+ #endif
+@@ -267,9 +269,11 @@
+   if (storage.ss_family == AF_INET) {
+     level = IPPROTO_IP;
+     option = IP_TOS;
++#ifndef __redox__
+   } else if (storage.ss_family == AF_INET6) {
+     level = IPPROTO_IPV6;
+     option = IPV6_TCLASS;
++#endif
+   } else {
+     // Unsupported socket family (e.g. AF_UNIX)
+     args.GetReturnValue().Set(UV_EINVAL);
+@@ -322,9 +326,11 @@
+     if (storage.ss_family == AF_INET) {
+       level = IPPROTO_IP;
+       option = IP_TOS;
++#ifndef __redox__
+     } else if (storage.ss_family == AF_INET6) {
+       level = IPPROTO_IPV6;
+       option = IPV6_TCLASS;
++#endif
+     } else {
+       // Unknown or unsupported family
+       args.GetReturnValue().Set(UV_EINVAL);
+diff -ruwN source/tools/gyp/pylib/gyp/common.py source-new/tools/gyp/pylib/gyp/common.py
+--- source/tools/gyp/pylib/gyp/common.py	2026-12-17 09:50:13.000000000 +0000
++++ source-new/tools/gyp/pylib/gyp/common.py	2026-12-21 12:26:55.308072242 +0000
+@@ -506,6 +506,8 @@
+         return "netbsd"
+     if sys.platform.startswith("aix"):
+         return "aix"
++    if sys.platform.startswith("redox"):
++        return "redox"
+     if sys.platform.startswith(("os390", "zos")):
+         return "zos"
+     if sys.platform == "os400":
+diff -ruwN source/tools/gyp/pylib/gyp/generator/make.py source-new/tools/gyp/pylib/gyp/generator/make.py
+--- source/tools/gyp/pylib/gyp/generator/make.py	2026-12-17 09:50:13.000000000 +0000
++++ source-new/tools/gyp/pylib/gyp/generator/make.py	2026-12-21 12:26:55.309072302 +0000
+@@ -1785,7 +1785,8 @@
+                 libraries = gyp.common.uniquer(libraries)
+                 if self.flavor == "mac":
+                     libraries = self.xcode_settings.AdjustLibraries(libraries)
+-            self.WriteList(libraries, "LIBS")
++            # patch out unneeded libraries for host toolchain (js2c)
++            self.WriteList(libraries if self.toolset != "host" else ['-luv', '-lz', '-L%s/usr/lib' % os.environ['COOKBOOK_TOOLCHAIN']], "LIBS")
+             self.WriteLn(
+                 "%s: GYP_LDFLAGS := $(LDFLAGS_$(BUILDTYPE))"
+                 % QuoteSpaces(self.output_binary)
+@@ -1914,7 +1915,7 @@
+                 self.flavor not in ("mac", "openbsd", "netbsd", "win")
+                 and not self.is_standalone_static_library
+             ):
+-                if self.flavor in ("linux", "android", "openharmony"):
++                if self.flavor in ("linux", "android", "openharmony", "redox"):
+                     self.WriteMakeRule(
+                         [self.output_binary],
+                         link_deps,
+@@ -1928,7 +1929,7 @@
+                         part_of_all,
+                         postbuilds=postbuilds,
+                     )
+-            elif self.flavor in ("linux", "android", "openharmony"):
++            elif self.flavor in ("linux", "android", "openharmony", "redox"):
+                 self.WriteMakeRule(
+                     [self.output_binary],
+                     link_deps,
+diff -ruwN source/tools/icu/patches/75/source/common/unicode/platform.h source-new/tools/icu/patches/75/source/common/unicode/platform.h
+--- source/tools/icu/patches/75/source/common/unicode/platform.h	2026-12-17 09:50:13.000000000 +0000
++++ source-new/tools/icu/patches/75/source/common/unicode/platform.h	2026-12-21 12:26:55.309072302 +0000
+@@ -724,7 +724,9 @@
+      * C++11 and C11 require support for UTF-16 literals
+      * Doesn't work on Mac C11 (see workaround in ptypes.h).
+      */
+-#   if defined(__cplusplus) || !U_PLATFORM_IS_DARWIN_BASED
++#   if defined(__redox__)
++#       define U_HAVE_CHAR16_T 0
++#   elif defined(__cplusplus) || !U_PLATFORM_IS_DARWIN_BASED
+ #       define U_HAVE_CHAR16_T 1
+ #   else
+ #       define U_HAVE_CHAR16_T 0
+diff -ruwN source/tools/v8_gypfiles/d8.gyp source-new/tools/v8_gypfiles/d8.gyp
+--- source/tools/v8_gypfiles/d8.gyp	2026-12-17 09:50:13.000000000 +0000
++++ source-new/tools/v8_gypfiles/d8.gyp	2026-12-21 12:26:55.309072302 +0000
+@@ -39,7 +39,7 @@
+           ],
+         }],
+         ['(OS=="linux" or OS=="mac" or OS=="freebsd" or OS=="netbsd" \
+-           or OS=="openbsd" or OS=="solaris" or OS=="android" \
++           or OS=="openbsd" or OS=="solaris" or OS=="android" or OS=="redox" \
+            or OS=="qnx" or OS=="aix" or OS=="os400" or OS=="openharmony")', {
+              'sources': [ '<(V8_ROOT)/src/d8/d8-posix.cc', ]
+            }],
+diff -ruwN source/tools/v8_gypfiles/toolchain.gypi source-new/tools/v8_gypfiles/toolchain.gypi
+--- source/tools/v8_gypfiles/toolchain.gypi	2026-12-17 09:50:13.000000000 +0000
++++ source-new/tools/v8_gypfiles/toolchain.gypi	2026-12-21 12:26:55.309072302 +0000
+@@ -574,6 +574,12 @@
+           'V8_TARGET_OS_MACOS',
+         ]
+       }],
++      ['OS=="redox"', {
++        'defines': [
++          'V8_HAVE_TARGET_OS',
++          'V8_TARGET_OS_REDOX',
++        ]
++      }],
+       ['OS=="win"', {
+         'defines': [
+           'V8_HAVE_TARGET_OS',
+diff -ruwN source/tools/v8_gypfiles/v8.gyp source-new/tools/v8_gypfiles/v8.gyp
+--- source/tools/v8_gypfiles/v8.gyp	2026-12-17 09:50:13.000000000 +0000
++++ source-new/tools/v8_gypfiles/v8.gyp	2026-12-23 22:28:52.043478644 +0000
+@@ -778,7 +778,7 @@
+               }],
+               ['v8_enable_webassembly==1', {
+                 'conditions': [
+-                  ['OS in "linux mac ios freebsd openharmony"', {
++                  ['OS in "linux mac ios freebsd openharmony redox"', {
+                     'sources': [
+                       '<(V8_ROOT)/src/trap-handler/handler-inside-posix.h',
+                     ],
+@@ -821,12 +821,12 @@
+               }],
+               ['v8_enable_webassembly==1', {
+                 'conditions': [
+-                  ['((_toolset=="host" and host_arch=="arm64" or _toolset=="target" and target_arch=="arm64") and (OS in "linux mac openharmony")) or ((_toolset=="host" and host_arch=="x64" or _toolset=="target" and target_arch=="x64") and (OS in "linux mac openharmony"))', {
++                  ['((_toolset=="host" and host_arch=="arm64" or _toolset=="target" and target_arch=="arm64") and (OS in "linux mac openharmony redox")) or ((_toolset=="host" and host_arch=="x64" or _toolset=="target" and target_arch=="x64") and (OS in "linux mac openharmony"))', {
+                     'sources': [
+                       '<(V8_ROOT)/src/trap-handler/handler-inside-posix.h',
+                     ],
+                   }],
+-                  ['(_toolset=="host" and host_arch=="x64" or _toolset=="target" and target_arch=="x64") and (OS in "linux mac win openharmony")', {
++                  ['(_toolset=="host" and host_arch=="x64" or _toolset=="target" and target_arch=="x64") and (OS in "linux mac win openharmony redox")', {
+                     'sources': [
+                       '<(V8_ROOT)/src/trap-handler/trap-handler-simulator.h',
+                     ],
+@@ -1244,7 +1244,7 @@
+             }],
+             ['v8_enable_webassembly==1', {
+               'conditions': [
+-                ['OS in "linux mac ios freebsd openharmony"', {
++                ['OS in "linux mac ios freebsd openharmony redox"', {
+                   'sources': [
+                     '<(V8_ROOT)/src/trap-handler/handler-inside-posix.cc',
+                     '<(V8_ROOT)/src/trap-handler/handler-outside-posix.cc',
+@@ -1272,7 +1272,7 @@
+           'conditions': [
+             ['v8_enable_webassembly==1', {
+               'conditions': [
+-                ['((_toolset=="host" and host_arch=="arm64" or _toolset=="target" and target_arch=="arm64") and (OS in "linux mac ios openharmony")) or ((_toolset=="host" and host_arch=="x64" or _toolset=="target" and target_arch=="x64") and (OS in "linux mac openharmony"))', {
++                ['((_toolset=="host" and host_arch=="arm64" or _toolset=="target" and target_arch=="arm64") and (OS in "linux mac ios openharmony redox")) or ((_toolset=="host" and host_arch=="x64" or _toolset=="target" and target_arch=="x64") and (OS in "linux mac openharmony"))', {
+                   'sources': [
+                     '<(V8_ROOT)/src/trap-handler/handler-inside-posix.cc',
+                     '<(V8_ROOT)/src/trap-handler/handler-outside-posix.cc',
+@@ -1284,7 +1284,7 @@
+                     '<(V8_ROOT)/src/trap-handler/handler-outside-win.cc',
+                   ],
+                 }],
+-                ['(_toolset=="host" and host_arch=="x64" or _toolset=="target" and target_arch=="x64") and (OS in "linux mac win openharmony")', {
++                ['(_toolset=="host" and host_arch=="x64" or _toolset=="target" and target_arch=="x64") and (OS in "linux mac win openharmony redox")', {
+                   'sources': [
+                     '<(V8_ROOT)/src/trap-handler/handler-outside-simulator.cc',
+                   ],
+@@ -1415,7 +1415,7 @@
+         # Platforms that don't have Compare-And-Swap (CAS) support need to link atomic library
+         # to implement atomic memory access.
+         # Clang needs it for some atomic operations (https://clang.llvm.org/docs/Toolchain.html#atomics-library).
+-        ['(OS=="linux" and clang==1) or (v8_current_cpu in ["mips64", "mips64el", "arm", "riscv64", "loong64"])', {
++        ['(OS in "linux redox" and clang==1) or (v8_current_cpu in ["mips64", "mips64el", "arm", "riscv64", "loong64"])', {
+           'link_settings': {
+             'libraries': ['-latomic', ],
+           },
+@@ -1652,6 +1652,35 @@
+         # end of conditions from 'BUILD.gn'
+ 
+         # Node.js validated
++        ['OS=="redox"', {
++          'link_settings': {
++            'target_conditions': [
++              ['_toolset=="host"', {
++                'libraries': [
++                  '-ldl'
++                ],
++              }],
++            ],
++          },
++          'sources': [
++            '<(V8_ROOT)/src/base/platform/platform-posix.cc',
++            '<(V8_ROOT)/src/base/platform/platform-posix.h',
++            '<(V8_ROOT)/src/base/platform/platform-posix-time.cc',
++            '<(V8_ROOT)/src/base/platform/platform-posix-time.h',
++            '<(V8_ROOT)/src/base/debug/stack_trace_posix.cc',
++          ],
++          'target_conditions': [
++            ['_toolset=="host"', {
++              'sources': [
++                '<(V8_ROOT)/src/base/platform/platform-linux.cc',
++              ],
++            }, {
++              'sources': [
++                '<(V8_ROOT)/src/base/platform/platform-redox.cc',
++              ],
++            }],
++          ],
++        }],
+         ['OS=="solaris"', {
+           'link_settings': {
+             'libraries': [

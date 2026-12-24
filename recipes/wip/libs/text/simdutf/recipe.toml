@@ -1,11 +1,13 @@
 #TODO: promote
-#TODO update to 8.x version
 [source]
 git = "https://github.com/simdutf/simdutf"
-rev = "v7.3.5"
+rev = "v9.6.0"
 shallow_clone = true
 [build]
 template = "cmake"
+# for C++20 atomic fn support
+compiler = "clang"
 cmakeflags = [
-    "-DSIMDUTF_TESTS=OFF"
+    "-DSIMDUTF_TESTS=OFF",
+    "-DSIMDUTF_CXX_STANDARD=20"
 ]

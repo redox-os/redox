@@ -24,6 +24,8 @@ ac_add_options --enable-frame-pointers
 ac_add_options --disable-jit # todo verify mcontext work and patch
 ac_add_options --disable-hardening
 ac_add_options --disable-tests
+ac_add_options --disable-strip
+ac_add_options --disable-install-strip
 
 export MOZ_REQUIRE_SIGNING=
 export MOZ_TELEMETRY_REPORTING=

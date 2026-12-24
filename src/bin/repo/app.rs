@@ -95,7 +95,7 @@ pub enum StatusUpdate {
     Cooked(CookRecipe, bool),
     FailCook(CookRecipe, String),
     PushLog(PackageName, Vec<u8>),
-    FlushLog(PackageName, PathBuf),
+    FlushLog(PackageName, PathBuf, PathBuf),
     FetchThreadFinished,
     CookThreadFinished,
 }
@@ -206,13 +206,33 @@ impl TuiApp {
         (log_text, log_line)
     }
 
-    pub fn write_log(&self, recipe_name: &PackageName, log_path: &PathBuf) -> Result<()> {
+    pub fn write_log(
+        &self,
+        recipe_name: &PackageName,
+        log_path: &PathBuf,
+        sym_path: &PathBuf,
+    ) -> Result<()> {
         let (Some(logs), line) = self.get_recipe_log(recipe_name) else {
             return Ok(());
         };
         let str = strip_ansi_escapes::strip_str(join_logs(logs, line));
         if !str.trim_end().is_empty() {
             std::fs::write(log_path, str).map_err(|e| Error::from_io_error(e, "Writing log"))?;
+        }
+        if !sym_path.is_symlink() {
+            // TODO: BSDs don't have -r
+            let mut ln = process::Command::new("ln");
+            ln.args([
+                "-sr",
+                &log_path.to_string_lossy(),
+                &sym_path.to_string_lossy(),
+            ]);
+            ln.spawn()
+                .and_then(|mut s| s.wait())
+                .unwrap()
+                .code()
+                .filter(|s| *s == 0)
+                .unwrap();
         }
         Ok(())
     }
@@ -249,10 +269,10 @@ impl TuiApp {
                 drain_buffer_to_lines(buffer, log_list);
                 return;
             }
-            StatusUpdate::FlushLog(name, path) => {
+            StatusUpdate::FlushLog(name, path, sym) => {
                 // TODO: This blocks the TUI, maybe open separate thread?
                 // FIXME: handle error here?
-                let _ = self.write_log(&name, &path);
+                let _ = self.write_log(&name, &path, &sym);
                 return;
             }
             StatusUpdate::Cooked(recipe, cached) => {
@@ -327,8 +347,9 @@ pub fn run_tui_cook(config: CliConfig, recipes: Vec<CookRecipe>) -> Result<TuiAp
                     }
                     flush_pty(&mut logger);
                     let log_path = log_path.join(format!("{}/{}.log", recipe.target, name.name()));
+                    let log_sym = recipe.target_dir().join("build.log");
                     cooker_status_tx
-                        .send(StatusUpdate::FlushLog(name.clone(), log_path))
+                        .send(StatusUpdate::FlushLog(name.clone(), log_path, log_sym))
                         .unwrap_or_default();
                 }
                 match handler {
@@ -432,8 +453,9 @@ pub fn run_tui_cook(config: CliConfig, recipes: Vec<CookRecipe>) -> Result<TuiAp
                     }
                     flush_pty(&mut logger);
                     let log_path = log_path.join(format!("{}/{}.log", recipe.target, name.name()));
+                    let log_sym = recipe.target_dir().join("build.log");
                     fetcher_status_tx
-                        .send(StatusUpdate::FlushLog(name.clone(), log_path))
+                        .send(StatusUpdate::FlushLog(name.clone(), log_path, log_sym))
                         .unwrap_or_default();
                 }
                 match handler {
