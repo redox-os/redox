@@ -227,8 +227,8 @@ diff -ruwN source/deps/v8/src/base/platform/platform-posix.cc source-new/deps/v8
    return static_cast<int>(thread_self());
 diff -ruwN source/deps/v8/src/base/platform/platform-redox.cc source-new/deps/v8/src/base/platform/platform-redox.cc
 --- source/deps/v8/src/base/platform/platform-redox.cc	1970-01-01 00:00:00.000000000 +0000
-+++ source-new/deps/v8/src/base/platform/platform-redox.cc	2026-12-21 12:26:55.306072124 +0000
-@@ -0,0 +1,65 @@
++++ source-new/deps/v8/src/base/platform/platform-redox.cc	2026-12-23 10:45:30.831878095 +0000
+@@ -0,0 +1,47 @@
 +// Copyright 2014 the V8 project authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -272,24 +272,6 @@ diff -ruwN source/deps/v8/src/base/platform/platform-redox.cc source-new/deps/v8
 +    OS::Address boundary_start, OS::Address boundary_end, size_t minimum_size,
 +    size_t alignment) {
 +  return std::nullopt;
-+}
-+
-+// static
-+Stack::StackSlot Stack::ObtainCurrentThreadStackStart() {
-+  pthread_attr_t attr;
-+  int error;
-+  pthread_attr_init(&attr);
-+  error = pthread_getattr_np(pthread_self(), &attr);
-+  if (!error) {
-+    void* base;
-+    size_t size;
-+    error = pthread_attr_getstack(&attr, &base, &size);
-+    CHECK(!error);
-+    pthread_attr_destroy(&attr);
-+    return reinterpret_cast<uint8_t*>(base) + size;
-+  }
-+  pthread_attr_destroy(&attr);
-+  return nullptr;
 +}
 +
 +}  // namespace base
@@ -383,6 +365,18 @@ diff -ruwN source/deps/v8/src/wasm/std-object-sizes.h source-new/deps/v8/src/was
  
  }  // namespace v8::internal::wasm
  
+diff -ruwN source/deps/v8/third_party/abseil-cpp/absl/base/config.h source-new/deps/v8/third_party/abseil-cpp/absl/base/config.h
+--- source/deps/v8/third_party/abseil-cpp/absl/base/config.h	2026-12-17 09:50:10.000000000 +0000
++++ source-new/deps/v8/third_party/abseil-cpp/absl/base/config.h	2026-12-23 07:07:40.133666663 +0000
+@@ -379,7 +379,7 @@
+     defined(__EMSCRIPTEN__) || defined(__Fuchsia__) || defined(__sun) ||  \
+     defined(__myriad2__) || defined(__HAIKU__) || defined(__OpenBSD__) || \
+     defined(__NetBSD__) || defined(__QNX__) || defined(__VXWORKS__) ||    \
+-    defined(__hexagon__) || defined(__XTENSA__) ||                        \
++    defined(__hexagon__) || defined(__XTENSA__) || defined(__redox__) ||  \
+     defined(_WASI_EMULATED_MMAN)
+ #define ABSL_HAVE_MMAP 1
+ #endif
 diff -ruwN source/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc source-new/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc
 --- source/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc	2026-12-17 09:50:10.000000000 +0000
 +++ source-new/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc	2026-12-21 12:26:55.308072242 +0000
@@ -397,6 +391,28 @@ diff -ruwN source/deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc s
  #elif defined(__Fuchsia__)
  
  pid_t GetTID() {
+diff -ruwN source/node.gyp source-new/node.gyp
+--- source/node.gyp	2026-12-17 09:50:11.000000000 +0000
++++ source-new/node.gyp	2026-12-21 18:37:31.455106485 +0000
+@@ -584,7 +584,7 @@
+           '-Wl,-bnoerrmsg',
+         ],
+       }],
+-      ['OS=="linux" and clang==1', {
++      ['OS in "linux redox" and clang==1', {
+         'libraries': ['-latomic'],
+       }],
+     ],
+@@ -1682,6 +1682,9 @@
+         [ 'node_shared_libuv=="false"', {
+           'dependencies': [ 'deps/uv/uv.gyp:libuv#host' ],
+         }],
++        ['node_shared_libuv=="true"', {
++          'libraries': ['-luv'],
++        }],
+         [ 'OS in "linux mac openharmony"', {
+           'defines': ['NODE_JS2C_USE_STRING_LITERALS'],
+         }],
 diff -ruwN source/src/debug_utils.cc source-new/src/debug_utils.cc
 --- source/src/debug_utils.cc	2026-12-17 09:50:11.000000000 +0000
 +++ source-new/src/debug_utils.cc	2026-12-21 12:26:55.308072242 +0000
@@ -566,7 +582,7 @@ diff -ruwN source/tools/v8_gypfiles/toolchain.gypi source-new/tools/v8_gypfiles/
            'V8_HAVE_TARGET_OS',
 diff -ruwN source/tools/v8_gypfiles/v8.gyp source-new/tools/v8_gypfiles/v8.gyp
 --- source/tools/v8_gypfiles/v8.gyp	2026-12-17 09:50:13.000000000 +0000
-+++ source-new/tools/v8_gypfiles/v8.gyp	2026-12-21 12:26:55.309072302 +0000
++++ source-new/tools/v8_gypfiles/v8.gyp	2026-12-23 22:28:52.043478644 +0000
 @@ -778,7 +778,7 @@
                }],
                ['v8_enable_webassembly==1', {
@@ -618,6 +634,15 @@ diff -ruwN source/tools/v8_gypfiles/v8.gyp source-new/tools/v8_gypfiles/v8.gyp
                    'sources': [
                      '<(V8_ROOT)/src/trap-handler/handler-outside-simulator.cc',
                    ],
+@@ -1415,7 +1415,7 @@
+         # Platforms that don't have Compare-And-Swap (CAS) support need to link atomic library
+         # to implement atomic memory access.
+         # Clang needs it for some atomic operations (https://clang.llvm.org/docs/Toolchain.html#atomics-library).
+-        ['(OS=="linux" and clang==1) or (v8_current_cpu in ["mips64", "mips64el", "arm", "riscv64", "loong64"])', {
++        ['(OS in "linux redox" and clang==1) or (v8_current_cpu in ["mips64", "mips64el", "arm", "riscv64", "loong64"])', {
+           'link_settings': {
+             'libraries': ['-latomic', ],
+           },
 @@ -1652,6 +1652,35 @@
          # end of conditions from 'BUILD.gn'
  

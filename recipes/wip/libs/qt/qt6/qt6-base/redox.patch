@@ -1,0 +1,227 @@
+diff -ruwN source/qtbase/cmake/QtMkspecHelpers.cmake source-new/qtbase/cmake/QtMkspecHelpers.cmake
+--- source/qtbase/cmake/QtMkspecHelpers.cmake	2026-10-28 14:12:28.000000000 +0000
++++ source-new/qtbase/cmake/QtMkspecHelpers.cmake	2026-12-23 08:58:39.061417249 +0000
+@@ -97,6 +97,12 @@
+         set(QT_DEFAULT_MKSPEC netbsd-g++)
+     elseif(OPENBSD)
+         set(QT_DEFAULT_MKSPEC openbsd-g++)
++    elseif(REDOX)
++        if(GCC)
++            set(QT_DEFAULT_MKSPEC redox-g++)
++        elseif(CLANG)
++            set(QT_DEFAULT_MKSPEC redox-clang)
++        endif()
+     elseif(SOLARIS)
+         if(GCC)
+             if(QT_64BIT)
+@@ -111,6 +117,8 @@
+                  set(QT_DEFAULT_MKSPEC solaris-cc)
+             endif()
+         endif()
++    elseif(REDOX)
++        set(QT_DEFAULT_MKSPEC redox-g++)
+     elseif(HURD)
+         set(QT_DEFAULT_MKSPEC hurd-g++)
+     endif()
+diff -ruwN source/qtbase/mkspecs/common/redox.conf source-new/qtbase/mkspecs/common/redox.conf
+--- source/qtbase/mkspecs/common/redox.conf	1970-01-01 00:00:00.000000000 +0000
++++ source-new/qtbase/mkspecs/common/redox.conf	2026-12-23 08:59:03.695889858 +0000
+@@ -0,0 +1,52 @@
++#
++# qmake configuration for common redox
++#
++
++QMAKE_PLATFORM         += redox
++
++include(unix.conf)
++
++QMAKE_CFLAGS_THREAD    += -D_REENTRANT
++QMAKE_CXXFLAGS_THREAD  += $$QMAKE_CFLAGS_THREAD
++QMAKE_LFLAGS_GCSECTIONS = -Wl,--gc-sections
++
++QMAKE_LFLAGS_REL_RPATH  = -Wl,-z,origin
++QMAKE_REL_RPATH_BASE    = $ORIGIN
++
++QMAKE_INCDIR            =
++QMAKE_LIBDIR            =
++QMAKE_INCDIR_X11        =
++QMAKE_LIBDIR_X11        =
++QMAKE_INCDIR_OPENGL     =
++QMAKE_LIBDIR_OPENGL     =
++QMAKE_INCDIR_OPENGL_ES2 = $$QMAKE_INCDIR_OPENGL
++QMAKE_LIBDIR_OPENGL_ES2 = $$QMAKE_LIBDIR_OPENGL
++QMAKE_INCDIR_EGL        =
++QMAKE_LIBDIR_EGL        =
++QMAKE_INCDIR_OPENVG     =
++QMAKE_LIBDIR_OPENVG     =
++
++QMAKE_LIBS              =
++QMAKE_LIBS_DYNLOAD      = -ldl
++QMAKE_LIBS_X11          =
++QMAKE_LIBS_EGL          = -lEGL
++QMAKE_LIBS_OPENGL       =
++QMAKE_LIBS_OPENGL_ES2   = -lGLESv2
++QMAKE_LIBS_OPENVG       = -lOpenVG
++QMAKE_LIBS_THREAD       =
++QMAKE_LIBS_VULKAN       =
++
++QMAKE_INCDIR_WAYLAND    =
++QMAKE_LIBS_WAYLAND_CLIENT = -lwayland-client
++QMAKE_LIBS_WAYLAND_SERVER = -lwayland-server
++QMAKE_LIBDIR_WAYLAND    =
++QMAKE_DEFINES_WAYLAND   =
++QMAKE_WAYLAND_SCANNER   = wayland-scanner
++
++QMAKE_AR                = ar cqs
++QMAKE_OBJCOPY           = objcopy
++QMAKE_NM                = nm -P
++QMAKE_RANLIB            =
++
++QMAKE_STRIP             = strip
++QMAKE_STRIPFLAGS_LIB   += --strip-unneeded
+diff -ruwN source/qtbase/mkspecs/redox-clang/qmake.conf source-new/qtbase/mkspecs/redox-clang/qmake.conf
+--- source/qtbase/mkspecs/redox-clang/qmake.conf	1970-01-01 00:00:00.000000000 +0000
++++ source-new/qtbase/mkspecs/redox-clang/qmake.conf	2026-12-23 08:58:57.679530209 +0000
+@@ -0,0 +1,16 @@
++#
++# qmake configuration for redox-clang
++#
++
++MAKEFILE_GENERATOR = UNIX
++CONFIG += incremental
++
++QMAKE_INCREMENTAL_STYLE = sublib
++
++include(../common/redox.conf)
++include(../common/gcc-base-unix.conf)
++include(../common/clang.conf)
++
++QMAKE_LFLAGS += -ccc-gcc-name g++
++
++load(qt_config)
+diff -ruwN source/qtbase/mkspecs/redox-clang/qplatformdefs.h source-new/qtbase/mkspecs/redox-clang/qplatformdefs.h
+--- source/qtbase/mkspecs/redox-clang/qplatformdefs.h	1970-01-01 00:00:00.000000000 +0000
++++ source-new/qtbase/mkspecs/redox-clang/qplatformdefs.h	2026-12-23 08:59:00.184679963 +0000
+@@ -0,0 +1,51 @@
++// Copyright (C) 2016 The Qt Company Ltd.
++// SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
++
++#ifndef QPLATFORMDEFS_H
++#define QPLATFORMDEFS_H
++
++// Get Qt defines/settings
++
++#include "qglobal.h"
++
++// Set any POSIX/XOPEN defines at the top of this file to turn on specific APIs
++
++// 1) need to reset default environment if _BSD_SOURCE is defined
++// 2) need to specify POSIX thread interfaces explicitly in glibc 2.0
++// 3) it seems older glibc need this to include the X/Open stuff
++#ifndef _GNU_SOURCE
++#  define _GNU_SOURCE
++#endif
++
++#include <unistd.h>
++
++// We are hot - unistd.h should have turned on the specific APIs we requested
++
++#include <features.h>
++#include <pthread.h>
++#include <dirent.h>
++#include <fcntl.h>
++#include <grp.h>
++#include <pwd.h>
++#include <signal.h>
++#include <dlfcn.h>
++
++#include <sys/types.h>
++#include <sys/ioctl.h>
++#include <sys/ipc.h>
++#include <sys/time.h>
++#include <sys/shm.h>
++#include <sys/socket.h>
++#include <sys/stat.h>
++#include <sys/wait.h>
++#include <netinet/in.h>
++
++#define QT_USE_XOPEN_LFS_EXTENSIONS
++#include "../common/posix/qplatformdefs.h"
++
++#if defined(_XOPEN_SOURCE) && (_XOPEN_SOURCE >= 500)
++#define QT_SNPRINTF             ::snprintf
++#define QT_VSNPRINTF            ::vsnprintf
++#endif
++
++#endif // QPLATFORMDEFS_H
+diff -ruwN source/qtbase/mkspecs/redox-g++/qmake.conf source-new/qtbase/mkspecs/redox-g++/qmake.conf
+--- source/qtbase/mkspecs/redox-g++/qmake.conf	1970-01-01 00:00:00.000000000 +0000
++++ source-new/qtbase/mkspecs/redox-g++/qmake.conf	2026-12-23 08:58:53.748295206 +0000
+@@ -0,0 +1,12 @@
++#
++# qmake configuration for redox-g++
++#
++
++MAKEFILE_GENERATOR      = UNIX
++CONFIG                 += incremental
++QMAKE_INCREMENTAL_STYLE = sublib
++
++include(../common/redox.conf)
++include(../common/gcc-base-unix.conf)
++include(../common/g++-unix.conf)
++load(qt_config)
+diff -ruwN source/qtbase/mkspecs/redox-g++/qplatformdefs.h source-new/qtbase/mkspecs/redox-g++/qplatformdefs.h
+--- source/qtbase/mkspecs/redox-g++/qplatformdefs.h	1970-01-01 00:00:00.000000000 +0000
++++ source-new/qtbase/mkspecs/redox-g++/qplatformdefs.h	2026-12-23 08:58:46.566865912 +0000
+@@ -0,0 +1,51 @@
++// Copyright (C) 2016 The Qt Company Ltd.
++// SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
++
++#ifndef QPLATFORMDEFS_H
++#define QPLATFORMDEFS_H
++
++// Get Qt defines/settings
++
++#include "qglobal.h"
++
++// Set any POSIX/XOPEN defines at the top of this file to turn on specific APIs
++
++// 1) need to reset default environment if _BSD_SOURCE is defined
++// 2) need to specify POSIX thread interfaces explicitly in glibc 2.0
++// 3) it seems older glibc need this to include the X/Open stuff
++#ifndef _GNU_SOURCE
++#  define _GNU_SOURCE
++#endif
++
++#include <unistd.h>
++
++
++// We are hot - unistd.h should have turned on the specific APIs we requested
++
++#include <features.h>
++#include <pthread.h>
++#include <dirent.h>
++#include <fcntl.h>
++#include <grp.h>
++#include <pwd.h>
++#include <signal.h>
++
++#include <sys/types.h>
++#include <sys/ioctl.h>
++#include <sys/ipc.h>
++#include <sys/time.h>
++#include <sys/shm.h>
++#include <sys/socket.h>
++#include <sys/stat.h>
++#include <sys/wait.h>
++#include <netinet/in.h>
++
++#define QT_USE_XOPEN_LFS_EXTENSIONS
++#include "../common/posix/qplatformdefs.h"
++
++#if defined(_XOPEN_SOURCE) && (_XOPEN_SOURCE >= 500)
++#define QT_SNPRINTF             ::snprintf
++#define QT_VSNPRINTF            ::vsnprintf
++#endif
++
++#endif // QPLATFORMDEFS_H
