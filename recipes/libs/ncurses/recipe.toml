@@ -21,6 +21,17 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --with-pkg-config-libdir=/usr/lib/pkgconfig
     cf_cv_func_mkstemp=yes
 )
+if [[ "${COOKBOOK_HOST_TARGET}" == *"freebsd"* ]]
+then
+    mkdir -p "${COOKBOOK_BUILD}/stub_include"
+cat << EOF > "${COOKBOOK_BUILD}/stub_include/alloca.h"
+#include<stdlib.h>
+EOF
+    COOKBOOK_CONFIGURE_FLAGS+=(
+        --with-build-cflags="-I${COOKBOOK_BUILD}/stub_include"
+        --with-build-cxxflags="-I${COOKBOOK_BUILD}/stub_include"
+    )
+fi
 if [ "${COOKBOOK_DYNAMIC}" == "1" ]
 then
     COOKBOOK_CONFIGURE_FLAGS+=(
