@@ -97,7 +97,7 @@ if [ "${COOKBOOK_HOST_SYSROOT}" != "/usr" ]; then
 
 "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" all-target-libgcc all-target-libstdc++-v3
 "${COOKBOOK_MAKE}" install-target-libgcc install-target-libstdc++-v3 DESTDIR="${COOKBOOK_STAGE}"
-ln -s "gcc" "${COOKBOOK_STAGE}/usr/bin/cc"
+${COOKBOOK_LN} -s "gcc" "${COOKBOOK_STAGE}/usr/bin/cc"
 # Avoid conflict with libgcc & libstdcxx
 rm -f "${COOKBOOK_STAGE}"/usr/lib/libgcc_s.so* "${COOKBOOK_STAGE}"/usr/lib/libstdc++.so*
 # Avoid rebuilding problem

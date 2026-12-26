@@ -9,6 +9,7 @@ patches = [
 template = "custom"
 script = """
 DYNAMIC_INIT
+export CPPFLAGS+=" -D__STDC_NO_VLA__=0"
 COOKBOOK_CONFIGURE_FLAGS+=(
     --disable-db-install
     --disable-stripping
@@ -19,19 +20,9 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --without-tests
     --with-terminfo-dirs=/usr/share/terminfo
     --with-pkg-config-libdir=/usr/lib/pkgconfig
+    --with-build-cppflags="-D__STDC_NO_VLA__=0"
     cf_cv_func_mkstemp=yes
 )
-if [[ "${COOKBOOK_HOST_TARGET}" == *"freebsd"* ]]
-then
-    mkdir -p "${COOKBOOK_BUILD}/stub_include"
-cat << EOF > "${COOKBOOK_BUILD}/stub_include/alloca.h"
-#include<stdlib.h>
-EOF
-    COOKBOOK_CONFIGURE_FLAGS+=(
-        --with-build-cflags="-I${COOKBOOK_BUILD}/stub_include"
-        --with-build-cxxflags="-I${COOKBOOK_BUILD}/stub_include"
-    )
-fi
 if [ "${COOKBOOK_DYNAMIC}" == "1" ]
 then
     COOKBOOK_CONFIGURE_FLAGS+=(

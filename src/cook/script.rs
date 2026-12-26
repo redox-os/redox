@@ -47,7 +47,7 @@ function DYNAMIC_INIT {
 
 COOKBOOK_AUTORECONF="autoreconf"
 autotools_recursive_regenerate() {
-    for f in $(find . -name configure.ac -o -name configure.in -type f | sort); do
+    for f in $(${FIND:-find} . -name configure.ac -o -name configure.in -type f | sort); do
         echo "* autotools regen in '$(dirname $f)'..."
         ( cd "$(dirname "$f")" && "${COOKBOOK_AUTORECONF}" -fvi "$@" -I${COOKBOOK_LIBTOOL_DIR:-$COOKBOOK_HOST_SYSROOT}/share/aclocal )
     done
@@ -246,6 +246,7 @@ COOKBOOK_MAKE=${MAKE:-make}
 COOKBOOK_FIND=${FIND:-find}
 COOKBOOK_LN=${LN:-ln}
 COOKBOOK_TAR=${TAR:-tar}
+COOKBOOK_SED=${SED:-sed}
 
 function cookbook_configure {
     "${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}" "$@"
@@ -276,21 +277,26 @@ function generate_cookbook_cmake_file {
         system_name="UnixPaths"
     fi
 
+# prevent double sccache invocation (see redoxer env)
+if [ ! -z "${CC_WRAPPER}" ]; then
+    [ -z "${CC}" ] || CC="${CC#$CC_WRAPPER}"
+    [ -z "${CXX}" ] || CXX="${CXX#$CC_WRAPPER}"
+fi
 if [[ "$REDOXER_USE_CLANG" != "1" && "$REDOXER_USE_CLANG" != "true" ]]; then
 cat > $file <<EOF
-set(CMAKE_AR ${COOKBOOK_AR:-${gcc_prefix}gcc-ar})
-set(CMAKE_CXX_COMPILER ${COOKBOOK_CXX:-${gcc_prefix}g++})
-set(CMAKE_C_COMPILER ${COOKBOOK_CC:-${gcc_prefix}gcc})
-set(CMAKE_NM ${COOKBOOK_NM:-${gcc_prefix}gcc-nm})
-set(CMAKE_RANLIB ${COOKBOOK_RANLIB:-${gcc_prefix}gcc-ranlib})
+set(CMAKE_AR ${AR:-${gcc_prefix}gcc-ar})
+set(CMAKE_CXX_COMPILER ${CXX:-${gcc_prefix}g++})
+set(CMAKE_C_COMPILER ${CC:-${gcc_prefix}gcc})
+set(CMAKE_NM ${NM:-${gcc_prefix}gcc-nm})
+set(CMAKE_RANLIB ${RANLIB:-${gcc_prefix}gcc-ranlib})
 EOF
 else
 cat > $file <<EOF
-set(CMAKE_AR llvm-ar)
-set(CMAKE_CXX_COMPILER clang++)
-set(CMAKE_C_COMPILER clang)
-set(CMAKE_NM llvm-nm)
-set(CMAKE_RANLIB llvm-ranlib)
+set(CMAKE_AR ${AR:-llvm-ar})
+set(CMAKE_CXX_COMPILER ${CXX:-clang++})
+set(CMAKE_C_COMPILER ${CC:-clang})
+set(CMAKE_NM ${NM:-llvm-nm})
+set(CMAKE_RANLIB ${RANLIB:-llvm-ranlib})
 EOF
 
 if [ "$target" != "$COOKBOOK_HOST_TARGET" ]; then
@@ -378,8 +384,8 @@ function cookbook_meson {
     }
 
     echo "[binaries]" > cross_file.txt
-    echo "c = [$(printf "'%s', " $CC | sed 's/, $//')]"  >> cross_file.txt
-    echo "cpp = [$(printf "'%s', " $CXX | sed 's/, $//')]" >> cross_file.txt
+    echo "c = [$(printf "'%s', " $CC | ${COOKBOOK_SED} 's/, $//')]"  >> cross_file.txt
+    echo "cpp = [$(printf "'%s', " $CXX | ${COOKBOOK_SED} 's/, $//')]" >> cross_file.txt
     echo "ar = '${AR}'" >> cross_file.txt
     echo "strip = '${STRIP}'" >> cross_file.txt
     echo "pkg-config = '${PKG_CONFIG}'" >> cross_file.txt
@@ -462,7 +468,7 @@ strip_directory() {
   local strip_cmd="${STRIP}"
   local strip_flags="${STRIP_ARGS:-}"
 
-  find "$target_dir" -type f -print0 | while IFS= read -r -d '' file; do
+  ${COOKBOOK_FIND} "$target_dir" -type f -print0 | while IFS= read -r -d '' file; do
     # check magic bytes for elf and ar before stripping
     local magic_bytes="$(od -An -t x1 -N 4 "$file" | tr -d ' \n')"
     if [[ "$magic_bytes" = "7f454c46" ]]; then
@@ -492,7 +498,7 @@ for dir in "${COOKBOOK_STAGE}/lib" "${COOKBOOK_STAGE}/usr/lib"
 do
     if [ -d "${dir}" ]
     then
-        find "${dir}" -type f -name '*.la' -exec rm -fv {} ';'
+        ${COOKBOOK_FIND} "${dir}" -type f -name '*.la' -exec rm -fv {} ';'
         if [ -z "${COOKBOOK_NOSTRIP}" ]
         then
             strip_directory "${dir}"
@@ -514,7 +520,7 @@ for dir in "${COOKBOOK_STAGE}/share/metainfo" "${COOKBOOK_STAGE}/usr/share/metai
 do
     if [ -d "${dir}" ]
     then
-        find "${dir}" -type f -name '*.xml' -exec sed -i 's|</component>|<pkgname>'"${COOKBOOK_NAME}"'</pkgname></component>|g' {} ';'
+        ${COOKBOOK_FIND} "${dir}" -type f -name '*.xml' -exec ${COOKBOOK_SED} -i 's|</component>|<pkgname>'"${COOKBOOK_NAME}"'</pkgname></component>|g' {} ';'
     fi
 done
 "#;

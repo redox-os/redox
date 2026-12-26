@@ -296,6 +296,7 @@ freebsd()
     install_freebsd_pkg "texinfo"
     install_freebsd_pkg "unzip"
     install_freebsd_pkg "wget"
+    install_freebsd_pkg "xorg-macros"
     install_freebsd_pkg "xdg-utils"
     install_freebsd_pkg "zip"
     PYVER="py$(python3 -V | cut -d ' ' -f 2 | awk -F'.' '{print $1 $2}' )"

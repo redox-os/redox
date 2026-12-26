@@ -24,6 +24,6 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --with-installed-readline=yes
 )
 cookbook_configure
-ln -s "bash" "${COOKBOOK_STAGE}/usr/bin/sh"
+${COOKBOOK_LN} -s "bash" "${COOKBOOK_STAGE}/usr/bin/sh"
 cp -r "${COOKBOOK_RECIPE}/etc" "${COOKBOOK_STAGE}/etc"
 """

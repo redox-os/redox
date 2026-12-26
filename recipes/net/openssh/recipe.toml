@@ -40,7 +40,7 @@ rmdir "${COOKBOOK_STAGE}"/usr/sbin
 CONFIG_FILE="${COOKBOOK_STAGE}"/etc/ssh/sshd_config
 
 # ipv6 is not working yet
-sed -i "s/#AddressFamily any/AddressFamily inet/g" "${CONFIG_FILE}"
+${COOKBOOK_SED} -i "s/#AddressFamily any/AddressFamily inet/g" "${CONFIG_FILE}"
 """
 
 [[package.triggers]]

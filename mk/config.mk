@@ -127,7 +127,7 @@ else ifeq ($(UNAME),FreeBSD)
 	# TODO: fuser fails to build for missing feature flag
 	FSTOOLS_NO_MOUNT=1
 	# FUMOUNT=sudo umount
-	VB_AUDIO=pulse # To check, will probably be OSS on most setups
+	VB_AUDIO=oss # To check, will probably be OSS on most setups
 	VBM=VBoxManage
 else ifeq ($(UNAME),Redox)
 	PODMAN_BUILD=0

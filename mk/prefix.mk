@@ -177,7 +177,7 @@ else
 	cp -r "$(LIBTOOL_TARGET)/stage/usr/". "$@.partial"
 	mv "$@.partial/bin/libtoolize" "$@.partial/bin/libtoolize.orig"
 # adapt path for libtoolize
-	$(TAR) 's|/usr/share|$(ROOT)/$@/share|g' "$@.partial/bin/libtoolize.orig" > "$@.partial/bin/libtoolize"
+	$(SED) 's|/usr/share|$(ROOT)/$@/share|g' "$@.partial/bin/libtoolize.orig" > "$@.partial/bin/libtoolize"
 	chmod 0755 "$@.partial/bin/libtoolize"
 	touch "$@.partial"
 	mv "$@.partial" "$@"
