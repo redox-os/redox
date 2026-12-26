@@ -1,0 +1,23 @@
+[package]
+description = "GNU core utilities"
+
+[source]
+tar = "http://ftp.gnu.org/gnu/coreutils/coreutils-9.13.tar.xz"
+blake3 = "614eb8b22e39a47e21d391bf22b3851d1c5f636dbf56f3f146b5373e977a515d"
+script = """
+GNU_CONFIG_GET config.sub
+"""
+patches = [
+    "redox.patch"
+]
+
+[build]
+template = "configure"
+configureflags = [
+  'ac_cv_header_utmp_h=no',
+  'ac_cv_header_utmpx_h=no',
+  '--enable-single-binary',
+  '--program-prefix=g',
+  '--disable-nls',
+  '--enable-no-install-program=df,du,stat,uptime,pinky,who,users',
+]
