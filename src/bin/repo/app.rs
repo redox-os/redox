@@ -220,8 +220,16 @@ impl TuiApp {
             std::fs::write(log_path, str).map_err(|e| Error::from_io_error(e, "Writing log"))?;
         }
         if !sym_path.is_symlink() {
-            // TODO: BSDs don't have -r
-            let mut ln = process::Command::new("ln");
+            let mut ln = if cfg!(any(
+                target_os = "freebsd",
+                target_os = "dragonfly",
+                target_os = "openbsd",
+                target_os = "netbsd"
+            )) {
+                process::Command::new("gln")
+            } else {
+                process::Command::new("ln")
+            };
             ln.args([
                 "-sr",
                 &log_path.to_string_lossy(),

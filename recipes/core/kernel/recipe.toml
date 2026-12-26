@@ -9,7 +9,7 @@ template = "custom"
 script = """
 COOKBOOK_NOSTRIP=1
 cd "${COOKBOOK_SOURCE}"
-make install BUILD="${COOKBOOK_BUILD}" DESTDIR="${COOKBOOK_STAGE}"
+${COOKBOOK_MAKE} install BUILD="${COOKBOOK_BUILD}" DESTDIR="${COOKBOOK_STAGE}"
 """
 
 [[optional-packages]]

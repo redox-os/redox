@@ -10,5 +10,5 @@ script = """
 DYNAMIC_INIT
 cookbook_cargo
 cp -rv "${COOKBOOK_SOURCE}/res" "${COOKBOOK_STAGE}/etc"
-ln -s id "${COOKBOOK_STAGE}/usr/bin/whoami"
+${COOKBOOK_LN} -s id "${COOKBOOK_STAGE}/usr/bin/whoami"
 """

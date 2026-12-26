@@ -9,6 +9,7 @@ patches = [
 template = "custom"
 script = """
 DYNAMIC_INIT
+export CPPFLAGS+=" -D__STDC_NO_VLA__=0"
 COOKBOOK_CONFIGURE_FLAGS+=(
     --disable-db-install
     --disable-stripping
@@ -19,6 +20,7 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --without-tests
     --with-terminfo-dirs=/usr/share/terminfo
     --with-pkg-config-libdir=/usr/lib/pkgconfig
+    --with-build-cppflags="-D__STDC_NO_VLA__=0"
     cf_cv_func_mkstemp=yes
 )
 if [ "${COOKBOOK_DYNAMIC}" == "1" ]

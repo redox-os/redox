@@ -24,10 +24,10 @@ script = """
 if [ "${COOKBOOK_HOST_SYSROOT}" = "/usr" ] && [ -z "$COOKBOOK_HOSTED" ]; then
 
 cat ${COOKBOOK_RECIPE}/config-cross.toml > config.toml
-sed -i "s|COOKBOOK_TOOLCHAIN|${COOKBOOK_TOOLCHAIN}|g" config.toml
-sed -i "s|COOKBOOK_TARGET|${COOKBOOK_CROSS_TARGET}|g" config.toml
-sed -i "s|COOKBOOK_GNU_TARGET|${COOKBOOK_CROSS_GNU_TARGET}|g" config.toml
-sed -i "s|TARGET|${TARGET}|g" config.toml
+${COOKBOOK_SED} -i "s|COOKBOOK_TOOLCHAIN|${COOKBOOK_TOOLCHAIN}|g" config.toml
+${COOKBOOK_SED} -i "s|COOKBOOK_TARGET|${COOKBOOK_CROSS_TARGET}|g" config.toml
+${COOKBOOK_SED} -i "s|COOKBOOK_GNU_TARGET|${COOKBOOK_CROSS_GNU_TARGET}|g" config.toml
+${COOKBOOK_SED} -i "s|TARGET|${TARGET}|g" config.toml
 
 else
 
@@ -44,12 +44,12 @@ export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="${RUSTFLAGS_BOOTSTRAP}"
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS="${RUSTFLAGS_BOOTSTRAP}"
 
 cat ${COOKBOOK_RECIPE}/config.toml > config.toml
-sed -i "s|COOKBOOK_SYSROOT|${COOKBOOK_SYSROOT}|g" config.toml
-sed -i "s|COOKBOOK_TOOLCHAIN|${COOKBOOK_HOST_SYSROOT}|g" config.toml
-sed -i "s|COOKBOOK_TARGET|${TARGET}|g" config.toml
-sed -i "s|\"CC\"|\"${CC##* }\"|g" config.toml
-sed -i "s|\"CXX\"|\"${CXX##* }\"|g" config.toml
-sed -i "s|\"AR\"|\"${AR##* }\"|g" config.toml
+${COOKBOOK_SED} -i "s|COOKBOOK_SYSROOT|${COOKBOOK_SYSROOT}|g" config.toml
+${COOKBOOK_SED} -i "s|COOKBOOK_TOOLCHAIN|${COOKBOOK_HOST_SYSROOT}|g" config.toml
+${COOKBOOK_SED} -i "s|COOKBOOK_TARGET|${TARGET}|g" config.toml
+${COOKBOOK_SED} -i "s|\"CC\"|\"${CC##* }\"|g" config.toml
+${COOKBOOK_SED} -i "s|\"CXX\"|\"${CXX##* }\"|g" config.toml
+${COOKBOOK_SED} -i "s|\"AR\"|\"${AR##* }\"|g" config.toml
 fi
 
 # the cookbook LTO config need to be moved to rust LTO config
@@ -93,12 +93,12 @@ rm -rf "${COOKBOOK_STAGE}"/usr/lib/rustlib/*.log
 LLD_DIR="${COOKBOOK_STAGE}/usr/lib/rustlib/$TARGET/bin"
 mkdir -p $LLD_DIR/gcc-ld
 cp ${COOKBOOK_SYSROOT}/usr/bin/lld $LLD_DIR/rust-lld
-ln -s rust-lld $LLD_DIR/wasm-component-ld
-ln -s ../rust-lld $LLD_DIR/gcc-ld/ld.lld
-ln -s ../rust-lld $LLD_DIR/gcc-ld/ld64.lld
-ln -s ../rust-lld $LLD_DIR/gcc-ld/lld-link
-ln -s ../rust-lld $LLD_DIR/gcc-ld/wasm-ld
-ln -s ../../../libLLVM.so.21.1 $LLD_DIR/../lib/libLLVM.so.21.1
+${COOKBOOK_LN} -s rust-lld $LLD_DIR/wasm-component-ld
+${COOKBOOK_LN} -s ../rust-lld $LLD_DIR/gcc-ld/ld.lld
+${COOKBOOK_LN} -s ../rust-lld $LLD_DIR/gcc-ld/ld64.lld
+${COOKBOOK_LN} -s ../rust-lld $LLD_DIR/gcc-ld/lld-link
+${COOKBOOK_LN} -s ../rust-lld $LLD_DIR/gcc-ld/wasm-ld
+${COOKBOOK_LN} -s ../../../libLLVM.so.21.1 $LLD_DIR/../lib/libLLVM.so.21.1
 """
 
 [[optional-packages]]

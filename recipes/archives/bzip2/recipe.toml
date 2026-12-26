@@ -34,15 +34,15 @@ if [ "${COOKBOOK_DYNAMIC}" = "1" ]; then
     PREFIX="${COOKBOOK_STAGE}/usr"
 
 cp -av libbz2.so* "${COOKBOOK_STAGE}/usr/lib"
-ln -s "libbz2.so.1.0" "${COOKBOOK_STAGE}/usr/lib/libbz2.so.1"
-ln -s "libbz2.so.1.0" "${COOKBOOK_STAGE}/usr/lib/libbz2.so"
+"${COOKBOOK_LN}" -s "libbz2.so.1.0" "${COOKBOOK_STAGE}/usr/lib/libbz2.so.1"
+"${COOKBOOK_LN}" -s "libbz2.so.1.0" "${COOKBOOK_STAGE}/usr/lib/libbz2.so"
 fi
 
 # Change symlinks in usr/bin as relative
-find "${COOKBOOK_STAGE}/usr/bin" -type l | while read -r link; do
+"${COOKBOOK_FIND}" "${COOKBOOK_STAGE}/usr/bin" -type l | while read -r link; do
     target=$(readlink "$link")
     if [[ "$target" = /* ]]; then
-        ln -snfr "$target" "$link"
+        "${COOKBOOK_LN}" -snfr "$target" "$link"
     fi
 done
 

@@ -25,7 +25,7 @@ server desktop demo: FORCE
 	cp "build/$(ARCH)/$@/redox-live.iso" "$(IMG_DIR)/redox_$(@)$(IMG_SEPARATOR)$(IMG_TAG)_livedisk.iso"
 
 ci-os-test: FORCE
-	make CONFIG_NAME=os-test unmount
+	$(MAKE) CONFIG_NAME=os-test unmount
 	rm -f "build/$(ARCH)/os-test/harddrive.img"
 	$(MAKE) CONFIG_NAME=os-test qemu gpu=no
 	rm -rf $(OS_TEST_DIR)
@@ -33,7 +33,7 @@ ci-os-test: FORCE
 	$(MAKE) CONFIG_NAME=os-test mount
 	cp -rv build/$(ARCH)/os-test/filesystem/home/user/os-test/html $(OS_TEST_DIR)
 	cp -v build/$(ARCH)/os-test/filesystem/home/user/os-test/os-test.json $(OS_TEST_DIR)
-	tar \
+	$(TAR) \
 		--create \
 		--gzip \
 		--file "$(OS_TEST_DIR)/out.tar.gz" \
