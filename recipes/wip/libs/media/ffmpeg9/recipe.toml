@@ -44,5 +44,5 @@ COOKBOOK_CONFIGURE_FLAGS+=(--enable-lto)
 fi
 cookbook_configure
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/ui/apps"
-cp -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/ffplay"
+${COOKBOOK_CP} -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/ffplay"
 """

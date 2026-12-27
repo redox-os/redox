@@ -30,5 +30,5 @@ COOKBOOK_CMAKE_FLAGS+=(
 )
 cookbook_cmake
 mkdir -pv "${COOKBOOK_STAGE}/usr/games/JediAcademy"
-cp -v openjk_sp.x86_64 "${COOKBOOK_STAGE}/usr/games/JediAcademy"
+${COOKBOOK_CP} -v openjk_sp.x86_64 "${COOKBOOK_STAGE}/usr/games/JediAcademy"
 """

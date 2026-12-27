@@ -7,9 +7,9 @@ script = """
 DYNAMIC_INIT
 cookbook_cargo
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/ui/apps"
-cp -v "${COOKBOOK_SOURCE}/pkg/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/periodictable"
+${COOKBOOK_CP} -v "${COOKBOOK_SOURCE}/pkg/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/periodictable"
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/icons"
-cp -v "${COOKBOOK_SOURCE}/pkg/icon.png" "${COOKBOOK_STAGE}/usr/share/icons/periodictable.png"
+${COOKBOOK_CP} -v "${COOKBOOK_SOURCE}/pkg/icon.png" "${COOKBOOK_STAGE}/usr/share/icons/periodictable.png"
 """
 
 [package]

@@ -5,7 +5,7 @@ tar = "https://dlcdn.apache.org//ant/binaries/apache-ant-1.10.15-bin.tar.xz"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin/ant-dir"
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/usr/bin/ant-dir"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/usr/bin/ant-dir"
 echo "/usr/bin/ant-dir/bin/ant" > "${COOKBOOK_STAGE}"/usr/bin/ant
 chmod +x "${COOKBOOK_STAGE}"/usr/bin/ant
 """

@@ -14,7 +14,7 @@ dependencies = [
 ]
 script = """
 rsync -av --delete --exclude .git "${COOKBOOK_SOURCE}/" ./
-cp -v "${COOKBOOK_RECIPE}/answers.txt" answers.txt
+${COOKBOOK_CP} -v "${COOKBOOK_RECIPE}/answers.txt" answers.txt
 
 COOKBOOK_CONFIGURE_FLAGS=(
     --builtin-libraries=ALL

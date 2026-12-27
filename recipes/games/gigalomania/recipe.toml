@@ -32,8 +32,8 @@ export CPPHOST="${TARGET}-g++"
 rm -rf "${COOKBOOK_STAGE}/bundle"
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/ui/apps"
-cp -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/gigalomania"
+${COOKBOOK_CP} -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/gigalomania"
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/icons/apps"
-cp -v "gigalomania64.png" "${COOKBOOK_STAGE}/usr/share/icons/apps/gigalomania.png"
+${COOKBOOK_CP} -v "gigalomania64.png" "${COOKBOOK_STAGE}/usr/share/icons/apps/gigalomania.png"
 """

@@ -6,5 +6,5 @@ shallow_clone = true
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/hacker-laws
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}"/usr/share/hacker-laws
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}"/usr/share/hacker-laws
 """

@@ -23,5 +23,5 @@ ${CXX} ${CPPFLAGS} ${LDFLAGS} \
     -lorbital $("${PKG_CONFIG}" --libs cairo)
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-cp -v "cairo-demo" "${COOKBOOK_STAGE}/usr/bin/cairo-demo"
+${COOKBOOK_CP} -v "cairo-demo" "${COOKBOOK_STAGE}/usr/bin/cairo-demo"
 """

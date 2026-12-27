@@ -17,7 +17,7 @@ cd "${COOKBOOK_STAGE}/home/user/os-test"
 rsync -a "${COOKBOOK_SOURCE}/" "./"
 
 # Pre-compile tests for Redox
-make OS=Redox \
+${COOKBOOK_MAKE} OS=Redox \
     CC="${CC_WRAPPER} ${GNU_TARGET}-gcc" \
     CFLAGS="-I${COOKBOOK_SYSROOT}/include" \
     CPPFLAGS="-I${COOKBOOK_SYSROOT}/include" \
@@ -30,7 +30,7 @@ make OS=Redox \
     -j "${COOKBOOK_MAKE_JOBS}" \
     all
 
-make OS=Redox \
+${COOKBOOK_MAKE} OS=Redox \
     CC="${CC_WRAPPER} ${GNU_TARGET}-gcc" \
     CFLAGS="-I${COOKBOOK_SYSROOT}/include" \
     CPPFLAGS="-I${COOKBOOK_SYSROOT}/include" \
@@ -54,7 +54,7 @@ do
     echo out.known/redox/"${skip}.out" >> "skipped.txt"
 done
 
-cp -t out -R out.known/redox
+${COOKBOOK_CP} -t out -R out.known/redox
 
 # Create runner script
 mkdir -p "${COOKBOOK_STAGE}/usr/bin"
@@ -63,7 +63,7 @@ cat > "${COOKBOOK_STAGE}/usr/bin/os-test-runner" <<EOF
 set -e
 cd /home/user/os-test
 
-make test html json
+${COOKBOOK_MAKE} test html json
 EOF
 chmod +x "${COOKBOOK_STAGE}/usr/bin/os-test-runner"
 """

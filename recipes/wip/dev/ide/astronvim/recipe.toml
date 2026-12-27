@@ -5,5 +5,5 @@ git = "https://github.com/AstroNvim/AstroNvim"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/home/user/.config/nvim
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}"/home/user/.config/nvim
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}"/home/user/.config/nvim
 """

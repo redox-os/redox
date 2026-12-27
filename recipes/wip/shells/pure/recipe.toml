@@ -6,5 +6,5 @@ rev = "87e6f5dd4c793f6d980532205aaefe196780606f"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/home/user/.zsh/pure
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}"/home/user/.zsh/pure
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}"/home/user/.zsh/pure
 """

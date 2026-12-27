@@ -40,7 +40,7 @@ export CURL_CONFIG="${COOKBOOK_SYSROOT}/usr/bin/curl-config"
 
 # TODO: pinned to protocol v0 otherwise silently quit
 mkdir -p "${COOKBOOK_STAGE}/etc"
-cp "${COOKBOOK_RECIPE}/gitconfig" "${COOKBOOK_STAGE}/etc/"
+${COOKBOOK_CP} "${COOKBOOK_RECIPE}/gitconfig" "${COOKBOOK_STAGE}/etc/"
 """
 
 [package]

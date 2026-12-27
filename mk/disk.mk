@@ -13,7 +13,12 @@ else
 	FILESYSTEM_SIZE=$(shell $(INSTALLER) --filesystem-size -c $(FILESYSTEM_CONFIG)); \
 	fi && \
 	truncate -s "$$FILESYSTEM_SIZE"m $@.partial
-	umask 022 && $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial
+	ifeq ($(SUDO_FOR_IMAGE),1)
+		umask 022 && $(SUDO) $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial
+		$(SUDO) chown $$USER: $@.partial
+	else
+		umask 022 && $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial
+	endif
 	mv $@.partial $@
 endif
 
@@ -31,7 +36,7 @@ else
 	truncate -s "$$FILESYSTEM_SIZE"m $@.partial
 	umask 022 && $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) --write-bootloader="$(BUILD)/bootloader-live.efi" --live $@.partial
 	mv $@.partial $@
-	cp redox.ipxe $(BUILD)/redox.ipxe
+	$(CP) redox.ipxe $(BUILD)/redox.ipxe
 endif
 
 $(BUILD)/filesystem.img: $(FSTOOLS) $(REPO_TAG)

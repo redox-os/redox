@@ -10,5 +10,5 @@ cookbook_cargo
 COOKBOOK_CARGO_FLAGS=()
 cookbook_cargo_examples hello
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/rhai"
-cp -rv "${COOKBOOK_SOURCE}"/scripts/* "${COOKBOOK_STAGE}/usr/share/rhai"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/scripts/* "${COOKBOOK_STAGE}/usr/share/rhai"
 """

@@ -13,5 +13,5 @@ export RUSTDOCFLAGS="--enable-index-page -Zunstable-options"
     --target-dir "${COOKBOOK_BUILD}" --no-deps \
     -j "${COOKBOOK_MAKE_JOBS}" ${COOKBOOK_CARGO_FLAGS[@]}
 mkdir -p "${COOKBOOK_STAGE}/usr/share/doc/relibc"
-cp -rv "${COOKBOOK_BUILD}/${TARGET}/doc"/* "${COOKBOOK_STAGE}/usr/share/doc/relibc/"
+${COOKBOOK_CP} -rv "${COOKBOOK_BUILD}/${TARGET}/doc"/* "${COOKBOOK_STAGE}/usr/share/doc/relibc/"
 """

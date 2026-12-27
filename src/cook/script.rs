@@ -187,7 +187,7 @@ function cookbook_cargo_build {
     "${COOKBOOK_CARGO}" build \
         --manifest-path "${COOKBOOK_SOURCE}${COOKBOOK_CARGO_PATH:+/$COOKBOOK_CARGO_PATH}/Cargo.toml" \
         ${bin_flags} ${build_flags} -j "${COOKBOOK_MAKE_JOBS}" ${COOKBOOK_CARGO_FLAGS[@]}
-    cp -v \
+    ${CP:-cp} -v \
         "target/${TARGET}/${build_type}/${bin_dir}/${bin_name}" \
         "${COOKBOOK_STAGE}/usr/bin/${bin_final_name}"
     unset bin_name bin_flags bin_dir bin_final_name
@@ -247,6 +247,7 @@ COOKBOOK_FIND=${FIND:-find}
 COOKBOOK_LN=${LN:-ln}
 COOKBOOK_TAR=${TAR:-tar}
 COOKBOOK_SED=${SED:-sed}
+COOKBOOK_CP=${CP:-cp}
 
 function cookbook_configure {
     "${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}" "$@"

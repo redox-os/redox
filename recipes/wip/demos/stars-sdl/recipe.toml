@@ -16,6 +16,6 @@ rsync -av --delete "${COOKBOOK_SOURCE}/" ./
 mkdir -p "$COOKBOOK_STAGE/usr/bin"
 for bin in "fire" "plasma" "stars" "tunnel"
 do
-    cp ./$bin/$bin "$COOKBOOK_STAGE/usr/bin/stars-sdl_$bin"
+    ${COOKBOOK_CP} ./$bin/$bin "$COOKBOOK_STAGE/usr/bin/stars-sdl_$bin"
 done
 """

@@ -5,7 +5,7 @@ same_as = "../../core/relibc"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/relibc-tests"
-cp -rv "${COOKBOOK_SOURCE}/tests" "${COOKBOOK_STAGE}/usr/share/relibc-tests"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}/tests" "${COOKBOOK_STAGE}/usr/share/relibc-tests"
 """
 
 [package]

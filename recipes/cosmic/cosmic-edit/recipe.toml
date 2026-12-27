@@ -14,15 +14,15 @@ export RUSTONIG_DYNAMIC_LIBONIG=1
 cookbook_cargo --no-default-features
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/ui/apps"
-cp -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/30_cosmic-edit"
+${COOKBOOK_CP} -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/30_cosmic-edit"
 #TODO: install with just?
 APPID="com.system76.CosmicEdit"
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/applications/"
-cp -v "${COOKBOOK_SOURCE}/res/${APPID}.desktop" "${COOKBOOK_STAGE}/usr/share/applications/"
+${COOKBOOK_CP} -v "${COOKBOOK_SOURCE}/res/${APPID}.desktop" "${COOKBOOK_STAGE}/usr/share/applications/"
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/metainfo/"
-cp -v "${COOKBOOK_SOURCE}/res/${APPID}.metainfo.xml" "${COOKBOOK_STAGE}/usr/share/metainfo/"
+${COOKBOOK_CP} -v "${COOKBOOK_SOURCE}/res/${APPID}.metainfo.xml" "${COOKBOOK_STAGE}/usr/share/metainfo/"
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/icons/"
-cp -rv "${COOKBOOK_SOURCE}/res/icons/hicolor/" "${COOKBOOK_STAGE}/usr/share/icons/"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}/res/icons/hicolor/" "${COOKBOOK_STAGE}/usr/share/icons/"
 """
 
 [package]

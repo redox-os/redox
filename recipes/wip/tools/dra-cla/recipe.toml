@@ -5,6 +5,6 @@ git = "https://github.com/CoolnsX/dra-cla"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/bin
-cp "${COOKBOOK_SOURCE}"/dra-cla "${COOKBOOK_STAGE}"/usr/bin/dra-cla
+${COOKBOOK_CP} "${COOKBOOK_SOURCE}"/dra-cla "${COOKBOOK_STAGE}"/usr/bin/dra-cla
 chmod +x "${COOKBOOK_STAGE}"/usr/bin/dra-cla
 """

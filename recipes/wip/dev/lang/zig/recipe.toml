@@ -26,7 +26,7 @@ DYNAMIC_INIT
 export PATH="${COOKBOOK_BUILD}:${PATH}"
 
 mkdir -p "${COOKBOOK_STAGE}"/usr/lib/zig  "${COOKBOOK_STAGE}"/usr/bin
-ln -s "../lib/zig/bin/zig" "${COOKBOOK_STAGE}"/usr/bin/zig
+${COOKBOOK_LN} -s "../lib/zig/bin/zig" "${COOKBOOK_STAGE}"/usr/bin/zig
 
 if [ "$TARGET" != "$COOKBOOK_HOST_TARGET" ]; then
 

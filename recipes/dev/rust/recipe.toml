@@ -65,7 +65,7 @@ if [[ "$REDOXER_USE_LTO" = "1" || "$REDOXER_USE_LTO" = "true" ]]; then
 else
     LTO_MODE="off"
 fi
-sed -i "s|COOKBOOK_LTO_MODE|${LTO_MODE}|g" config.toml
+${COOKBOOK_SED} -i "s|COOKBOOK_LTO_MODE|${LTO_MODE}|g" config.toml
 
 # to force libz-sys build.rs to do dylib link
 export LIBZ_SYS_STATIC=0
@@ -92,7 +92,7 @@ rm -rf "${COOKBOOK_STAGE}"/usr/lib/rustlib/*.log
 # https://github.com/rust-lang/rust/issues/143076#issuecomment-3011710678
 LLD_DIR="${COOKBOOK_STAGE}/usr/lib/rustlib/$TARGET/bin"
 mkdir -p $LLD_DIR/gcc-ld
-cp ${COOKBOOK_SYSROOT}/usr/bin/lld $LLD_DIR/rust-lld
+${COOKBOOK_CP} ${COOKBOOK_SYSROOT}/usr/bin/lld $LLD_DIR/rust-lld
 ${COOKBOOK_LN} -s rust-lld $LLD_DIR/wasm-component-ld
 ${COOKBOOK_LN} -s ../rust-lld $LLD_DIR/gcc-ld/ld.lld
 ${COOKBOOK_LN} -s ../rust-lld $LLD_DIR/gcc-ld/ld64.lld

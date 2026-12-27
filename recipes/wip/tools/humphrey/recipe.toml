@@ -11,7 +11,7 @@ binary=humphrey
             --release
             --all-features
         mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-        cp -v \
+        ${COOKBOOK_CP} -v \
             "target/${TARGET}/release/${binary}" \
             "${COOKBOOK_STAGE}/usr/bin/${binary}"
 """

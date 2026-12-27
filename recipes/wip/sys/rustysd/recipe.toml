@@ -22,6 +22,6 @@ notifications_dir = "/var/run/rustysd"
 # selfpath = ""
 EOF
 
-cp ${COOKBOOK_SOURCE}/docker_test_units/*.target ${COOKBOOK_STAGE}/etc/rustysd/system/
-ln -s rsdctl ${COOKBOOK_STAGE}/usr/bin/systemctl
+${COOKBOOK_CP} ${COOKBOOK_SOURCE}/docker_test_units/*.target ${COOKBOOK_STAGE}/etc/rustysd/system/
+${COOKBOOK_LN} -s rsdctl ${COOKBOOK_STAGE}/usr/bin/systemctl
 """

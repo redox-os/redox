@@ -40,13 +40,13 @@ COOKBOOK_CONFIGURE_FLAGS=(
     ap_cv_void_ptr_lt_long=no
 )
 cd ${COOKBOOK_SOURCE}
-sed -i build/rules.mk.in -e 's/--mode=compile/& --tag=CC/'
-sed -i build/rules.mk.in -e 's/--mode=link/& --tag=CC/'
+${COOKBOOK_SED} -i build/rules.mk.in -e 's/--mode=compile/& --tag=CC/'
+${COOKBOOK_SED} -i build/rules.mk.in -e 's/--mode=link/& --tag=CC/'
 "${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}"
 "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}"
 "${COOKBOOK_MAKE}" install DESTDIR="${COOKBOOK_STAGE}"
-sed -s 's/^LoadModule /# &/' -i ${COOKBOOK_STAGE}/usr/local/apache2/conf/httpd.conf
-sed -s 's/^User daemon/User user/' -i ${COOKBOOK_STAGE}/usr/local/apache2/conf/httpd.conf
-sed -s 's/^Group daemon/Group #1000/' -i ${COOKBOOK_STAGE}/usr/local/apache2/conf/httpd.conf
+${COOKBOOK_SED} -s 's/^LoadModule /# &/' -i ${COOKBOOK_STAGE}/usr/local/apache2/conf/httpd.conf
+${COOKBOOK_SED} -s 's/^User daemon/User user/' -i ${COOKBOOK_STAGE}/usr/local/apache2/conf/httpd.conf
+${COOKBOOK_SED} -s 's/^Group daemon/Group #1000/' -i ${COOKBOOK_STAGE}/usr/local/apache2/conf/httpd.conf
 touch ${COOKBOOK_STAGE}/usr/local/apache2/logs/keep_dir
 """

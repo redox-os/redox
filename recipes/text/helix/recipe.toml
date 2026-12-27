@@ -19,10 +19,10 @@ mkdir -p "${COOKBOOK_STAGE}/usr/lib/helix/runtime/grammars"
 mkdir -p "${COOKBOOK_STAGE}/usr/lib/helix/runtime/queries"
 mkdir -p "${COOKBOOK_STAGE}/usr/lib/helix/runtime/themes"
 echo "show runtime grammars dir content"
-cp ${COOKBOOK_SOURCE}/runtime/grammars/*.so ${COOKBOOK_STAGE}/usr/lib/helix/runtime/grammars/
-cp -r ${COOKBOOK_SOURCE}/runtime/queries/* ${COOKBOOK_STAGE}/usr/lib/helix/runtime/queries/
-cp -r ${COOKBOOK_SOURCE}/runtime/themes/* ${COOKBOOK_STAGE}/usr/lib/helix/runtime/themes/
-cp "${COOKBOOK_SOURCE}/runtime/tutor" ${COOKBOOK_STAGE}/usr/lib/helix/runtime/
+${COOKBOOK_CP} ${COOKBOOK_SOURCE}/runtime/grammars/*.so ${COOKBOOK_STAGE}/usr/lib/helix/runtime/grammars/
+${COOKBOOK_CP} -r ${COOKBOOK_SOURCE}/runtime/queries/* ${COOKBOOK_STAGE}/usr/lib/helix/runtime/queries/
+${COOKBOOK_CP} -r ${COOKBOOK_SOURCE}/runtime/themes/* ${COOKBOOK_STAGE}/usr/lib/helix/runtime/themes/
+${COOKBOOK_CP} "${COOKBOOK_SOURCE}/runtime/tutor" ${COOKBOOK_STAGE}/usr/lib/helix/runtime/
 
 echo '#!/usr/bin/env bash' > "${COOKBOOK_STAGE}/usr/bin/hx"
 echo 'export HELIX_RUNTIME=/usr/lib/helix/runtime' >> "${COOKBOOK_STAGE}/usr/bin/hx"

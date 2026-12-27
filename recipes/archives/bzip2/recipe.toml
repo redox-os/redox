@@ -33,7 +33,7 @@ if [ "${COOKBOOK_DYNAMIC}" = "1" ]; then
     RANLIB="${RANLIB}" \
     PREFIX="${COOKBOOK_STAGE}/usr"
 
-cp -av libbz2.so* "${COOKBOOK_STAGE}/usr/lib"
+${COOKBOOK_CP} -av libbz2.so* "${COOKBOOK_STAGE}/usr/lib"
 "${COOKBOOK_LN}" -s "libbz2.so.1.0" "${COOKBOOK_STAGE}/usr/lib/libbz2.so.1"
 "${COOKBOOK_LN}" -s "libbz2.so.1.0" "${COOKBOOK_STAGE}/usr/lib/libbz2.so"
 fi
@@ -47,6 +47,6 @@ fi
 done
 
 mkdir -p "${COOKBOOK_STAGE}/usr/lib/pkgconfig" "${COOKBOOK_STAGE}/usr/share/"
-cp "${COOKBOOK_RECIPE}/pkgconfig" "${COOKBOOK_STAGE}/usr/lib/pkgconfig/bzip2.pc"
+${COOKBOOK_CP} "${COOKBOOK_RECIPE}/pkgconfig" "${COOKBOOK_STAGE}/usr/lib/pkgconfig/bzip2.pc"
 mv "${COOKBOOK_STAGE}/usr/man" "${COOKBOOK_STAGE}/usr/share/"
 """

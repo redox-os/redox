@@ -9,7 +9,7 @@ shallow_clone = true
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-cp -rv "${COOKBOOK_SOURCE}"/hw-probe.pl "${COOKBOOK_STAGE}/usr/bin/hw-probe"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/hw-probe.pl "${COOKBOOK_STAGE}/usr/bin/hw-probe"
 chmod +x "${COOKBOOK_STAGE}"/usr/bin/hw-probe
 """
 [package]

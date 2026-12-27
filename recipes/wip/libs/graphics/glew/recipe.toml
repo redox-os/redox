@@ -19,6 +19,6 @@ COOKBOOK_CMAKE_FLAGS+=(
 )
 COOKBOOK_SOURCE+=/build/cmake
 cookbook_cmake
-sed -i "s|${COOKBOOK_SYSROOT}/usr|\\${_IMPORT_PREFIX}|g" \
+${COOKBOOK_SED} -i "s|${COOKBOOK_SYSROOT}/usr|\\${_IMPORT_PREFIX}|g" \
     "${COOKBOOK_STAGE}/usr/lib/cmake/glew/glew-targets.cmake"
 """

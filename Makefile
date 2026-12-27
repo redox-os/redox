@@ -35,7 +35,7 @@ NOT_ON_PODMAN?=0
 clean:
 ifeq ($(PODMAN_BUILD),1)
 ifneq ("$(wildcard $(CONTAINER_TAG))","")
-	$(PODMAN_RUN) make $@
+	$(PODMAN_RUN) $(MAKE) $@
 else
 	$(info will not run cookbook clean as container is not built)
 	$(MAKE) clean PODMAN_BUILD=0 NOT_ON_PODMAN=1 SKIP_CHECK_TOOLS=1
@@ -54,7 +54,7 @@ endif # PODMAN_BUILD
 distclean:
 ifeq ($(PODMAN_BUILD),1)
 ifneq ("$(wildcard $(CONTAINER_TAG))","")
-	$(PODMAN_RUN) make $@
+	$(PODMAN_RUN) $(MAKE) $@
 else
 	$(info will not run cookbook unfetch as container is not built)
 	$(MAKE) distclean PODMAN_BUILD=0 NOT_ON_PODMAN=1 SKIP_CHECK_TOOLS=1
@@ -106,7 +106,7 @@ include mk/ci.mk
 
 env: prefix FORCE $(CONTAINER_TAG)
 ifeq ($(PODMAN_BUILD),1)
-	$(PODMAN_RUN) make $@
+	$(PODMAN_RUN) $(MAKE) $@
 else
 	export PATH="$(PREFIX_PATH):$$PATH" && \
 	bash
@@ -163,11 +163,11 @@ rotate-flamegraph:
 
 flamegraph:
 	mkdir -p $(BUILD)/flamegraph
-	make unmount
-	make mount
-	nm -CS $(KPROF_KERNEL_BINARY) >$(KPROF_KERNEL_SYM)
+	$(MAKE) unmount
+	$(MAKE) mount
+	$(NM) -CS $(KPROF_KERNEL_BINARY) >$(KPROF_KERNEL_SYM)
 	redox-kprofiling $(KPROF_OUTPUT_TXT) $(KPROF_KERNEL_SYM) $(KPROF_OPTIONS) $(KPROF_CPU_GHZ) >$(KPROF_PROCESSED_OUTPUT)
-	make unmount
+	$(MAKE) unmount
 	inferno-collapse-perf <$(KPROF_PROCESSED_OUTPUT) >$(KPROF_COLLAPSED_OUTPUT)
 	inferno-flamegraph $(KPROF_FLAMEGRAPH_OPTIONS) <$(KPROF_COLLAPSED_OUTPUT) >$(KPROF_PERF_SVG)
 
@@ -177,10 +177,10 @@ differential-flamegraph:
 
 acid-output:
 	mkdir -p $(BUILD)/acid-output
-	make unmount
-	make mount
-	cp $(BUILD)/filesystem/home/root/acid.txt $(BUILD)/acid-output/output.txt
-	make unmount
+	$(MAKE) unmount
+	$(MAKE) mount
+	$(CP) $(BUILD)/filesystem/home/root/acid.txt $(BUILD)/acid-output/output.txt
+	$(MAKE) unmount
 
 rotate-acid-output:
 	mkdir -p "$(BUILD)"

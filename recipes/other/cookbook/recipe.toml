@@ -5,7 +5,7 @@ shallow_clone = true
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-cp -rv "${COOKBOOK_SOURCE}/native_bootstrap.sh" "${COOKBOOK_STAGE}/usr/bin/redox_bootstrap"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}/native_bootstrap.sh" "${COOKBOOK_STAGE}/usr/bin/redox_bootstrap"
 """
 
 [package]

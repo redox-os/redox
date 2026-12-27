@@ -15,7 +15,7 @@ DYNAMIC_INIT
 "${COOKBOOK_CARGO}" build \
         --manifest-path "${COOKBOOK_SOURCE}/crates/file-explorer-plugin/Cargo.toml" \
         --locked ${build_flags} --lib
-cp -v \
+${COOKBOOK_CP} -v \
     "target/${TARGET}/${build_type}/libfile_explorer_plugin.dylib" \
     "${COOKBOOK_SOURCE}"/lib/http-server/inline/file_explorer.plugin.httprs
 COOKBOOK_CARGO_PATH=crates/http-server cookbook_cargo --bin http-server

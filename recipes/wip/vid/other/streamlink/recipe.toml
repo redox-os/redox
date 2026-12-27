@@ -6,5 +6,5 @@ tar = "https://github.com/streamlink/streamlink/releases/download/8.4.0/streamli
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/home/user/streamlink"
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/streamlink"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/streamlink"
 """

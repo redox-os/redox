@@ -373,7 +373,7 @@ qemu-deps: $(BUILD)/fw_vars.bin
 
 .PRECIOUS: $(BUILD)/fw_vars.bin
 $(BUILD)/fw_vars.bin: $(PFLASH1)
-	cp "$<" "$@"
+	$(CP) "$<" "$@"
 	chmod +w "$@"
 endif
 
@@ -387,7 +387,7 @@ $(EXTRA_DISK):
 $(WINDOWS_DISK): $(BUILD)/harddrive.img
 	rm -f $@
 	mkdir -p $(shell dirname $@)
-	cp "$<" "$@"
+	$(CP) "$<" "$@"
 
 $(BUILD)/raspi3bp_uboot.rom:
 	wget -O $@ https://gitlab.redox-os.org/Ivan/redox_firmware/-/raw/main/platform/raspberry_pi/rpi3/u-boot-rpi-3-b-plus.bin

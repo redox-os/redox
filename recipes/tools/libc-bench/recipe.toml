@@ -14,5 +14,5 @@ rsync -av --delete "${COOKBOOK_SOURCE}/" ./
 "${COOKBOOK_MAKE}" -j"$(${NPROC})"
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-cp -v "libc-bench" "${COOKBOOK_STAGE}/usr/bin"
+${COOKBOOK_CP} -v "libc-bench" "${COOKBOOK_STAGE}/usr/bin"
 """

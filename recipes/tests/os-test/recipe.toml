@@ -7,7 +7,7 @@ git = "https://gitlab.com/sortix/os-test"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/home/user/os-test"
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/os-test"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/os-test"
 """
 
 [package]

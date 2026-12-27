@@ -9,5 +9,5 @@ script = """
 DYNAMIC_INIT
 cookbook_cargo_packages ntpd
 mkdir -pv "${COOKBOOK_STAGE}/etc/ntpd-rs"
-cp -rv "${COOKBOOK_SOURCE}"/docs/examples/conf/ntp.toml.default "${COOKBOOK_STAGE}/etc/ntpd-rs/ntp.toml"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/docs/examples/conf/ntp.toml.default "${COOKBOOK_STAGE}/etc/ntpd-rs/ntp.toml"
 """

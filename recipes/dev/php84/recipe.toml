@@ -79,5 +79,5 @@ for bin in "php-cgi" "php-config" "php" "phpdbg" "phpize" "php-fpm"; do
 done
 # will not exist on bash but exist on other shell
 rm -f ${COOKBOOK_STAGE}/usr/bin/phar$SUFFIX
-cp ${COOKBOOK_SOURCE}/php.ini* ${COOKBOOK_STAGE}/etc/php/$SUFFIX/
+${COOKBOOK_CP} ${COOKBOOK_SOURCE}/php.ini* ${COOKBOOK_STAGE}/etc/php/$SUFFIX/
 """

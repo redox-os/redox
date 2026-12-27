@@ -19,5 +19,5 @@ rsync -av --delete "${COOKBOOK_SOURCE}/" ./
 
 # Copy assets
 mkdir -p "${COOKBOOK_STAGE}/usr/games/neverball"
-cp -rv data "${COOKBOOK_STAGE}/usr/games/neverball"
+${COOKBOOK_CP} -rv data "${COOKBOOK_STAGE}/usr/games/neverball"
 """

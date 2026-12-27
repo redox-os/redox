@@ -23,5 +23,5 @@ sha256sum -c pak0.pak.sha
 # Non-Windows/non-DOS systems expect the directory and file to be lowercased
 OUT_DIR = "${COOKBOOK_STAGE}/usr/share/games/quake/id1/"
 mkdir -p "${OUT_DIR}"
-cp -v ID1/PAK0.PAK "${OUT_DIR}/pak0.pak"
+${COOKBOOK_CP} -v ID1/PAK0.PAK "${OUT_DIR}/pak0.pak"
 """

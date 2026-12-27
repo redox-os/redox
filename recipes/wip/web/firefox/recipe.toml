@@ -32,11 +32,11 @@ script = """
 DYNAMIC_INIT
 
 cat ${COOKBOOK_RECIPE}/mozconfig > mozconfig
-sed -i "s|COOKBOOK_BUILD|${COOKBOOK_BUILD}|g" mozconfig
-sed -i "s|TARGET_CC|${CC}|g" mozconfig
-sed -i "s|TARGET_CXX|${CXX}|g" mozconfig
-sed -i "s|TARGET|${TARGET}|g" mozconfig
-sed -i "s|NPROC|${COOKBOOK_MAKE_JOBS}|g" mozconfig
+${COOKBOOK_SED} -i "s|COOKBOOK_BUILD|${COOKBOOK_BUILD}|g" mozconfig
+${COOKBOOK_SED} -i "s|TARGET_CC|${CC}|g" mozconfig
+${COOKBOOK_SED} -i "s|TARGET_CXX|${CXX}|g" mozconfig
+${COOKBOOK_SED} -i "s|TARGET|${TARGET}|g" mozconfig
+${COOKBOOK_SED} -i "s|NPROC|${COOKBOOK_MAKE_JOBS}|g" mozconfig
 export MOZCONFIG="${COOKBOOK_BUILD}/mozconfig"
 export PYTHONDONTWRITEBYTECODE=1
 unset CC_WRAPPER
@@ -56,5 +56,5 @@ unset AR AS CC CXX LD NM OBJCOPY OBJDUMP RANLIB READELF RUSTFLAGS STRIP
 (cd ${COOKBOOK_SOURCE} && ./mach package)
 mkdir -p ${COOKBOOK_STAGE}/usr/lib/firefox ${COOKBOOK_STAGE}/usr/bin
 rsync -a ./dist/firefox/ ${COOKBOOK_STAGE}/usr/lib/firefox/
-ln -s ../lib/firefox/firefox ${COOKBOOK_STAGE}/usr/bin/firefox
+${COOKBOOK_LN} -s ../lib/firefox/firefox ${COOKBOOK_STAGE}/usr/bin/firefox
 """

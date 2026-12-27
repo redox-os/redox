@@ -13,7 +13,7 @@ export COOKBOOK_AUTORECONF=$(
     (echo "Error: Autoconf 2.69 required" >&2; exit 1)
 )
 autotools_recursive_regenerate -I"$(realpath ./config)"
-cp -fpv ${COOKBOOK_HOST_SYSROOT}/share/libtool/build-aux/{config.sub,config.guess,install-sh} libiberty/
+${COOKBOOK_CP} -fpv ${COOKBOOK_HOST_SYSROOT}/share/libtool/build-aux/{config.sub,config.guess,install-sh} libiberty/
 """
 
 [build]

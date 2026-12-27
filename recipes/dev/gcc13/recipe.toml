@@ -5,8 +5,8 @@ shallow_clone = true
 script = """
 DYNAMIC_INIT
 LIBTOOL_BUILD_AUX="${COOKBOOK_LIBTOOL_DIR:-$COOKBOOK_HOST_SYSROOT}"/share/libtool/build-aux
-cp -fpv "$LIBTOOL_BUILD_AUX"/{config.sub,config.guess,install-sh} libiberty/
-cp -fpv "$LIBTOOL_BUILD_AUX"/{compile,config.sub,config.guess,depcomp,install-sh,ltmain.sh,missing} zlib/contrib/minizip/
+${CP:-cp} -fpv "$LIBTOOL_BUILD_AUX"/{config.sub,config.guess,install-sh} libiberty/
+${CP:-cp} -fpv "$LIBTOOL_BUILD_AUX"/{compile,config.sub,config.guess,depcomp,install-sh,ltmain.sh,missing} zlib/contrib/minizip/
 export COOKBOOK_AUTORECONF=$(
     command -v autoreconf2.69 2>/dev/null || \\
     (autoreconf --version 2>/dev/null | grep -q '2\\.69' && command -v autoreconf) || \\

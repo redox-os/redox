@@ -16,17 +16,17 @@ auto-test = {}
 path = "/usr/lib/init.d/30_console"
 data = """
 requires_weak 10_net.target
-ion /usr/lib/run_tests.ion
+/usr/bin/auto-test
 """
 
-[[files]]
-path = "/usr/lib/run_tests.ion"
-data = """
-#!/usr/bin/env ion
-export RUST_BACKTRACE=full
-export HOME=/home/root
-acid-runner
-bash /usr/share/relibc-tests/run.sh
-os-test-runner
-shutdown
-"""
+# [[files]]
+# path = "/usr/lib/run_tests.ion"
+# data = """
+# #!/usr/bin/env ion
+# export RUST_BACKTRACE=full
+# export HOME=/home/root
+# acid-runner
+# bash /usr/share/relibc-tests/run.sh
+# os-test-runner
+# shutdown
+# """

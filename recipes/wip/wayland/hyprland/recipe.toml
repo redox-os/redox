@@ -25,5 +25,5 @@ COOKBOOK_CMAKE_FLAGS+=(
 )
 cookbook_cmake
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/wayland-sessions
-cp -rv "${COOKBOOK_SOURCE}"/example/hyprland.desktop "${COOKBOOK_STAGE}"/usr/share/wayland-sessions
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/example/hyprland.desktop "${COOKBOOK_STAGE}"/usr/share/wayland-sessions
 """

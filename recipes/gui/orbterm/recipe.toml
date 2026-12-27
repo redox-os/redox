@@ -6,7 +6,7 @@ template = "custom"
 script = """
 DYNAMIC_INIT
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/ui"
-cp -rv "${COOKBOOK_SOURCE}/apps" "${COOKBOOK_STAGE}/usr/share/ui/apps"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}/apps" "${COOKBOOK_STAGE}/usr/share/ui/apps"
 
 cookbook_cargo
 """

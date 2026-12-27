@@ -50,6 +50,6 @@ rsync -a pkg/include/* "${COOKBOOK_STAGE}"/usr/lib/golang/pkg/include/
 rsync -a pkg/tool/${GOOS}_${GOARCH} "${COOKBOOK_STAGE}"/usr/lib/golang/pkg/tool/
 rsync -a src/* "${COOKBOOK_STAGE}"/usr/lib/golang/src/
 cat go.env > "${COOKBOOK_STAGE}"/usr/lib/golang/go.env
-ln -s "../lib/golang/bin/go" "${COOKBOOK_STAGE}"/usr/bin/go
-ln -s "../lib/golang/bin/gofmt" "${COOKBOOK_STAGE}"/usr/bin/gofmt
+${COOKBOOK_LN} -s "../lib/golang/bin/go" "${COOKBOOK_STAGE}"/usr/bin/go
+${COOKBOOK_LN} -s "../lib/golang/bin/gofmt" "${COOKBOOK_STAGE}"/usr/bin/gofmt
 """

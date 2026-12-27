@@ -10,6 +10,6 @@ template = "custom"
 script = """
 DYNAMIC_INIT
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/kibi
-cp -rv "${COOKBOOK_SOURCE}"/syntax.d "${COOKBOOK_STAGE}"/usr/share/kibi
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/syntax.d "${COOKBOOK_STAGE}"/usr/share/kibi
 cookbook_cargo
 """

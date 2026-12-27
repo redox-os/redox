@@ -21,9 +21,9 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     bash_cv_getcwd_malloc=yes
     bash_cv_func_strchrnul_works=yes
     --with-bash-malloc=no
-    --with-installed-readline=yes
+    --with-installed-readline="${COOKBOOK_SYSROOT}"
 )
 cookbook_configure
 ${COOKBOOK_LN} -s "bash" "${COOKBOOK_STAGE}/usr/bin/sh"
-cp -r "${COOKBOOK_RECIPE}/etc" "${COOKBOOK_STAGE}/etc"
+${COOKBOOK_CP} -r "${COOKBOOK_RECIPE}/etc" "${COOKBOOK_STAGE}/etc"
 """

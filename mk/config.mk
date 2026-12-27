@@ -64,6 +64,8 @@ export FIND=find
 export TAR=tar
 export MAKE=make
 export LN=ln
+export CP=cp
+SUDO_FOR_IMAGE?=0
 REPO_BIN=./target/release/repo
 
 ifneq ($(PODMAN_BUILD),1)
@@ -124,11 +126,13 @@ else ifeq ($(UNAME),FreeBSD)
 	MAKE=gmake
 	TAR=gtar
 	SED=gsed
+	CP=gcp
 	# TODO: fuser fails to build for missing feature flag
 	FSTOOLS_NO_MOUNT=1
 	# FUMOUNT=sudo umount
 	VB_AUDIO=oss # To check, will probably be OSS on most setups
 	VBM=VBoxManage
+	SUDO_FOR_IMAGE=1
 else ifeq ($(UNAME),Redox)
 	PODMAN_BUILD=0
 	export CARGO_NET_GIT_FETCH_WITH_CLI=true

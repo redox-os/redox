@@ -75,5 +75,5 @@ for bin in "php-cgi" "php-config" "php" "phpdbg" "phpize"; do
   ln -s "$bin$SUFFIX" ${COOKBOOK_STAGE}/usr/bin/$bin
 done
 mkdir -p ${COOKBOOK_STAGE}/etc/php/$SUFFIX/conf.d
-cp ${COOKBOOK_SOURCE}/php.ini* ${COOKBOOK_STAGE}/etc/php/$SUFFIX/
+${COOKBOOK_CP} ${COOKBOOK_SOURCE}/php.ini* ${COOKBOOK_STAGE}/etc/php/$SUFFIX/
 """

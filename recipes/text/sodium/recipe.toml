@@ -16,7 +16,7 @@ DYNAMIC_INIT
     --features orbital
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/ui/apps"
-cp -v ${COOKBOOK_SOURCE}/manifest "${COOKBOOK_STAGE}/usr/share/ui/apps/sodium"
+${COOKBOOK_CP} -v ${COOKBOOK_SOURCE}/manifest "${COOKBOOK_STAGE}/usr/share/ui/apps/sodium"
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/icons"
-cp -v ${COOKBOOK_SOURCE}/icon.png "${COOKBOOK_STAGE}/usr/share/icons/sodium.png"
+${COOKBOOK_CP} -v ${COOKBOOK_SOURCE}/icon.png "${COOKBOOK_STAGE}/usr/share/icons/sodium.png"
 """

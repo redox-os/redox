@@ -29,8 +29,8 @@ COOKBOOK_CONFIGURE_FLAGS+=(
 cookbook_configure
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/ui/apps"
-cp -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/dosbox"
+${COOKBOOK_CP} -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/dosbox"
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/icons/apps"
-cp -v "${COOKBOOK_RECIPE}/icon.png" "${COOKBOOK_STAGE}/usr/share/icons/apps/dosbox.png"
+${COOKBOOK_CP} -v "${COOKBOOK_RECIPE}/icon.png" "${COOKBOOK_STAGE}/usr/share/icons/apps/dosbox.png"
 """
