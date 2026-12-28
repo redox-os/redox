@@ -1,0 +1,105 @@
+diff -ruwN source/lib/freadahead.c source-new/lib/freadahead.c
+--- source/lib/freadahead.c	2026-01-03 14:27:29.000000000 +0000
++++ source-new/lib/freadahead.c	2026-12-28 11:44:16.852000000 +0000
+@@ -94,6 +94,8 @@
+   if (fp->state == 4 /* WR */ || fp->rp >= fp->wp)
+     return 0;
+   return fp->wp - fp->rp;
++#elif defined(__redox__)
++  return 0;
+ #elif defined SLOW_BUT_NO_HACKS     /* users can define this */
+   abort ();
+   return 0;
+diff -ruwN source/lib/getlocalename_l-unsafe.c source-new/lib/getlocalename_l-unsafe.c
+--- source/lib/getlocalename_l-unsafe.c	2026-08-10 13:20:08.000000000 +0000
++++ source-new/lib/getlocalename_l-unsafe.c	2026-12-28 09:31:24.620000000 +0000
+@@ -461,6 +461,8 @@
+       struct gl_locale_category_t *plc =
+         &locale->category[_gl_log2_lcmask_to_index (_gl_log2_lc_mask (category))];
+       return (struct string_with_storage) { plc->name, STORAGE_OBJECT };
++#elif defined(__redox__)
++      const char *name = NULL; /* need NL_LOCALE_NAME */
+ #elif __GLIBC__ >= 2 && !defined __UCLIBC__
+       /* Work around an incorrect definition of the _NL_LOCALE_NAME macro in
+          glibc < 2.12.
+diff -ruwN source/lib/mountlist.c source-new/lib/mountlist.c
+--- source/lib/mountlist.c	2026-03-01 18:44:23.000000000 +0000
++++ source-new/lib/mountlist.c	2026-12-28 09:31:24.620000000 +0000
+@@ -1244,7 +1244,7 @@
+   }
+ #endif
+
+-#if MOUNTED_NOT_PORTED
++#if MOUNTED_NOT_PORTED && !defined(__redox__)
+ # error "Please port gnulib mountlist.c to your platform!"
+ #endif
+
+diff -ruwN source/lib/readutmp.h source-new/lib/readutmp.h
+--- source/lib/readutmp.h	2026-08-10 13:20:08.000000000 +0000
++++ source-new/lib/readutmp.h	2026-12-28 09:31:24.620000000 +0000
+@@ -60,6 +60,18 @@
+ extern "C" {
+ #endif
+
++#ifdef __redox__
++  struct utmp
++  {
++    char ut_user[32];
++    char ut_line[32];
++    struct {
++      int32_t tv_sec;
++      int32_t tv_usec;
++    } ut_tv;
++  };
++  #define ut_time ut_tv.tv_sec
++#endif
+
+ /* Type of entries returned by read_utmp on all platforms.  */
+ struct gl_utmp
+@@ -227,10 +239,12 @@
+   (READUTMP_USE_SYSTEMD \
+    || (HAVE_UTMPX_H ? HAVE_STRUCT_UTMPX_UT_PID : HAVE_STRUCT_UTMP_UT_PID))
+
++#ifndef __redox__
+ /* Evaluates to 1 if gl_utmp's ut_host field may ever be non-empty.  */
+ #define HAVE_STRUCT_XTMP_UT_HOST \
+   (READUTMP_USE_SYSTEMD \
+    || (HAVE_UTMPX_H ? HAVE_STRUCT_UTMPX_UT_HOST : HAVE_STRUCT_UTMP_UT_HOST))
++#endif
+
+ /* Definition of UTMP_FILE.
+    On glibc systems, UTMP_FILE is "/var/run/utmp".  */
+diff -ruwN source/src/hostid.c source-new/src/hostid.c
+--- source/src/hostid.c	2026-09-24 13:11:42.000000000 +0000
++++ source-new/src/hostid.c	2026-12-28 09:31:24.620000000 +0000
+@@ -25,6 +25,9 @@
+ #include "long-options.h"
+ #include "quote.h"
+
++#ifdef __redox__
++  #include <unistd.h>
++#endif
+ /* The official name of this program (e.g., no 'g' prefix).  */
+ #define PROGRAM_NAME "hostid"
+
+diff -ruwN source/src/stat.c source-new/src/stat.c
+--- source/src/stat.c	2026-09-24 13:11:42.000000000 +0000
++++ source-new/src/stat.c	2026-12-28 09:31:24.620000000 +0000
+@@ -20,7 +20,7 @@
+
+ /* Keep this conditional in sync with the similar conditional in
+    ../m4/stat-prog.m4.  */
+-#if ((STAT_STATVFS || STAT_STATVFS64)                                       \
++#if defined(__redox__) || ((STAT_STATVFS || STAT_STATVFS64)                 \
+      && (HAVE_STRUCT_STATVFS_F_BASETYPE || HAVE_STRUCT_STATVFS_F_FSTYPENAME \
+          || (! HAVE_STRUCT_STATFS_F_FSTYPENAME && HAVE_STRUCT_STATVFS_F_TYPE)))
+ # define USE_STATVFS 1
+@@ -255,6 +255,8 @@
+ {
+ #ifdef STATXFS_FILE_SYSTEM_TYPE_MEMBER_NAME
+   return statfsbuf->STATXFS_FILE_SYSTEM_TYPE_MEMBER_NAME;
++#elif defined(__redox__)
++  return "redoxfs";
+ #else
+   switch (statfsbuf->f_type)
+     {
