@@ -63,7 +63,7 @@ cat > "${COOKBOOK_STAGE}/usr/bin/os-test-runner" <<EOF
 set -e
 cd /home/user/os-test
 
-${COOKBOOK_MAKE} test html json
+make test html json
 EOF
 chmod +x "${COOKBOOK_STAGE}/usr/bin/os-test-runner"
 """
