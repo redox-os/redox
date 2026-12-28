@@ -34,3 +34,6 @@ then
     bootloader "${ARCH}-unknown-uefi" bootloader-live.efi bootloader-live.efi
 fi
 """
+dev-dependencies = [
+    "host:nasm"
+]
