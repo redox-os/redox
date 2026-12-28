@@ -455,7 +455,7 @@ function cookbook_python {
 
 pub(crate) static BUILD_POSTSCRIPT: &str = r#"
 # do not strip debug symbols
-STRIP_ARGS="--strip-debug"
+STRIP_ARGS=("--strip-debug")
 
 if [ -n "${COOKBOOK_VERBOSE_CMD}" ]; then
     if $STRIP --help 2>&1 | grep -q -- '--verbose'; then
@@ -463,21 +463,29 @@ if [ -n "${COOKBOOK_VERBOSE_CMD}" ]; then
     fi
 fi
 
+if [[ "$REDOXER_USE_CLANG" = "1" || "$REDOXER_USE_CLANG" = "true" ]]; then
+    if [[ "$REDOXER_USE_LTO" = "1" || "$REDOXER_USE_LTO" = "true" ]]; then
+        # with thin-lto these symbols causes unnecessary rebuilds
+        STRIP_ARGS+=(
+            --regex
+            -N '^(\.str(\.[0-9]+)?|__func__\..+)\.llvm\.[0-9]+$'
+        )
+    fi
+fi
+
 
 strip_directory() {
   local target_dir="$1"
-  local strip_cmd="${STRIP}"
-  local strip_flags="${STRIP_ARGS:-}"
 
   ${COOKBOOK_FIND} "$target_dir" -type f -print0 | while IFS= read -r -d '' file; do
     # check magic bytes for elf and ar before stripping
     local magic_bytes="$(od -An -t x1 -N 4 "$file" | tr -d ' \n')"
     if [[ "$magic_bytes" = "7f454c46" ]]; then
-      "${STRIP}" ${STRIP_ARGS} "$file" || [ -n "${COOKBOOK_CROSS_TARGET:-}" ]
+      "${STRIP}" "${STRIP_ARGS[@]}" "$file" || [ -n "${COOKBOOK_CROSS_TARGET:-}" ]
     fi
     if [[ "$magic_bytes" = "213c6172" ]]; then
       # this can fail in lto-ed static lib and rlib
-      "${STRIP}" ${STRIP_ARGS} "$file" || true
+      "${STRIP}" "${STRIP_ARGS[@]}" "$file" || true
     fi
   done
 }

@@ -25,9 +25,9 @@ MAKEFLAGS=(
     BLK_SHA1=1
     RUST_TARGETS=$TARGET
     INSTALL_SYMLINKS=1
-    V=1
     USE_ST_TIMESPEC=
     CSPRNG_METHOD=getrandom
+    TCL_PATH="${COOKBOOK_TOOLCHAIN}/usr/bin/tclsh9.1"
 )
 
 export CURL_CONFIG="${COOKBOOK_SYSROOT}/usr/bin/curl-config"
@@ -45,6 +45,9 @@ export CURL_CONFIG="${COOKBOOK_SYSROOT}/usr/bin/curl-config"
 mkdir -p "${COOKBOOK_STAGE}/etc"
 ${COOKBOOK_CP} "${COOKBOOK_RECIPE}/gitconfig" "${COOKBOOK_STAGE}/etc/"
 """
+dev-dependencies = [
+    "host:tcl",
+]
 
 [package]
 description = "Distributed version control system"

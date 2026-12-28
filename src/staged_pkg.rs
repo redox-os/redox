@@ -68,23 +68,36 @@ pub fn list_repo(repo_dir: impl AsRef<Path>) -> crate::Result<BTreeSet<PathBuf>>
 
 pub fn new(name: &PackageName) -> Result<Package, PackageError> {
     let dir = find(name.name()).ok_or_else(|| PackageError::PackageNotFound(name.clone()))?;
-    from_path(dir, name.suffix())
+    from_path(dir, name.is_host(), name.suffix())
 }
 
-pub fn from_path(dir: &Path, feature: Option<&str>) -> Result<Package, PackageError> {
-    let target = redoxer::target();
-
+pub fn from_path(
+    dir: &Path,
+    is_host: bool,
+    feature: Option<&str>,
+) -> Result<Package, PackageError> {
     let stage_name = match feature {
         Some(f) => Cow::Owned(format!("stage.{f}.toml")),
         None => Cow::Borrowed("stage.toml"),
     };
-
+    let target = if is_host {
+        redoxer::host_target()
+    } else {
+        redoxer::target()
+    };
     let file = dir.join("target").join(target).join(stage_name.as_ref());
     if !file.is_file() {
         return Err(PackageError::FileMissing(file));
     }
 
-    Package::from_file(file)
+    let mut file = Package::from_file(file)?;
+
+    if is_host {
+        file.depends = file.depends.into_iter().map(|s| s.with_host()).collect();
+        file.name = file.name.with_host();
+    }
+
+    Ok(file)
 }
 
 pub fn new_recursive(

@@ -146,7 +146,6 @@ osx_macports()
     install_macports_pkg "libtool"
     install_macports_pkg "m4"
     install_macports_pkg "meson"
-    install_macports_pkg "nasm"
     install_macports_pkg "ninja"
     install_macports_pkg "openssl3"
     install_macports_pkg "osxfuse"
@@ -211,7 +210,6 @@ osx_homebrew()
     install_brew_pkg "macfuse"
     install_brew_pkg "make"
     install_brew_pkg "meson"
-    install_brew_pkg "nasm"
     install_brew_pkg "ninja"
     install_brew_pkg "openssl@3.0"
     install_brew_pkg "patchelf"
@@ -279,7 +277,6 @@ freebsd()
     install_freebsd_pkg "libtool"
     install_freebsd_pkg "m4"
     install_freebsd_pkg "meson"
-    install_freebsd_pkg "nasm"
     install_freebsd_pkg "ninja"
     install_freebsd_pkg "openssl"
     install_freebsd_pkg "p5-HTML-Parser"
@@ -340,7 +337,6 @@ archLinux()
     m4 \
     make \
     meson \
-    nasm \
     patch \
     patchelf \
     perl \
@@ -445,7 +441,6 @@ ubuntu()
     m4 \
     make \
     meson \
-    nasm \
     ninja-build \
     patch \
     patchelf \
@@ -583,7 +578,6 @@ fedora()
     m4 \
     make \
     meson \
-    nasm \
     ninja-build \
     patch \
     patchelf \
@@ -644,7 +638,6 @@ suse()
     "m4"
     "make"
     "meson"
-    "nasm"
     "ninja"
     "patch"
     "patchelf"
@@ -839,7 +832,6 @@ solus()
     linux-headers \
     m4 \
     make \
-    nasm \
     patch \
     patchelf \
     perl-html-parser \
@@ -871,7 +863,6 @@ redox()
     # Core development packages that are available on x86_64 Redox
     # This list is based on list of "cookbook" and "dev-essential" recipe
     packages="autotools \
-    cbindgen \
     cmake \
     curl \
     expat \
@@ -881,7 +872,6 @@ redox()
     gnu-make \
     llvm21-common \
     meson \
-    nasm \
     patch \
     pkgar \
     pkg-config \
@@ -1160,7 +1150,6 @@ else
 fi
 
 cargoInstall just 1.50.0
-cargoInstall cbindgen 0.29.0
 
 if [ "$dependenciesonly" = false ]; then
     boot

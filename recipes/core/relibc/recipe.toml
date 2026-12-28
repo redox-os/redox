@@ -24,3 +24,6 @@ export CARGO=${CARGO:-env -u CARGO cargo}
     DESTDIR="${COOKBOOK_STAGE}/usr" \
     install
 """
+dev-dependencies = [
+    "host:cbindgen"
+]

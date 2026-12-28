@@ -22,7 +22,9 @@ dependencies = [
     "libiconv"
 ]
 dev-dependencies = [
-    "host:gperf"
+    "host:gperf",
+    "host:zlib",
+    "host:libpng"
 ]
 script = """
 DYNAMIC_INIT
