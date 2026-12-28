@@ -31,6 +31,7 @@ bootloader = {}
 bottom = {}
 ca-certificates = {}
 composer = {}
+cbindgen = {}
 contain = {}
 coreutils = {}
 cosmic-edit = {}
