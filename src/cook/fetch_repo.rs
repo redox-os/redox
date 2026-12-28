@@ -49,17 +49,15 @@ fn init_binary_repo() -> (RepoManager, Repository) {
     repo.sync_keys().expect("Unable to sync keys");
 
     let repo_toml =
-        load_cached_repo(&repo_path.join(format!("repo_{}_{target}.toml", repo.remotes[0])))
-            .unwrap_or_else(|| {
-                download_repo(&repo, repo_path)
-                .map_err(|e| {
+        load_cached_repo(&cache_repo_path(&repo, target, &repo_path)).unwrap_or_else(|| {
+            download_repo(&repo, repo_path)
+                .inspect_err(|e| {
                     eprintln!(
                         "Unable to load server repo.toml, all recipes will build from source: {e}"
                     );
-                    e
                 })
                 .unwrap_or_default()
-            });
+        });
     // reset here to not clobber pty
     repo.callback = Rc::new(RefCell::new(PlainCallback::new()));
     (repo, repo_toml)
@@ -67,10 +65,14 @@ fn init_binary_repo() -> (RepoManager, Repository) {
 
 fn download_repo(repo: &RepoManager, repo_path: PathBuf) -> crate::Result<Repository> {
     let (toml_str, _) = repo.get_package_toml(&PackageName::new("repo").unwrap())?;
-    let repo = Repository::from_toml(&toml_str)?;
+    let repo_toml = Repository::from_toml(&toml_str)?;
     let target = redoxer::target();
-    fs::serialize_and_write(&repo_path.join(format!("{target}_repo.toml")), &repo)?;
-    Ok(repo)
+    fs::serialize_and_write(&cache_repo_path(repo, target, &repo_path), &repo_toml)?;
+    Ok(repo_toml)
+}
+
+fn cache_repo_path(repo: &RepoManager, target: &str, repo_path: &PathBuf) -> PathBuf {
+    repo_path.join(format!("repo_{}_{target}.toml", repo.remotes[0]))
 }
 
 pub fn get_binary_repo() -> (RepoManager, Repository) {
