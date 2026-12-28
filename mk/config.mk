@@ -56,7 +56,7 @@ FSTOOLS_NO_MOUNT?=0
 SCCACHE_BUILD?=$(shell [ -f /run/.containerenv ] && echo 1 || echo 0)
 ## The containerfile to use for the Podman base image
 CONTAINERFILE?=podman/redox-base-containerfile
-
+SUDO?=sudo
 # Per host variables
 export NPROC=nproc
 export SED=sed

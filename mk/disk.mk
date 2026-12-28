@@ -13,12 +13,12 @@ else
 	FILESYSTEM_SIZE=$(shell $(INSTALLER) --filesystem-size -c $(FILESYSTEM_CONFIG)); \
 	fi && \
 	truncate -s "$$FILESYSTEM_SIZE"m $@.partial
-	ifeq ($(SUDO_FOR_IMAGE),1)
-		umask 022 && $(SUDO) $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial
-		$(SUDO) chown $$USER: $@.partial
-	else
-		umask 022 && $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial
-	endif
+	if [ "$(SUDO_FOR_IMAGE)" == "1" ]; then \
+		umask 022 && $(SUDO) $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial; \
+		$(SUDO) chown $$USER: $@.partial; \
+	else \
+		umask 022 && $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial; \
+	fi
 	mv $@.partial $@
 endif
 

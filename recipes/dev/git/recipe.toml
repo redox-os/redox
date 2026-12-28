@@ -25,6 +25,9 @@ MAKEFLAGS=(
     BLK_SHA1=1
     RUST_TARGETS=$TARGET
     INSTALL_SYMLINKS=1
+    V=1
+    USE_ST_TIMESPEC=
+    CSPRNG_METHOD=getrandom
 )
 
 export CURL_CONFIG="${COOKBOOK_SYSROOT}/usr/bin/curl-config"
