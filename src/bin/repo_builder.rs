@@ -15,7 +15,9 @@ use toml::Value;
 struct CliConfig {
     repo_dir: PathBuf,
     appstream: bool,
-    recipe_list: Vec<String>,
+    publish_host: bool,
+    cross_target: Option<String>,
+    recipe_list: Vec<PackageName>,
     web: Option<CliWebConfig>,
 }
 
@@ -30,43 +32,62 @@ impl CliConfig {
         Ok(CliConfig {
             repo_dir,
             appstream: env::var("COOKBOOK_APPSTREAM").ok().as_deref() == Some("true"),
-            recipe_list: args.collect(),
+            publish_host: env::var("COOKBOOK_PUBLISH_HOST").ok().as_deref() == Some("true"),
+            cross_target: cookbook::cross_target(),
+            recipe_list: args.filter_map(|n| PackageName::new(n).ok()).collect(),
             web,
         })
     }
 }
 
+// TODO: Make this callable from repo bin
 fn main() -> Result<()> {
     init_ident();
-    let conf = CliConfig::parse_args()?;
-    Ok(publish_packages(&conf)?)
-}
-
-// TODO: Make this callable from repo bin
-fn publish_packages(config: &CliConfig) -> Result<()> {
-    let repo_path = &config.repo_dir.join(redoxer::target());
-    if !repo_path.is_dir() {
-        fs::create_dir(repo_path)?;
-    }
-
-    // Don't publish host packages
-    let target_packages = &config
-        .recipe_list
-        .iter()
-        .filter_map(|n| match PackageName::new(n) {
-            Ok(p) if p.is_host() => None,
-            Ok(p) => Some(p),
-            Err(_) => None,
-        })
-        .collect::<Vec<_>>();
-
-    if target_packages.len() == 0 {
-        return Ok(());
-    }
+    let config = CliConfig::parse_args()?;
 
     // TODO: publish cross target builds?
-    if std::env::var("COOKBOOK_CROSS_TARGET").is_ok_and(|x| !x.is_empty()) {
+    if config.cross_target.is_some() {
         return Ok(());
+    }
+
+    let target_packages = config
+        .recipe_list
+        .iter()
+        .filter(|n| !n.is_host())
+        .cloned()
+        .collect::<Vec<_>>();
+
+    let host_packages = if config.publish_host && !cookbook::is_hosted() {
+        config
+            .recipe_list
+            .iter()
+            .filter(|n| n.is_host())
+            .cloned()
+            .collect::<Vec<_>>()
+    } else {
+        Vec::new()
+    };
+
+    if target_packages.len() > 0 {
+        let repo_path = config.repo_dir.join(redoxer::target());
+        publish_packages(&config, &repo_path, target_packages)?;
+    }
+
+    if host_packages.len() > 0 {
+        let repo_path = config.repo_dir.join(redoxer::host_target());
+        publish_packages(&config, &repo_path, host_packages)?;
+    }
+
+    Ok(())
+}
+
+fn publish_packages(
+    config: &CliConfig,
+    repo_path: &PathBuf,
+    packages: Vec<PackageName>,
+) -> Result<()> {
+    if !repo_path.is_dir() {
+        fs::create_dir(repo_path)?;
     }
 
     // Runtime dependencies include both `[package.dependencies]` and dynamically
@@ -74,7 +95,7 @@ fn publish_packages(config: &CliConfig) -> Result<()> {
     //
     // The following adds the package dependencies of the recipes to the repo as
     // well.
-    let (recipe_list, recipe_map) = staged_pkg::new_recursive_nonstop(target_packages, WALK_DEPTH);
+    let (recipe_list, recipe_map) = staged_pkg::new_recursive_nonstop(&packages, WALK_DEPTH);
 
     if recipe_list.len() == 0 {
         // Fail-Safe
@@ -92,7 +113,7 @@ fn publish_packages(config: &CliConfig) -> Result<()> {
             eprintln!("recipe {} not found", recipe);
             continue;
         };
-        let Ok(cookbook_recipe) = CookRecipe::from_path(recipe_path, true, false) else {
+        let Ok(cookbook_recipe) = CookRecipe::from_path(recipe_path, true, recipe.is_host()) else {
             eprintln!("recipe {} unable to read", recipe);
             continue;
         };
