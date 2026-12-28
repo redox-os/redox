@@ -8,6 +8,9 @@ patches = [
 
 [build]
 template = "custom"
+dependencies = [
+    "zlib"
+]
 script = """
 DYNAMIC_INIT
 COOKBOOK_CONFIGURE="$COOKBOOK_SOURCE/unix/configure"
@@ -17,5 +20,7 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     tcl_cv_strtoul_unbroken=
     --disable-zipfs
 )
+# XX: vendored header conflicts with the one in the sysroot
+cp "${COOKBOOK_SYSROOT}/include/zlib.h" "${COOKBOOK_SOURCE}/compat/zlib/"
 cookbook_configure
 """
