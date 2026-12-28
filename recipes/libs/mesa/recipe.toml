@@ -33,7 +33,7 @@ export LDFLAGS+=" -lorbital"
 
 if [ "${COOKBOOK_DYNAMIC}" = "1" ]; then
     # TODO: Fix wayland-scanner and enable wayland platform
-    COOKBOOK_MESON_FLAGS+=(-Dshared-llvm=enabled -Degl=enabled -Dplatforms=redox,wayland -Dvulkan-drivers=swrast)
+    COOKBOOK_MESON_FLAGS+=(-Dshared-llvm=enabled -Degl=enabled -Dplatforms=redox,wayland)
 else
     # No vulkan, lavapipe or EGL which is strictly requires shared library support
     COOKBOOK_MESON_FLAGS+=(-Dshared-llvm=disabled -Degl=disabled -Dshared-glapi=disabled -Dgbm=disabled -Dplatforms=)
@@ -44,7 +44,8 @@ cookbook_meson \
     -Dglx=disabled \
     -Dllvm=enabled \
     -Dosmesa=true \
-    -Dshader-cache=disabled
+    -Dshader-cache=disabled \
+    -Dvulkan-layers=device-select
 
 # Hack to add LLVM libs, the list can be seen from meson log and check for matches $("${LLVM_CONFIG}" --libs)
 LLVMLIBS="-lLLVMBitReader -lLLVMCore -lLLVMExecutionEngine -lLLVMInstCombine -lLLVMMCDisassembler" 
