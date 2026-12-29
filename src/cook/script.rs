@@ -250,9 +250,9 @@ COOKBOOK_SED=${SED:-sed}
 COOKBOOK_CP=${CP:-cp}
 
 function cookbook_configure {
-    "${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}" "$@"
-    "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" "${COOKBOOK_MAKE_FLAGS[@]}"
-    "${COOKBOOK_MAKE}" install DESTDIR="${COOKBOOK_STAGE}" "${COOKBOOK_MAKE_FLAGS[@]}"
+    "${COOKBOOK_CONFIGURE}" ${COOKBOOK_CONFIGURE_FLAGS[@]} "$@"
+    "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" ${COOKBOOK_MAKE_FLAGS[@]}
+    "${COOKBOOK_MAKE}" install DESTDIR="${COOKBOOK_STAGE}" ${COOKBOOK_MAKE_FLAGS[@]}
 }
 
 COOKBOOK_CMAKE="cmake"
@@ -412,6 +412,7 @@ function cookbook_meson {
     echo "needs_exe_wrapper = true" >> cross_file.txt
     echo "sys_root = '${COOKBOOK_SYSROOT}'" >> cross_file.txt
 
+    BAK_STRIP="${STRIP}" # preserve for postscript part
     unset AR AS CC CXX LD NM OBJCOPY OBJDUMP PKG_CONFIG RANLIB READELF STRIP
 
     "${COOKBOOK_MESON}" setup \
@@ -422,6 +423,7 @@ function cookbook_meson {
         "$@"
     "${COOKBOOK_NINJA}" "${COOKBOOK_NINJA_FLAGS[@]}" -j"${COOKBOOK_MAKE_JOBS}"
     DESTDIR="${COOKBOOK_STAGE}" "${COOKBOOK_NINJA}" install -j"${COOKBOOK_MAKE_JOBS}"
+    export STRIP="${BAK_STRIP}"
 }
 COOKBOOK_PYTHON="${COOKBOOK_TOOLCHAIN}/bin/python3"
 COOKBOOK_PYTHON_V="python3.12"
@@ -481,11 +483,11 @@ strip_directory() {
     # check magic bytes for elf and ar before stripping
     local magic_bytes="$(od -An -t x1 -N 4 "$file" | tr -d ' \n')"
     if [[ "$magic_bytes" = "7f454c46" ]]; then
-      "${STRIP}" "${STRIP_ARGS[@]}" "$file" || [ -n "${COOKBOOK_CROSS_TARGET:-}" ]
+      "${STRIP}" ${STRIP_ARGS[@]} "$file" || [ -n "${COOKBOOK_CROSS_TARGET:-}" ]
     fi
     if [[ "$magic_bytes" = "213c6172" ]]; then
       # this can fail in lto-ed static lib and rlib
-      "${STRIP}" "${STRIP_ARGS[@]}" "$file" || true
+      "${STRIP}" ${STRIP_ARGS[@]} "$file" || true
     fi
   done
 }

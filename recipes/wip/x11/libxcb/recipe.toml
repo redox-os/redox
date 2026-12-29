@@ -12,7 +12,13 @@ dependencies = [
     "x11proto",
     "xcb-proto",
 ]
-template = "configure"
-configureflags = [
-    "--disable-devel-docs",
-]
+template = "custom"
+script = """
+DYNAMIC_INIT
+COOKBOOK_CONFIGURE_FLAGS+=(
+    --disable-devel-docs
+    --libdir="${COOKBOOK_TOOLCHAIN}/lib"
+)
+
+cookbook_configure
+"""

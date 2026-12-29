@@ -11,13 +11,16 @@ diff -ruwN source/generic/tclBasic.c source-new/generic/tclBasic.c
  
  static int
 diff -ruwN source/pkgs/sqlite3.53.4/compat/sqlite3/sqlite3.c source-new/pkgs/sqlite3.53.4/compat/sqlite3/sqlite3.c
---- source/pkgs/sqlite3.53.4/compat/sqlite3/sqlite3.c	2026-09-11 17:37:04.000000000 +0000
-+++ source-new/pkgs/sqlite3.53.4/compat/sqlite3/sqlite3.c	2026-10-31 22:44:08.440361284 +0000
-@@ -15688,6 +15688,7 @@
+--- source/pkgs/sqlite3.53.4/compat/sqlite3/sqlite3.c.orig	2026-09-11 19:37:04.000000000 +0200
++++ source/pkgs/sqlite3.53.4/compat/sqlite3/sqlite3.c	2026-12-28 20:57:41.126636000 +0100
+@@ -15688,6 +15688,9 @@
  
  /************** End of parse.h ***********************************************/
  /************** Continuing where we left off in sqliteInt.h ******************/
++#ifndef NO_ALLOCA_H
 +#include <alloca.h>
++#endif
  #include <stdio.h>
  #include <stdlib.h>
  #include <string.h>
+

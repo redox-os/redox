@@ -14,6 +14,9 @@ dependencies = [
 script = """
 DYNAMIC_INIT
 COOKBOOK_CONFIGURE="$COOKBOOK_SOURCE/unix/configure"
+if [[ "${TARGET}" = *"freebsd"* ]]; then
+    export CPPFLAGS+=" -DNO_ALLOCA_H"
+fi
 COOKBOOK_CONFIGURE_FLAGS+=(
     ac_cv_func_memcmp_working=yes
     tcl_cv_strstr_unbroken=
