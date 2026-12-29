@@ -6,6 +6,9 @@ git = "https://gitlab.redox-os.org/redox-os/liborbital.git"
 
 [build]
 template = "custom"
+dev-dependencies = [
+    "host:cbindgen"
+]
 script = """
 DYNAMIC_INIT
 rsync -av --delete "${COOKBOOK_SOURCE}/" ./
@@ -14,6 +17,6 @@ if [ "${COOKBOOK_DYNAMIC}" = "1" ]; then
     export "${REDOXER_RUSTFLAGS_KEY}+= -C link-arg=-Wl,-soname,liborbital.so.0"
 fi
 
-"${COOKBOOK_MAKE}" all CARGO="${COOKBOOK_CARGO}" HOST="${TARGET}"
-"${COOKBOOK_MAKE}" install CARGO="${COOKBOOK_CARGO}" HOST="${TARGET}" DESTDIR="${COOKBOOK_STAGE}"
+"${COOKBOOK_MAKE}" all HOST="${TARGET}"
+"${COOKBOOK_MAKE}" install HOST="${TARGET}" DESTDIR="${COOKBOOK_STAGE}"
 """
