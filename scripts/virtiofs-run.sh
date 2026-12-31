@@ -85,7 +85,9 @@ PIDS=()
 cleanup() {
   trap - EXIT INT TERM
   if [[ ${#PIDS[@]} -gt 0 ]]; then
-    kill "${PIDS[@]}" 2>/dev/null || true
+    # SIGKILL for each process group: the loops can't start another virtiofsd
+    # while they are being stopped.
+    kill -KILL -- "${PIDS[@]/#/-}" 2>/dev/null || true
     wait "${PIDS[@]}" 2>/dev/null || true
   fi
   local sock
@@ -108,15 +110,26 @@ start_virtiofsd() {
   fi
   SHARED_DIRS[${dir}]=1
 
-  "${VIRTIOFSD_BIN}" \
-    --socket-path="${sock}" \
-    --shared-dir "${dir}" \
-    --sandbox none \
-    --log-level warn \
-    --translate-uid="map:0:$(id -u):1" \
-    --translate-gid="map:0:$(id -g):1" \
-    ${OPTS[$1]} \
-    </dev/null >"${sock%.sock}.log" 2>&1 &
+  local cmd=(
+    "${VIRTIOFSD_BIN}"
+    --socket-path="${sock}"
+    --shared-dir "${dir}"
+    --sandbox none
+    --log-level warn
+    --translate-uid="map:0:$(id -u):1"
+    --translate-gid="map:0:$(id -g):1"
+    ${OPTS[$1]}
+  )
+  # virtiofsd exits when its client disconnects. Cloud Hypervisor does that when
+  # the guest reboots and then connects again, so start another one. If
+  # virtiofsd fails, stop: wait_for_sockets reports that at startup. Also stop
+  # if this script ($$) is gone.
+  set -m # gives the loop its own process group, for cleanup
+  (
+    set +m
+    while "${cmd[@]}" && kill -0 "$$"; do :; done
+  ) </dev/null >"${sock%.sock}.log" 2>&1 &
+  set +m
   PIDS+=("$!")
 }
 

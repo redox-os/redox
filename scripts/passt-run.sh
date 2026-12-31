@@ -44,7 +44,7 @@ socket_in_use() {
 }
 
 if socket_in_use; then
-  die "${SOCK} is in use by another passt. Stop that VM first, or choose another socket."
+  die "${SOCK} is in use by another passt. Stop that VM first (or that passt, if its VM is gone), or choose another socket."
 fi
 
 PASST_PID=
@@ -62,10 +62,12 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# Without --one-off: Cloud Hypervisor reconnects when the guest reboots. passt
+# must still be there then, and cleanup stops it when the command ends.
 start_passt() {
   mkdir -p "$(dirname "${SOCK}")"
   rm -f "${SOCK}" "${REPAIR_SOCK}"
-  "${PASST_BIN}" --vhost-user --foreground --one-off --socket "${SOCK}" "${PASST_ARGS[@]}" \
+  "${PASST_BIN}" --vhost-user --foreground --socket "${SOCK}" "${PASST_ARGS[@]}" \
     </dev/null >"${LOG}" 2>&1 &
   PASST_PID=$!
 }

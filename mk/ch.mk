@@ -4,7 +4,8 @@
 #   make ch share=...        # also share host directories, see mk/virtiofs.mk
 #   make ch net=tap          # use the tap device $(CH_TAP) instead of passt
 #   make ch net=no           # no network device
-#   make ch-shutdown         # stop the VM, from another terminal
+#   make ch-power-button     # ask Redox to power off, from another terminal
+#   make ch-shutdown         # stop the VM at once, without asking Redox
 #   make ch-fetch            # only download Cloud Hypervisor and its firmware
 #
 # x86_64 only. The guest boots through the CLOUDHV.fd UEFI firmware
@@ -17,7 +18,9 @@
 # the one in PATH.
 #
 # The serial console puts this terminal in raw mode, so Ctrl-C goes to Redox.
-# Redox cannot power off Cloud Hypervisor by itself yet: use make ch-shutdown.
+# To power off, run "shutdown" in Redox or make ch-power-button on the host. If
+# Redox hangs, use make ch-shutdown. Cloud Hypervisor's own "shutdown" request
+# (ch-remote shutdown) also stops the VM at once, but leaves the VMM running.
 #
 # The network is passt by default: a user-mode network stack, started by
 # scripts/passt-run.sh, that answers the guest's DHCP and DNS and carries its
@@ -35,7 +38,7 @@
 # Pinned releases. To update one, change its version and the sha256 of its
 # assets, which GitHub shows next to each file on the release page. Every
 # version is downloaded into its own directory.
-CH_VERSION=v54.0
+CH_VERSION=v55.0
 CH_FIRMWARE_VERSION=ch-97eeb7b09
 CH_URL=https://github.com/cloud-hypervisor/cloud-hypervisor/releases/download/$(CH_VERSION)
 CH_FIRMWARE_URL=https://github.com/cloud-hypervisor/edk2/releases/download/$(CH_FIRMWARE_VERSION)
@@ -43,9 +46,9 @@ CH_DIR=build/cloud-hypervisor/$(ARCH)
 
 # Release assets and their sha256, per ARCH
 CH_ASSET_x86_64=cloud-hypervisor-static
-CH_SHA256_x86_64=4f4f98a3d661a40f3e5272627cc895a1b2e525f2f6bedf5f895f9cd21ba5c65b
+CH_SHA256_x86_64=ce7133bf535ed5a4e2a63ea1f26025445a5b1241f73ddfb81ff2fbcb2e803a59
 CH_REMOTE_ASSET_x86_64=ch-remote-static
-CH_REMOTE_SHA256_x86_64=acd5be240d5c73373effbe818908fc03e313ec8486237904bff11d93b71b1c83
+CH_REMOTE_SHA256_x86_64=2a77651c6a628a5a0edf9ec07b79a2996104577662489ec670ae65511f17ba69
 CH_FIRMWARE_ASSET_x86_64=CLOUDHV.fd
 CH_FIRMWARE_SHA256_x86_64=dc2fc8f0e43b96712d9fccc52a3a590769606412b3e1bc911d217addd3bef624
 
@@ -107,7 +110,7 @@ endif
 # the pinned download, it must be an existing file or a command in PATH.
 ch_check_set=$(if $(filter-out $($(1)_PINNED),$($(1))),$(if $(or $(wildcard $($(1))),$(shell command -v $($(1)))),,$(error $(1)=$($(1)) not found. Leave $(1) unset to use the pinned download)))
 
-.PHONY: ch ch-check ch-deps ch-fetch ch-shutdown
+.PHONY: ch ch-check ch-deps ch-fetch ch-power-button ch-shutdown
 
 ch-check:
 	$(if $(filter x86_64,$(ARCH)),,$(error Cloud Hypervisor: only ARCH=x86_64 is supported))
@@ -133,6 +136,10 @@ endif
 # A leftover socket file makes Cloud Hypervisor fail with "Address in use".
 	rm -f "$(CH_API_SOCK)"
 	$(VIRTIOFS_RUN) $(PASST_RUN) $(CH) $(CHFLAGS)
+
+ch-power-button: $(filter $(CH_REMOTE_PINNED),$(CH_REMOTE))
+	$(call ch_check_set,CH_REMOTE)
+	$(CH_REMOTE) --api-socket "$(CH_API_SOCK)" power-button
 
 ch-shutdown: $(filter $(CH_REMOTE_PINNED),$(CH_REMOTE))
 	$(call ch_check_set,CH_REMOTE)
