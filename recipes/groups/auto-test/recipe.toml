@@ -11,7 +11,9 @@ chmod +x "${COOKBOOK_STAGE}/usr/bin/auto-test"
 description = "Redox automated testing meta-package"
 dependencies = [
     "acid",
+    "bash",
     "coreutils",
+    "findutils",
     "ion",
     "os-test-bins.outputs",
     "relibc-tests-bins",

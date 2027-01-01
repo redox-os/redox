@@ -1,4 +1,5 @@
 #!/usr/bin/env ion
+echo -e "\e[H\e[J"
 export RUST_BACKTRACE=full
 acid-runner
 relibc-tests-runner

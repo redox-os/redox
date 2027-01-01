@@ -26,6 +26,10 @@ virtualbox: $(BUILD)/harddrive.img
 		$(VBM) modifyvm Redox --nictrace1 on; \
 		$(VBM) modifyvm Redox --nictracefile1 "$(ROOT)/$(BUILD)/network.pcap"; \
 	fi
+	if [ ! -z "$(uefi)" ] && [ "$(uefi)" != "no" ]; \
+	then \
+		$(VBM) modifyvm Redox --firmware efi; \
+	fi
 	$(VBM) modifyvm Redox --uart1 0x3F8 4
 	$(VBM) modifyvm Redox --uartmode1 file "$(ROOT)/$(BUILD)/serial.log"
 	$(VBM) modifyvm Redox --usb off # on

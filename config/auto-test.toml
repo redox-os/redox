@@ -13,20 +13,17 @@ filesystem_size = 1024
 auto-test = {}
 
 [[files]]
-path = "/usr/lib/init.d/30_console"
+path = "/usr/lib/init.d/99_autotest.service"
 data = """
-requires_weak 10_net.target
-ion /usr/lib/run_tests.ion
-"""
+[unit]
+description = "Autotest Starter"
+requires_weak = [
+  "10_net.target",
+  "30_console.target"
+]
 
-[[files]]
-path = "/usr/lib/run_tests.ion"
-data = """
-#!/usr/bin/env ion
-export RUST_BACKTRACE=full
-export HOME=/home/root
-acid-runner
-bash /usr/share/relibc-tests/run.sh
-os-test-runner
-shutdown
+[service]
+envs = { HOME = "/home/root" }
+type = "oneshot_async"
+cmd = "/usr/bin/auto-test"
 """
