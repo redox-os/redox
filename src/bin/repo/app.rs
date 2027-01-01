@@ -227,12 +227,12 @@ impl TuiApp {
                 &log_path.to_string_lossy(),
                 &sym_path.to_string_lossy(),
             ]);
-            ln.spawn()
-                .and_then(|mut s| s.wait())
-                .unwrap()
-                .code()
-                .filter(|s| *s == 0)
-                .unwrap();
+            // TODO: report error
+            if let Some(dir) = sym_path.parent().filter(|s| !s.exists()) {
+                // TODO: make sure folder created before this code is reached upon fetch error
+                let _ = fs::create_dir_all(dir);
+            }
+            let _ = ln.spawn().and_then(|mut s| s.wait());
         }
         Ok(())
     }
