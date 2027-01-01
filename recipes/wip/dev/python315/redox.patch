@@ -102,33 +102,3 @@ diff -ruwN source/Modules/posixmodule.c source-new/Modules/posixmodule.c
      if (elapsed == (clock_t) -1) {
          return posix_error();
      }
-diff -ruwN source/Modules/resource.c source-new/Modules/resource.c
---- source/Modules/resource.c	2026-10-25 16:57:51.000000000 +0000
-+++ source-new/Modules/resource.c	2026-11-02 05:14:13.174456099 +0000
-@@ -245,7 +245,7 @@
- {
-     struct rlimit rl;
- 
--    if (resource < 0 || resource >= RLIM_NLIMITS) {
-+    if (resource < 0 || resource >= RLIMIT_NLIMITS) {
-         PyErr_SetString(PyExc_ValueError,
-                         "invalid resource specified");
-         return NULL;
-@@ -273,7 +273,7 @@
- {
-     struct rlimit rl;
- 
--    if (resource < 0 || resource >= RLIM_NLIMITS) {
-+    if (resource < 0 || resource >= RLIMIT_NLIMITS) {
-         PyErr_SetString(PyExc_ValueError,
-                         "invalid resource specified");
-         return NULL;
-@@ -321,7 +321,7 @@
-     struct rlimit old_limit, new_limit;
-     int retval;
- 
--    if (resource < 0 || resource >= RLIM_NLIMITS) {
-+    if (resource < 0 || resource >= RLIMIT_NLIMITS) {
-         PyErr_SetString(PyExc_ValueError,
-                         "invalid resource specified");
-         return NULL;

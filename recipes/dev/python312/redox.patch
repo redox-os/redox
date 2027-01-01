@@ -132,33 +132,3 @@ diff -ruwN source/Modules/fcntlmodule.c source-new/Modules/fcntlmodule.c
      int ret;
      Py_buffer pstr;
      char *str;
-diff -ruwN source/Modules/resource.c source-new/Modules/resource.c
---- source/Modules/resource.c	2026-10-25 18:24:37.000000000 +0000
-+++ source-new/Modules/resource.c	2026-11-02 11:01:28.810598051 +0000
-@@ -216,7 +216,7 @@
- {
-     struct rlimit rl;
- 
--    if (resource < 0 || resource >= RLIM_NLIMITS) {
-+    if (resource < 0 || resource >= RLIMIT_NLIMITS) {
-         PyErr_SetString(PyExc_ValueError,
-                         "invalid resource specified");
-         return NULL;
-@@ -244,7 +244,7 @@
- {
-     struct rlimit rl;
- 
--    if (resource < 0 || resource >= RLIM_NLIMITS) {
-+    if (resource < 0 || resource >= RLIMIT_NLIMITS) {
-         PyErr_SetString(PyExc_ValueError,
-                         "invalid resource specified");
-         return NULL;
-@@ -292,7 +292,7 @@
-     struct rlimit old_limit, new_limit;
-     int retval;
- 
--    if (resource < 0 || resource >= RLIM_NLIMITS) {
-+    if (resource < 0 || resource >= RLIMIT_NLIMITS) {
-         PyErr_SetString(PyExc_ValueError,
-                         "invalid resource specified");
-         return NULL;
