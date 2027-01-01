@@ -1,5 +1,8 @@
 # Configuration file with the commands configuration of the Redox image
 
+SUDO_FOR_IMAGE?=0
+SUDO?=sudo
+
 $(BUILD)/harddrive.img: $(FSTOOLS) $(REPO_TAG)
 ifeq ($(FSTOOLS_IN_PODMAN),1)
 	$(PODMAN_RUN) make $@
@@ -13,7 +16,12 @@ else
 	FILESYSTEM_SIZE=$(shell $(INSTALLER) --filesystem-size -c $(FILESYSTEM_CONFIG)); \
 	fi && \
 	truncate -s "$$FILESYSTEM_SIZE"m $@.partial
-	umask 022 && $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial
+	if [ "$(SUDO_FOR_IMAGE)" == "1" ]; then \
+		umask 022 && $(SUDO) $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial; \
+		$(SUDO) chown $$USER: $@.partial; \
+	else \
+		umask 022 && $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) $@.partial; \
+	fi
 	mv $@.partial $@
 endif
 
@@ -25,13 +33,18 @@ else
 	rm -rf $@  $@.partial
 	-$(FUMOUNT) /tmp/redox_installer || true
 	FILESYSTEM_SIZE=$(FILESYSTEM_SIZE) && \
-	if [ -z "$$FILESYSTEM_SIZE" ] ; then \
+	if [ -z "$$FILESYSTEM_SIZE" ]; then \
 	FILESYSTEM_SIZE=$(shell $(INSTALLER) --filesystem-size -c $(FILESYSTEM_CONFIG)); \
 	fi && \
 	truncate -s "$$FILESYSTEM_SIZE"m $@.partial
-	umask 022 && $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) --write-bootloader="$(BUILD)/bootloader-live.efi" --live $@.partial
+	if [ "$(SUDO_FOR_IMAGE)" == "1" ]; then \
+		umask 022 && $(SUDO) $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) --write-bootloader="$(BUILD)/bootloader-live.efi" --live $@.partial; \
+		$(SUDO) chown $$USER: $@.partial; \
+	else \
+		umask 022 && $(SUDO) $(INSTALLER) $(INSTALLER_OPTS) -c $(FILESYSTEM_CONFIG) --write-bootloader="$(BUILD)/bootloader-live.efi" --live $@.partial; \
+	fi
 	mv $@.partial $@
-	cp redox.ipxe $(BUILD)/redox.ipxe
+	$(CP) redox.ipxe $(BUILD)/redox.ipxe
 endif
 
 $(BUILD)/filesystem.img: $(FSTOOLS) $(REPO_TAG)
