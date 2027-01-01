@@ -1,6 +1,7 @@
 #TODO: promote
 [source]
 git = "https://github.com/rust-lang/rustc-demangle"
+rev = "811b2bc"
 shallow_clone = true
 [build]
 template = "cargo"

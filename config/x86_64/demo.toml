@@ -53,6 +53,7 @@ sdl2-gears = {}
 iced = {}
 ratatui = {}
 softbuffer = {}
+mesa-demos = {}
 
 # MIDI
 freepats = {}
