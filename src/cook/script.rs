@@ -47,7 +47,7 @@ function DYNAMIC_INIT {
 
 COOKBOOK_AUTORECONF="autoreconf"
 autotools_recursive_regenerate() {
-    for f in $(find . -name configure.ac -o -name configure.in -type f | sort); do
+    for f in $(${FIND:-find} . -name configure.ac -o -name configure.in -type f | sort); do
         echo "* autotools regen in '$(dirname $f)'..."
         ( cd "$(dirname "$f")" && "${COOKBOOK_AUTORECONF}" -fvi "$@" -I${COOKBOOK_LIBTOOL_DIR:-$COOKBOOK_HOST_SYSROOT}/share/aclocal )
     done
@@ -187,7 +187,7 @@ function cookbook_cargo_build {
     "${COOKBOOK_CARGO}" build \
         --manifest-path "${COOKBOOK_SOURCE}${COOKBOOK_CARGO_PATH:+/$COOKBOOK_CARGO_PATH}/Cargo.toml" \
         ${bin_flags} ${build_flags} -j "${COOKBOOK_MAKE_JOBS}" ${COOKBOOK_CARGO_FLAGS[@]}
-    cp -v \
+    ${CP:-cp} -v \
         "target/${TARGET}/${build_type}/${bin_dir}/${bin_name}" \
         "${COOKBOOK_STAGE}/usr/bin/${bin_final_name}"
     unset bin_name bin_flags bin_dir bin_final_name
@@ -242,12 +242,17 @@ if [ -n "${COOKBOOK_VERBOSE_CMD}" ]; then
 COOKBOOK_NINJA_FLAGS+=(--verbose)
 fi
 
-COOKBOOK_MAKE="make"
+COOKBOOK_MAKE=${MAKE:-make}
+COOKBOOK_FIND=${FIND:-find}
+COOKBOOK_LN=${LN:-ln}
+COOKBOOK_TAR=${TAR:-tar}
+COOKBOOK_SED=${SED:-sed}
+COOKBOOK_CP=${CP:-cp}
 
 function cookbook_configure {
-    "${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}" "$@"
-    "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" "${COOKBOOK_MAKE_FLAGS[@]}"
-    "${COOKBOOK_MAKE}" install DESTDIR="${COOKBOOK_STAGE}" "${COOKBOOK_MAKE_FLAGS[@]}"
+    "${COOKBOOK_CONFIGURE}" ${COOKBOOK_CONFIGURE_FLAGS[@]} "$@"
+    "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" ${COOKBOOK_MAKE_FLAGS[@]}
+    "${COOKBOOK_MAKE}" install DESTDIR="${COOKBOOK_STAGE}" ${COOKBOOK_MAKE_FLAGS[@]}
 }
 
 COOKBOOK_CMAKE="cmake"
@@ -267,25 +272,32 @@ function generate_cookbook_cmake_file {
 
     if [[ "$target" == *"-linux-"* ]]; then
         system_name="Linux"
+    elif [[ "$target" == *"-freebsd"* ]]; then
+        system_name="FreeBSD"
     else
         system_name="UnixPaths"
     fi
 
+# prevent double sccache invocation (see redoxer env)
+if [ ! -z "${CC_WRAPPER}" ]; then
+    [ -z "${CC}" ] || CC="${CC#$CC_WRAPPER}"
+    [ -z "${CXX}" ] || CXX="${CXX#$CC_WRAPPER}"
+fi
 if [[ "$REDOXER_USE_CLANG" != "1" && "$REDOXER_USE_CLANG" != "true" ]]; then
 cat > $file <<EOF
-set(CMAKE_AR ${gcc_prefix}gcc-ar)
-set(CMAKE_CXX_COMPILER ${gcc_prefix}g++)
-set(CMAKE_C_COMPILER ${gcc_prefix}gcc)
-set(CMAKE_NM ${gcc_prefix}gcc-nm)
-set(CMAKE_RANLIB ${gcc_prefix}gcc-ranlib)
+set(CMAKE_AR ${AR:-${gcc_prefix}gcc-ar})
+set(CMAKE_CXX_COMPILER ${CXX:-${gcc_prefix}g++})
+set(CMAKE_C_COMPILER ${CC:-${gcc_prefix}gcc})
+set(CMAKE_NM ${NM:-${gcc_prefix}gcc-nm})
+set(CMAKE_RANLIB ${RANLIB:-${gcc_prefix}gcc-ranlib})
 EOF
 else
 cat > $file <<EOF
-set(CMAKE_AR llvm-ar)
-set(CMAKE_CXX_COMPILER clang++)
-set(CMAKE_C_COMPILER clang)
-set(CMAKE_NM llvm-nm)
-set(CMAKE_RANLIB llvm-ranlib)
+set(CMAKE_AR ${AR:-llvm-ar})
+set(CMAKE_CXX_COMPILER ${CXX:-clang++})
+set(CMAKE_C_COMPILER ${CC:-clang})
+set(CMAKE_NM ${NM:-llvm-nm})
+set(CMAKE_RANLIB ${RANLIB:-llvm-ranlib})
 EOF
 
 if [ "$target" != "$COOKBOOK_HOST_TARGET" ]; then
@@ -373,8 +385,8 @@ function cookbook_meson {
     }
 
     echo "[binaries]" > cross_file.txt
-    echo "c = [$(printf "'%s', " $CC | sed 's/, $//')]"  >> cross_file.txt
-    echo "cpp = [$(printf "'%s', " $CXX | sed 's/, $//')]" >> cross_file.txt
+    echo "c = [$(printf "'%s', " $CC | ${COOKBOOK_SED} 's/, $//')]"  >> cross_file.txt
+    echo "cpp = [$(printf "'%s', " $CXX | ${COOKBOOK_SED} 's/, $//')]" >> cross_file.txt
     echo "ar = '${AR}'" >> cross_file.txt
     echo "strip = '${STRIP}'" >> cross_file.txt
     echo "pkg-config = '${PKG_CONFIG}'" >> cross_file.txt
@@ -400,6 +412,7 @@ function cookbook_meson {
     echo "needs_exe_wrapper = true" >> cross_file.txt
     echo "sys_root = '${COOKBOOK_SYSROOT}'" >> cross_file.txt
 
+    BAK_STRIP="${STRIP}" # preserve for postscript part
     unset AR AS CC CXX LD NM OBJCOPY OBJDUMP PKG_CONFIG RANLIB READELF STRIP
 
     "${COOKBOOK_MESON}" setup \
@@ -410,6 +423,7 @@ function cookbook_meson {
         "$@"
     "${COOKBOOK_NINJA}" "${COOKBOOK_NINJA_FLAGS[@]}" -j"${COOKBOOK_MAKE_JOBS}"
     DESTDIR="${COOKBOOK_STAGE}" "${COOKBOOK_NINJA}" install -j"${COOKBOOK_MAKE_JOBS}"
+    export STRIP="${BAK_STRIP}"
 }
 COOKBOOK_PYTHON="${COOKBOOK_TOOLCHAIN}/bin/python3"
 COOKBOOK_PYTHON_V="python3.12"
@@ -445,10 +459,13 @@ pub(crate) static BUILD_POSTSCRIPT: &str = r#"
 # do not strip debug symbols
 STRIP_ARGS=("--strip-debug")
 
+if [ -n "${COOKBOOK_VERBOSE_CMD}" ]; then
+    if $STRIP --help 2>&1 | grep -q -- '--verbose'; then
+        STRIP_ARGS+=" --verbose"
+    fi
+fi
+
 if [[ "$REDOXER_USE_CLANG" = "1" || "$REDOXER_USE_CLANG" = "true" ]]; then
-    STRIP="llvm-strip"
-    # clang 21 does not support verbose flag, only 23 or above
-    # [ -n "${COOKBOOK_VERBOSE_CMD}" ] && STRIP_ARGS+=("--verbose")
     if [[ "$REDOXER_USE_LTO" = "1" || "$REDOXER_USE_LTO" = "true" ]]; then
         # with thin-lto these symbols causes unnecessary rebuilds
         STRIP_ARGS+=(
@@ -456,22 +473,21 @@ if [[ "$REDOXER_USE_CLANG" = "1" || "$REDOXER_USE_CLANG" = "true" ]]; then
             -N '^(\.str(\.[0-9]+)?|__func__\..+)\.llvm\.[0-9]+$'
         )
     fi
-else
-    STRIP="${GNU_TARGET}-strip"
-    [ -n "${COOKBOOK_VERBOSE_CMD}" ] && STRIP_ARGS+=("-v")
 fi
+
 
 strip_directory() {
   local target_dir="$1"
-  find "$target_dir" -type f -print0 | while IFS= read -r -d '' file; do
+
+  ${COOKBOOK_FIND} "$target_dir" -type f -print0 | while IFS= read -r -d '' file; do
     # check magic bytes for elf and ar before stripping
     local magic_bytes="$(od -An -t x1 -N 4 "$file" | tr -d ' \n')"
     if [[ "$magic_bytes" = "7f454c46" ]]; then
-      "${STRIP}" "${STRIP_ARGS[@]}" "$file" || [ -n "${COOKBOOK_CROSS_TARGET:-}" ]
+      "${STRIP}" ${STRIP_ARGS[@]} "$file" || [ -n "${COOKBOOK_CROSS_TARGET:-}" ]
     fi
     if [[ "$magic_bytes" = "213c6172" ]]; then
       # this can fail in lto-ed static lib and rlib
-      "${STRIP}" "${STRIP_ARGS[@]}" "$file" || true
+      "${STRIP}" ${STRIP_ARGS[@]} "$file" || true
     fi
   done
 }
@@ -493,7 +509,7 @@ for dir in "${COOKBOOK_STAGE}/lib" "${COOKBOOK_STAGE}/usr/lib"
 do
     if [ -d "${dir}" ]
     then
-        find "${dir}" -type f -name '*.la' -exec rm -fv {} ';'
+        ${COOKBOOK_FIND} "${dir}" -type f -name '*.la' -exec rm -fv {} ';'
         if [ -z "${COOKBOOK_NOSTRIP}" ]
         then
             strip_directory "${dir}"
@@ -515,7 +531,7 @@ for dir in "${COOKBOOK_STAGE}/share/metainfo" "${COOKBOOK_STAGE}/usr/share/metai
 do
     if [ -d "${dir}" ]
     then
-        find "${dir}" -type f -name '*.xml' -exec sed -i 's|</component>|<pkgname>'"${COOKBOOK_NAME}"'</pkgname></component>|g' {} ';'
+        ${COOKBOOK_FIND} "${dir}" -type f -name '*.xml' -exec ${COOKBOOK_SED} -i 's|</component>|<pkgname>'"${COOKBOOK_NAME}"'</pkgname></component>|g' {} ';'
     fi
 done
 "#;

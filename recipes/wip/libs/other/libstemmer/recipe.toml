@@ -9,8 +9,8 @@ script = """
 DYNAMIC_INIT
 rsync -a --delete "${COOKBOOK_SOURCE}/" ./
 mkdir -p ${COOKBOOK_STAGE}/usr/bin ${COOKBOOK_STAGE}/usr/lib ${COOKBOOK_STAGE}/usr/include
-make CFLAGS="-O2 -fPIC $CPPFLAGS"
-cp libstemmer.a ${COOKBOOK_STAGE}/usr/lib
-cp stemwords  ${COOKBOOK_STAGE}/usr/bin
-cp include/* ${COOKBOOK_STAGE}/usr/include
+${COOKBOOK_MAKE} CFLAGS="-O2 -fPIC $CPPFLAGS"
+${COOKBOOK_CP} libstemmer.a ${COOKBOOK_STAGE}/usr/lib
+${COOKBOOK_CP} stemwords  ${COOKBOOK_STAGE}/usr/bin
+${COOKBOOK_CP} include/* ${COOKBOOK_STAGE}/usr/include
 """

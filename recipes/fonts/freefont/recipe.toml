@@ -12,6 +12,6 @@ for style in Mono Sans Serif
 do
     DEST="${COOKBOOK_STAGE}/usr/share/fonts/${style}/FreeFont"
     mkdir -pv "${DEST}"
-    cp -v "${COOKBOOK_SOURCE}/Free${style}"*".otf" "${DEST}"
+    ${COOKBOOK_CP} -v "${COOKBOOK_SOURCE}/Free${style}"*".otf" "${DEST}"
 done
 """

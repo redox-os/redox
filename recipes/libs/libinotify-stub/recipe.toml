@@ -10,7 +10,7 @@ template = "custom"
 script = """
 DYNAMIC_INIT
 COOKBOOK_DYNAMIC=${COOKBOOK_DYNAMIC:-0}
-make -C "$COOKBOOK_SOURCE" install \
+${COOKBOOK_MAKE} -C "$COOKBOOK_SOURCE" install \
     SHARED="${COOKBOOK_DYNAMIC}" BUILD="$(pwd)" \
     DESTDIR="$COOKBOOK_STAGE/usr"
 """

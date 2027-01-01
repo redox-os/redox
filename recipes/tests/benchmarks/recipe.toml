@@ -5,7 +5,7 @@ shallow_clone = true
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/benchmarks
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}"/usr/share/benchmarks
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}"/usr/share/benchmarks
 """
 
 [package]

@@ -1,7 +1,7 @@
 [package]
 dependencies = [
     "autotools",
-    #"bison", #TODO: fix compilation error
+    "bison", #TODO: fix compilation error
     "cmake",
     #"debugedit", #TODO: compile and test
     "gcc13",
@@ -13,7 +13,7 @@ dependencies = [
     "m4",
     "meson",
     "nasm",
-    "perl5",
+    # "perl5",
     "python312",
     "patch",
     "pkg-config",

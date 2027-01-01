@@ -8,5 +8,5 @@ script = """
 DYNAMIC_INIT
 cookbook_cargo
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/oryx"
-cp -rv "${COOKBOOK_SOURCE}"/{examples,themes} "${COOKBOOK_STAGE}/usr/share/oryx"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/{examples,themes} "${COOKBOOK_STAGE}/usr/share/oryx"
 """

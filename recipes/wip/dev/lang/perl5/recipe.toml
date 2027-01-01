@@ -10,7 +10,7 @@ tar = "https://www.cpan.org/src/5.0/perl-5.40.0.tar.gz"
 blake3 = "8bfcbb999e0795a64ca90e1ba7308f49c30ab2619ffa25fa425527c4bfca5e0f"
 script = """
 curl -L -O --time-cond perl-cross-1.6.tar.gz https://github.com/arsv/perl-cross/releases/download/1.6/perl-cross-1.6.tar.gz
-tar --strip-components=1 -xvf perl-cross-1.6.tar.gz
+${TAR:-tar} --strip-components=1 -xvf perl-cross-1.6.tar.gz
 GNU_CONFIG_GET ./cnf/config.sub
 """
 [build]
@@ -21,14 +21,33 @@ export COOKBOOK_NOSTRIP=true
 rsync -av --delete "${COOKBOOK_SOURCE}/" ./
 
 #Note: since perl-cross can run only inside the source-tree (out-of-tree is bugged) it's easier to do everything in the build directory
-cp ${COOKBOOK_RECIPE}/configure_tool.sh ${COOKBOOK_BUILD}/cnf/configure_tool.sh
-cp ${COOKBOOK_RECIPE}/redox ${COOKBOOK_BUILD}/cnf/hints/redox
+${COOKBOOK_CP} ${COOKBOOK_RECIPE}/configure_tool.sh ${COOKBOOK_BUILD}/cnf/configure_tool.sh
+${COOKBOOK_CP} ${COOKBOOK_RECIPE}/redox ${COOKBOOK_BUILD}/cnf/hints/redox
 #Note: non-standard configure, familiar flags can have different meaning!
-./configure --host-cc="gcc" --host-cpp="g++" --target=${TARGET} --sysroot="${COOKBOOK_HOST_SYSROOT}/${GNU_TARGET}"
-sed -i "s/^#define Netdb_name_t.*/#define Netdb_name_t const char*/" config.h
-sed -i "s/^# HAS_NANOSLEEP.*/#define HAS_NANOSLEEP/" config.h
-sed -i "s|^/.#define I_GRP.*|#define I_GRP|" config.h
+CONFIGURE_FLAGS+=(
+  --host-cc="${REDOXER_HOST_CC:-gcc}"
+  --host-cpp="${REDOXER_HOST_CXX:-g++}"
+  --target=${TARGET}
+  --sysroot="${COOKBOOK_HOST_SYSROOT}/${GNU_TARGET}"
+)
+if [ -n "${COOKBOOK_GNU_HOST}" ]; then
+  CONFIGURE_FLAGS+=(
+    --build="${COOKBOOK_GNU_HOST}"
+  )
+fi
+./configure ${CONFIGURE_FLAGS[@]}
+if [[ "${COOKBOOK_GNU_HOST}" = *"freebsd"* ]]; then
+  echo "libswanted='m'" >> xconfig.sh
+fi
+./config_h.SH
+${COOKBOOK_SED} -i "s/^#define Netdb_name_t.*/#define Netdb_name_t const char*/" config.h
+${COOKBOOK_SED} -i "s/^# HAS_NANOSLEEP.*/#define HAS_NANOSLEEP/" config.h
+${COOKBOOK_SED} -i "s|^/.#define I_GRP.*|#define I_GRP|" config.h
 echo "#define HAS_GROUP" >> config.h
-make -j${COOKBOOK_MAKE_JOBS} 
-make install.perl DESTDIR="${COOKBOOK_STAGE}"
+${COOKBOOK_SED} -i "s/^#define Netdb_name_t.*/#define Netdb_name_t const char*/" xconfig.h
+${COOKBOOK_SED} -i "s/^# HAS_NANOSLEEP.*/#define HAS_NANOSLEEP/" xconfig.h
+${COOKBOOK_SED} -i "s|^/.#define I_GRP.*|#define I_GRP|" xconfig.h
+echo "#define HAS_GROUP" >> xconfig.h
+${COOKBOOK_MAKE} -j${COOKBOOK_MAKE_JOBS} 
+${COOKBOOK_MAKE} install.perl DESTDIR="${COOKBOOK_STAGE}"
 """

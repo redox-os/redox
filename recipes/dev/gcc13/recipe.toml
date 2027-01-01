@@ -1,12 +1,12 @@
 [source]
-git = "https://gitlab.redox-os.org/redox-os/gcc"
+git = "https://gitlab.redox-os.org/redox-os/gcc.git"
 branch = "redox-13.2.0"
 shallow_clone = true
 script = """
 DYNAMIC_INIT
 LIBTOOL_BUILD_AUX="${COOKBOOK_LIBTOOL_DIR:-$COOKBOOK_HOST_SYSROOT}"/share/libtool/build-aux
-cp -fpv "$LIBTOOL_BUILD_AUX"/{config.sub,config.guess,install-sh} libiberty/
-cp -fpv "$LIBTOOL_BUILD_AUX"/{compile,config.sub,config.guess,depcomp,install-sh,ltmain.sh,missing} zlib/contrib/minizip/
+${CP:-cp} -fpv "$LIBTOOL_BUILD_AUX"/{config.sub,config.guess,install-sh} libiberty/
+${CP:-cp} -fpv "$LIBTOOL_BUILD_AUX"/{compile,config.sub,config.guess,depcomp,install-sh,ltmain.sh,missing} zlib/contrib/minizip/
 export COOKBOOK_AUTORECONF=$(
     command -v autoreconf2.69 2>/dev/null || \\
     (autoreconf --version 2>/dev/null | grep -q '2\\.69' && command -v autoreconf) || \\
@@ -28,6 +28,7 @@ dependencies = [
 script = """
 DYNAMIC_STATIC_INIT
 CROSS_GNU_TARGET=${COOKBOOK_CROSS_GNU_TARGET:-$GNU_TARGET}
+GNU_HOST=${COOKBOOK_GNU_HOST}
 
 if [ "${COOKBOOK_HOST_SYSROOT}" = "/usr" ]; then
 # not specifying --enable-shared as it will link shared deps
@@ -51,6 +52,7 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --with-gmp="${COOKBOOK_SYSROOT}/usr"
     --with-mpfr="${COOKBOOK_SYSROOT}/usr"
     --with-mpc="${COOKBOOK_SYSROOT}/usr"
+    gcc_cv_sys_sdt_h=no
 )
 fi
 
@@ -64,6 +66,12 @@ fi
 if [ "${CROSS_GNU_TARGET}" != "i586-unknown-redox" ]; then
 COOKBOOK_CONFIGURE_FLAGS+=(
     --enable-frame-pointer
+)
+fi
+
+if [ ! -z "${GNU_HOST}" ]; then
+COOKBOOK_CONFIGURE_FLAGS+=(
+    --build="${GNU_HOST}"
 )
 fi
 
@@ -81,16 +89,17 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --with-bugurl="https://gitlab.redox-os.org/redox-os/gcc/-/issues"
 )
 
-"${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}"
+"${COOKBOOK_CONFIGURE}" ${COOKBOOK_CONFIGURE_FLAGS[@]}
 "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" all-gcc
 "${COOKBOOK_MAKE}" install-gcc DESTDIR="${COOKBOOK_STAGE}"
 
 # requires relibc which is not available on bootstrapping
 if [ "${COOKBOOK_HOST_SYSROOT}" != "/usr" ]; then
 
+rm "${COOKBOOK_BUILD}/gcc/config.cache"
 "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" all-target-libgcc all-target-libstdc++-v3
 "${COOKBOOK_MAKE}" install-target-libgcc install-target-libstdc++-v3 DESTDIR="${COOKBOOK_STAGE}"
-ln -s "gcc" "${COOKBOOK_STAGE}/usr/bin/cc"
+${COOKBOOK_LN} -s "gcc" "${COOKBOOK_STAGE}/usr/bin/cc"
 # Avoid conflict with libgcc & libstdcxx
 rm -f "${COOKBOOK_STAGE}"/usr/lib/libgcc_s.so* "${COOKBOOK_STAGE}"/usr/lib/libstdc++.so*
 # Avoid rebuilding problem

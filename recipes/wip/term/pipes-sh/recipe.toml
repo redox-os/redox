@@ -6,7 +6,7 @@ rev = "v1.3.0"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/bin
-cp "${COOKBOOK_SOURCE}"/pipes.sh "${COOKBOOK_STAGE}"/usr/bin/pipes
+${COOKBOOK_CP} "${COOKBOOK_SOURCE}"/pipes.sh "${COOKBOOK_STAGE}"/usr/bin/pipes
 chmod +x "${COOKBOOK_STAGE}"/usr/bin/pipes
 """
 [package]

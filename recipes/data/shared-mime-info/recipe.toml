@@ -5,6 +5,7 @@ description = "FreeDesktop common MIME database"
 [source]
 git = "https://gitlab.freedesktop.org/xdg/shared-mime-info.git"
 rev = "2.5.1"
+shallow_clone = true
 
 [build]
 template = "custom"

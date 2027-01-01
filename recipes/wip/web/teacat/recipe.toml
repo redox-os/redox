@@ -5,6 +5,6 @@ git = "https://github.com/Ultrasquid9/TeaCat"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/teacat
-cp -rv "${COOKBOOK_SOURCE}"/test.tcat "${COOKBOOK_STAGE}"/usr/share/teacat
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/test.tcat "${COOKBOOK_STAGE}"/usr/share/teacat
 cookbook_cargo
 """

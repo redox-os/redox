@@ -7,5 +7,5 @@ shallow_clone = true
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/fonts/Nerd
-cp -rv "${COOKBOOK_SOURCE}"/patched-fonts/* "${COOKBOOK_STAGE}"/usr/share/fonts/Nerd
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/patched-fonts/* "${COOKBOOK_STAGE}"/usr/share/fonts/Nerd
 """

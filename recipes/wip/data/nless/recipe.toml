@@ -6,7 +6,7 @@ tar = "https://github.com/mpryor/nothing-less/releases/download/1.17.0/nothing_l
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/home/user/nless"
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/nless"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/nless"
 """
 [package]
 dependencies = [

@@ -6,14 +6,14 @@ blake3 = "dfdfc1b9aa41d5134e087d904c0a5f6958825f0e94db1d2cb5ea93088247c886"
 template = "custom"
 script = """
 pushd $COOKBOOK_SOURCE
-make "O=$COOKBOOK_BUILD" defconfig
+${COOKBOOK_MAKE} "O=$COOKBOOK_BUILD" defconfig
 popd
 
-sed -i \
+${COOKBOOK_SED} -i \
     -e 's/^CONFIG_SHA1_HWACCEL=y/# CONFIG_SHA1_HWACCEL is not set/' \
     -e 's/^CONFIG_SHA256_HWACCEL=y/# CONFIG_SHA256_HWACCEL is not set/' \
     -e 's/^CONFIG_TC=y/# CONFIG_TC is not set/' \
     .config
-make
-make "CONFIG_PREFIX=$COOKBOOK_STAGE" install
+${COOKBOOK_MAKE}
+${COOKBOOK_MAKE} "CONFIG_PREFIX=$COOKBOOK_STAGE" install
 """

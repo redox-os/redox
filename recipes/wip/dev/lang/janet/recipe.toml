@@ -18,5 +18,5 @@ COOKBOOK_MESON_FLAGS+=(
 )
 cookbook_meson
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/janet"
-cp -rv "${COOKBOOK_SOURCE}"/examples/* "${COOKBOOK_STAGE}/usr/share/janet"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/examples/* "${COOKBOOK_STAGE}/usr/share/janet"
 """

@@ -5,5 +5,5 @@ tar = "https://releases.pagure.org/libaio/libaio-0.3.113.tar.gz"
 template = "custom"
 script = """
 DYNAMIC_INIT
-make -C ${COOKBOOK_SOURCE}
+${COOKBOOK_MAKE} -C ${COOKBOOK_SOURCE}
 """

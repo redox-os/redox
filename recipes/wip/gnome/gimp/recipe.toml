@@ -30,11 +30,11 @@ mv "${COOKBOOK_STAGE}/usr/lib/gimp/3.0/plug-ins" "${COOKBOOK_STAGE}/usr/lib/gimp
 HICOLOR="${COOKBOOK_STAGE}/usr/share/icons/hicolor"
 for size in 16 32 48 64 256; do
   mkdir -p "${HICOLOR}/${size}x${size}/apps"
-  cp -f "${COOKBOOK_RECIPE}/icons/${size}x${size}.png" "${HICOLOR}/${size}x${size}/apps/gimp.png"
+  ${COOKBOOK_CP} -f "${COOKBOOK_RECIPE}/icons/${size}x${size}.png" "${HICOLOR}/${size}x${size}/apps/gimp.png"
 done
 # TODO: /usr/share/gimp/3.0/images/gimp-splash.png
 
-cp "${COOKBOOK_RECIPE}/gimp.desktop" "${COOKBOOK_STAGE}/usr/share/applications/gimp.desktop"
+${COOKBOOK_CP} "${COOKBOOK_RECIPE}/gimp.desktop" "${COOKBOOK_STAGE}/usr/share/applications/gimp.desktop"
 """
 dependencies = [
     "appstream",

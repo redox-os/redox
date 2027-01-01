@@ -5,7 +5,7 @@ tar = "https://dlcdn.apache.org/maven/maven-3/3.9.14/binaries/apache-maven-3.9.1
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-cp -rv "${COOKBOOK_SOURCE}"/bin/* "${COOKBOOK_STAGE}/usr/bin"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/bin/* "${COOKBOOK_STAGE}/usr/bin"
 """
 [package]
 dependencies = ["openjdk21"]

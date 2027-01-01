@@ -7,7 +7,7 @@ shallow_clone = true
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/home/user/angr"
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/angr"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/angr"
 """
 [package]
 dependencies = [

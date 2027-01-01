@@ -7,8 +7,8 @@ shallow_clone = true
 template = "custom"
 script = """
 DYNAMIC_INIT
-cp -v "${COOKBOOK_SOURCE}"/ternimal.rs "${COOKBOOK_BUILD}"
+${COOKBOOK_CP} -v "${COOKBOOK_SOURCE}"/ternimal.rs "${COOKBOOK_BUILD}"
 rustc -O "${COOKBOOK_BUILD}"/ternimal.rs --target ${TARGET}
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-cp -v "${COOKBOOK_BUILD}"/ternimal "${COOKBOOK_STAGE}/usr/bin"
+${COOKBOOK_CP} -v "${COOKBOOK_BUILD}"/ternimal "${COOKBOOK_STAGE}/usr/bin"
 """

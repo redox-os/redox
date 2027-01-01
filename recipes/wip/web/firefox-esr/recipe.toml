@@ -41,10 +41,10 @@ script = """
 DYNAMIC_INIT
 
 cat ${COOKBOOK_RECIPE}/mozconfig > mozconfig
-sed -i "s|COOKBOOK_BUILD|${COOKBOOK_BUILD}|g" mozconfig
-sed -i "s|TARGET_CC|${CC}|g" mozconfig
-sed -i "s|TARGET_CXX|${CXX}|g" mozconfig
-sed -i "s|TARGET|${TARGET}|g" mozconfig
+${COOKBOOK_SED} -i "s|COOKBOOK_BUILD|${COOKBOOK_BUILD}|g" mozconfig
+${COOKBOOK_SED} -i "s|TARGET_CC|${CC}|g" mozconfig
+${COOKBOOK_SED} -i "s|TARGET_CXX|${CXX}|g" mozconfig
+${COOKBOOK_SED} -i "s|TARGET|${TARGET}|g" mozconfig
 export MOZCONFIG="${COOKBOOK_BUILD}/mozconfig"
 export PYTHONDONTWRITEBYTECODE=1
 unset CC_WRAPPER

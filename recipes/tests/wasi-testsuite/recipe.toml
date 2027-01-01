@@ -6,7 +6,7 @@ branch = "prod/testsuite-base"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/wasi-testsuite"
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/usr/share/wasi-testsuite"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/usr/share/wasi-testsuite"
 """
 
 [package]

@@ -35,16 +35,16 @@ rsync -av --delete "${COOKBOOK_SOURCE}/" ./
     --disable-network \\
     --without-threads
 
-make VERBOSE=1 -j"$(nproc)"
+${COOKBOOK_MAKE} VERBOSE=1 -j"$(nproc)"
 
 dest="${COOKBOOK_STAGE}"
 bundledir="$dest/bundle"
 
-make VERBOSE=1 ROOT_DIR="./" BUNDLE_DIR="$bundledir" INSTALL_DIR="$dest" install
+${COOKBOOK_MAKE} VERBOSE=1 ROOT_DIR="./" BUNDLE_DIR="$bundledir" INSTALL_DIR="$dest" install
 rm -rf "$bundledir"
 
 if [ -d "${COOKBOOK_STAGE}/usr/bin" ]
 then
-    find "${COOKBOOK_STAGE}/usr/bin" -type f -exec "${TARGET}-strip" -v {} ';'
+    ${COOKBOOK_FIND} "${COOKBOOK_STAGE}/usr/bin" -type f -exec "${TARGET}-strip" -v {} ';'
 fi
 """

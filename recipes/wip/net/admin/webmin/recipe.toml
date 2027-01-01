@@ -6,7 +6,7 @@ tar = "https://github.com/webmin/webmin/releases/download/2.600/webmin-2.600-min
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/home/user/webmin"
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/webmin"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user/webmin"
 """
 [package]
 dependencies = ["perl5"]

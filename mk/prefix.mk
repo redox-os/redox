@@ -71,37 +71,37 @@ else
 	@echo "\033[1;36;49mBuilding sysroot\033[0m"
 	rm -rf "$@.partial" "$@"
 	mkdir "$@.partial"
-	cp -r "$(GCC_INSTALL)/". "$@.partial"
-	cp -r "$(RUST_INSTALL)/". "$@.partial"
-	cp -r "$(CLANG_INSTALL)/". "$@.partial"
+	$(CP) -r "$(GCC_INSTALL)/". "$@.partial"
+	$(CP) -r "$(RUST_INSTALL)/". "$@.partial"
+	$(CP) -r "$(CLANG_INSTALL)/". "$@.partial"
 ifneq ($(HOSTED_REDOX),1)
 	rm -rf "$@.partial/$(GNU_TARGET)/include/"*
-	cp -r "$(GCC_INSTALL)/$(GNU_TARGET)/include/c++" "$@.partial/$(GNU_TARGET)/include/c++"
+	$(CP) -r "$(GCC_INSTALL)/$(GNU_TARGET)/include/c++" "$@.partial/$(GNU_TARGET)/include/c++"
 endif
 	$(REPO_BIN) clean-target relibc $(COOKBOOK_OPTS)
 	export PATH="$(ROOT)/$@.partial/bin:$$PATH" && \
 	export CARGO="env -u CARGO cargo" $(PREFIX_CONFIG) && \
 	$(REPO_BIN) cook relibc $(COOKBOOK_OPTS)
 ifneq ($(HOSTED_REDOX),1)
-	cp -r "$(RELIBC_TARGET)/stage/usr/". "$@.partial/$(GNU_TARGET)"
+	$(CP) -r "$(RELIBC_TARGET)/stage/usr/". "$@.partial/$(GNU_TARGET)"
 	mkdir -p "$@.partial/$(GNU_TARGET)/usr"
-	ln -s "../include" "$@.partial/$(GNU_TARGET)/usr/include"
-	ln -s "../lib" "$@.partial/$(GNU_TARGET)/usr/lib"
+	$(LN) -s "../include" "$@.partial/$(GNU_TARGET)/usr/include"
+	$(LN) -s "../lib" "$@.partial/$(GNU_TARGET)/usr/lib"
 else
-	cp -r "$(RELIBC_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(RELIBC_TARGET)/stage/usr/". "$@.partial"
 	mkdir -p "$@.partial/usr"
-	ln -s "../include" "$@.partial/usr/include"
-	ln -s "../lib" "$@.partial/usr/lib"
+	$(LN) -s "../include" "$@.partial/usr/include"
+	$(LN) -s "../lib" "$@.partial/usr/lib"
 endif
 	mv "$@.partial" "$@"
 # adapt path for libtoolize
-	sed 's|/usr/share|$(ROOT)/$@/share|g' "$@/bin/libtoolize.orig" > "$@/bin/libtoolize"
+	$(SED) 's|/usr/share|$(ROOT)/$@/share|g' "$@/bin/libtoolize.orig" > "$@/bin/libtoolize"
 	chmod 0755 "$@/bin/libtoolize"
 	touch "$@"
 endif
 
 $(PREFIX)/relibc-install.tar.gz: $(PREFIX)/sysroot
-	tar \
+	$(TAR) \
 		--create \
 		--gzip \
 		--sort=name \
@@ -132,7 +132,7 @@ ifeq ($(PODMAN_BUILD),1)
 else
 	rm -rf "$@.partial" "$@"
 	mkdir -p "$@.partial"
-	tar --extract --file "$<" --directory "$@.partial" --no-same-owner --strip-components=1
+	$(TAR) --extract --file "$<" --directory "$@.partial" --no-same-owner --strip-components=1
 	touch "$@.partial"
 	mv "$@.partial" "$@"
 endif
@@ -153,7 +153,7 @@ endif
 else
 
 $(PREFIX)/%.tar.gz: $(PREFIX)/%
-	tar \
+	$(TAR) \
 		--create \
 		--gzip \
 		--sort=name \
@@ -174,10 +174,10 @@ else
 	mkdir -p "$@.partial"
 	export $(PREFIX_CONFIG) COOKBOOK_HOST_SYSROOT=/usr && \
 	$(REPO_BIN) cook host:libtool
-	cp -r "$(LIBTOOL_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(LIBTOOL_TARGET)/stage/usr/". "$@.partial"
 	mv "$@.partial/bin/libtoolize" "$@.partial/bin/libtoolize.orig"
 # adapt path for libtoolize
-	sed 's|/usr/share|$(ROOT)/$@/share|g' "$@.partial/bin/libtoolize.orig" > "$@.partial/bin/libtoolize"
+	$(SED) 's|/usr/share|$(ROOT)/$@/share|g' "$@.partial/bin/libtoolize.orig" > "$@.partial/bin/libtoolize"
 	chmod 0755 "$@.partial/bin/libtoolize"
 	touch "$@.partial"
 	mv "$@.partial" "$@"
@@ -212,7 +212,7 @@ else
 	export $(PREFIX_CONFIG) COOKBOOK_LIBTOOL_DIR=$(LIBTOOL_INSTALL) PATH="$(LIBTOOL_INSTALL)/bin:$$PATH" \
 		COOKBOOK_HOST_SYSROOT=/usr COOKBOOK_CROSS_TARGET=$(TARGET) COOKBOOK_CROSS_GNU_TARGET=$(GNU_TARGET) && \
 	$(REPO_BIN) cook host:binutils-gdb
-	cp -r "$(BINUTILS_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(BINUTILS_TARGET)/stage/usr/". "$@.partial"
 	touch "$@.partial"
 	mv "$@.partial" "$@"
 endif
@@ -229,9 +229,9 @@ else
 		ACLOCAL_PATH=$(LIBTOOL_INSTALL)/share/aclocal:$$ACLOCAL_PATH \
 		COOKBOOK_HOST_SYSROOT=/usr COOKBOOK_CROSS_SYSROOT=$(RELIBC_FREESTANDING_INSTALL)/$(GNU_TARGET) && \
 	$(REPO_BIN) cook host:gcc13
-	cp -r "$(GCC_TARGET)/stage/usr/". "$@.partial"
-	cp -r "$(GCC_TARGET)/stage.cxx/usr/". "$@.partial"
-	cp -r "$(BINUTILS_INSTALL)/". "$@.partial"
+	$(CP) -r "$(GCC_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(GCC_TARGET)/stage.cxx/usr/". "$@.partial"
+	$(CP) -r "$(BINUTILS_INSTALL)/". "$@.partial"
 	rm -rf "$(RELIBC_FREESTANDING_INSTALL)"
 	touch "$@.partial"
 	mv "$@.partial" "$@"
@@ -249,7 +249,7 @@ else
 	export CC_$(subst -,_,$(TARGET))="$(GNU_TARGET)-gcc -isystem $(ROOT)/$@.partial/$(GNU_TARGET)/include" LINKFLAGS="" && \
 	export $(PREFIX_CONFIG) COOKBOOK_HOST_SYSROOT=/usr COOKBOOK_CROSS_TARGET=$(HOST_TARGET) && \
 	$(REPO_BIN) cook relibc
-	cp -r "$(RELIBC_FREESTANDING_TARGET)/stage/usr/". "$@.partial/$(GNU_TARGET)"
+	$(CP) -r "$(RELIBC_FREESTANDING_TARGET)/stage/usr/". "$@.partial/$(GNU_TARGET)"
 	touch "$@.partial"
 	mv "$@.partial" "$@"
 endif
@@ -265,19 +265,19 @@ else
 		rm -rf "$(GCC_FREESTANDING_INSTALL)" && "$(RELIBC_FREESTANDING_INSTALL)" && \
 		exit 1; fi
 	mkdir -p "$@.partial" "$@-build.partial"
-	cp -r "$(GCC_FREESTANDING_INSTALL)/". "$@.partial"
-	cp -r "$(RELIBC_FREESTANDING_INSTALL)/". "$@.partial"
-	cp -r "$(LIBTOOL_INSTALL)/". "$@.partial"
+	$(CP) -r "$(GCC_FREESTANDING_INSTALL)/". "$@.partial"
+	$(CP) -r "$(RELIBC_FREESTANDING_INSTALL)/". "$@.partial"
+	$(CP) -r "$(LIBTOOL_INSTALL)/". "$@.partial"
 	@#TODO: how to make this not conflict with libc?
 	rm -f "$@.partial/lib/gcc/$(GNU_TARGET)/13.2.0/include/limits.h"
 # libgcc and freestanding libstdcxx
 	export PATH="$(ROOT)/$@.partial/bin:$$PATH" && \
 	$(MAKE) -C "$(ROOT)/$(GCC_TARGET)/build" all-target-libgcc all-target-libstdc++-v3 && \
 	$(MAKE) -C "$(ROOT)/$(GCC_TARGET)/build" install-target-libgcc install-target-libstdc++-v3 DESTDIR="$(ROOT)/$@-build.partial/usr"
-	cp -r "$@-build.partial/usr/". "$@.partial"
+	$(CP) -r "$@-build.partial/usr/". "$@.partial"
 	@#TODO: in riscv64gc libgcc_s.so is a GNU ld script
 	rm -f "$@.partial"/$(GNU_TARGET)/lib/libgcc_s.so
-	ln -s libgcc_s.so.1 "$@.partial"/$(GNU_TARGET)/lib/libgcc_s.so
+	$(LN) -s libgcc_s.so.1 "$@.partial"/$(GNU_TARGET)/lib/libgcc_s.so
 	@#TODO: generates wrong lib path for libtool
 	rm -f "$@.partial"/$(GNU_TARGET)/lib/libstdc++.la
 	rm -f "$@.partial"/$(GNU_TARGET)/lib/libsupc++.la
@@ -286,7 +286,7 @@ else
 		ACLOCAL_PATH="$(LIBTOOL_INSTALL)/share/aclocal:$$ACLOCAL_PATH" && \
 	export $(PREFIX_CONFIG) "COOKBOOK_HOST_SYSROOT=$(ROOT)/$@.partial" COOKBOOK_CROSS_TARGET=$(HOST_TARGET) && \
 	rm -rf "$(LIBSTDCXX_TARGET)/stage" && $(REPO_BIN) cook libstdcxx-v3
-	cp -r "$(LIBSTDCXX_TARGET)/stage/usr/". "$@.partial/$(GNU_TARGET)"
+	$(CP) -r "$(LIBSTDCXX_TARGET)/stage/usr/". "$@.partial/$(GNU_TARGET)"
 	rm -rf "$@-build.partial"
 	touch "$@.partial"
 	mv "$@.partial" "$@"
@@ -357,12 +357,12 @@ else
 	@echo "\033[1;36;49mBuilding rust-install\033[0m"
 	rm -rf "$@.partial" "$@"
 	mkdir -p "$@.partial"
-	tar --extract --file "$(PREFIX)/rustc-install.tar.xz" -C "$@.partial" rustc-nightly-$(HOST_TARGET)/rustc/ --strip-components=2
-	tar --extract --file "$(PREFIX)/cargo-install.tar.xz" --directory "$@.partial" cargo-nightly-$(HOST_TARGET)/cargo/ --strip-components=2
-	tar --extract --file "$(PREFIX)/rust-std-host-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(HOST_TARGET)/rust-std-$(HOST_TARGET)/ --strip-components=2
-	tar --extract --file "$(PREFIX)/rust-src-install.tar.xz" --directory "$@.partial" rust-src-nightly/rust-src/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/rustc-install.tar.xz" -C "$@.partial" rustc-nightly-$(HOST_TARGET)/rustc/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/cargo-install.tar.xz" --directory "$@.partial" cargo-nightly-$(HOST_TARGET)/cargo/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/rust-std-host-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(HOST_TARGET)/rust-std-$(HOST_TARGET)/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/rust-src-install.tar.xz" --directory "$@.partial" rust-src-nightly/rust-src/ --strip-components=2
 ifeq ($(TARGET),x86_64-unknown-redox)
-	tar --extract --file "$(PREFIX)/rust-std-target-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(TARGET)/rust-std-$(TARGET)/ --strip-components=2
+	$(TAR) --extract --file "$(PREFIX)/rust-std-target-install.tar.xz" --directory "$@.partial" rust-std-nightly-$(TARGET)/rust-std-$(TARGET)/ --strip-components=2
 endif
 	rm -f "$@.partial/manifest.in"
 	touch "$@.partial"
@@ -381,10 +381,10 @@ else
 	export REDOXER_TOOLCHAIN=$(CLANG_INSTALL) $(PREFIX_CONFIG) PATH="$(CLANG_INSTALL)/bin:$$PATH" \
 		COOKBOOK_HOST_SYSROOT=/usr COOKBOOK_CROSS_TARGET=wasm32-wasip1 COOKBOOK_CROSS_GNU_TARGET=wasm32-wasip1 && \
 		$(REPO_BIN) cook host:wasi-libc
-	cp -r "$(WASIP1_LIBC_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(WASIP1_LIBC_TARGET)/stage/usr/". "$@.partial"
 	mkdir -p "$@.partial/share/wasi-sysroot"
-	ln -s "../../lib" "$@.partial/share/wasi-sysroot/lib"
-	ln -s "../../include" "$@.partial/share/wasi-sysroot/include"
+	$(LN) -s "../../lib" "$@.partial/share/wasi-sysroot/lib"
+	$(LN) -s "../../include" "$@.partial/share/wasi-sysroot/include"
 	mv "$@.partial" "$@"
 endif
 
@@ -397,7 +397,7 @@ else
 	export REDOXER_TOOLCHAIN=$(CLANG_INSTALL) PATH="$(LIBTOOL_INSTALL)/bin:$(GCC_INSTALL)/bin:$$PATH" WASI_SDK_PATH=$(WASIP1_LIBC_INSTALL) \
 		$(PREFIX_CONFIG) COOKBOOK_LIBTOOL_DIR=$(LIBTOOL_INSTALL) COOKBOOK_HOST_SYSROOT=/usr COOKBOOK_CROSS_TARGET=$(TARGET) COOKBOOK_CROSS_GNU_TARGET=$(GNU_TARGET) && \
 		$(REPO_BIN) cook host:rust
-	cp -r "$(RUST_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(RUST_TARGET)/stage/usr/". "$@.partial"
 	mv "$@.partial" "$@"
 # no longer needed, delete build files to save disk space
 	rm -rf $(RUST_TARGET) $(LLVM_TARGET) $(WASIP1_LIBC_TARGET)
@@ -411,28 +411,28 @@ endif
 # BUILD CLANG ---------------------------------------------------
 $(PREFIX)/clang-install: | $(PREFIX)/gcc-install $(PREFIX_FETCH_TAG)
 ifeq ($(PODMAN_BUILD),1)
-	$(PODMAN_RUN) make $@
+	$(PODMAN_RUN) $(MAKE) $@
 else
 	@echo "\033[1;36;49mBuilding clang-install\033[0m"
 	rm -rf "$@.partial" "$@"
 	export PATH="$(LIBTOOL_INSTALL)/bin:$$PATH" $(PREFIX_CONFIG) \
 		COOKBOOK_LIBTOOL_DIR=$(LIBTOOL_INSTALL) COOKBOOK_HOST_SYSROOT=/usr COOKBOOK_CROSS_TARGET=$(TARGET) && \
 		$(REPO_BIN) cook host:llvm21 host:clang21 host:lld21
-	cp -r "$(LLVM_TARGET)/stage/usr/". "$@.partial"
-	cp -r "$(LLVM_TARGET)/stage.runtime/usr/". "$@.partial"
-	cp -r "$(LLVM_TARGET)/stage.dev/usr/". "$@.partial"
-	cp -r "$(CLANG_TARGET)/stage/usr/". "$@.partial"
-	cp -r "$(LLD_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(LLVM_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(LLVM_TARGET)/stage.runtime/usr/". "$@.partial"
+	$(CP) -r "$(LLVM_TARGET)/stage.dev/usr/". "$@.partial"
+	$(CP) -r "$(CLANG_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(LLD_TARGET)/stage/usr/". "$@.partial"
 	rm -rf "$@.partial/lib/"*.a
 	echo "--sysroot=$(GCC_INSTALL)" > "$@.partial/bin/$(GNU_TARGET).cfg"
-	ln -s clang-21 "$@.partial/bin/wasm32-wasip1-clang"
-	ln -s clang-21 "$@.partial/bin/wasm32-wasip1-clang++"
-	ln -s clang-21 "$@.partial/bin/$(GNU_TARGET)-clang"
-	ln -s clang-21 "$@.partial/bin/$(GNU_TARGET)-clang++"
+	$(LN) -s clang-21 "$@.partial/bin/wasm32-wasip1-clang"
+	$(LN) -s clang-21 "$@.partial/bin/wasm32-wasip1-clang++"
+	$(LN) -s clang-21 "$@.partial/bin/$(GNU_TARGET)-clang"
+	$(LN) -s clang-21 "$@.partial/bin/$(GNU_TARGET)-clang++"
 	export PATH="$(ROOT)/$@.partial/bin:$$PATH" $(PREFIX_CONFIG) \
 		COOKBOOK_HOST_SYSROOT=/usr COOKBOOK_CROSS_TARGET=$(HOST_TARGET) && \
 		$(REPO_BIN) cook llvm-rt21
-	cp -r "$(LLVM_RT_TARGET)/stage/usr/". "$@.partial"
+	$(CP) -r "$(LLVM_RT_TARGET)/stage/usr/". "$@.partial"
 	echo "--sysroot=<CFGDIR>/../$(GNU_TARGET)" > "$@.partial/bin/$(GNU_TARGET).cfg"
 	mv "$@.partial" "$@"
 # no longer needed, delete build files to save disk space

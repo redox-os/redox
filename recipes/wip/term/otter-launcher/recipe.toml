@@ -6,5 +6,5 @@ template = "custom"
 script = """
 cookbook_cargo
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/otter-launcher"
-cp -rv "${COOKBOOK_SOURCE}"/contrib/* "${COOKBOOK_STAGE}/usr/share/otter-launcher"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/contrib/* "${COOKBOOK_STAGE}/usr/share/otter-launcher"
 """

@@ -5,6 +5,6 @@ git = "https://github.com/redpenguinyt/display3d"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/display3d
-cp -rv "${COOKBOOK_SOURCE}"/resources/* "${COOKBOOK_STAGE}"/usr/share/display3d
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/resources/* "${COOKBOOK_STAGE}"/usr/share/display3d
 cookbook_cargo
 """

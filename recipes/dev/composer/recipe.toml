@@ -8,5 +8,5 @@ script = """
 mkdir -p "${COOKBOOK_STAGE}"/usr/bin
 wget -c https://getcomposer.org/download/2.11.4/composer.phar
 chmod a+x composer.phar
-cp composer.phar ${COOKBOOK_STAGE}/usr/bin/composer
+${COOKBOOK_CP} composer.phar ${COOKBOOK_STAGE}/usr/bin/composer
 """

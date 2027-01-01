@@ -9,7 +9,7 @@ blake3 = "9674119af32737eec57cd9c95aa4fe6a07b2080bc9324c1ce3f89005dbf8c509"
 template = "custom"
 script = """
 mkdir -p "${COOKBOOK_STAGE}/usr/include/linux"
-cp "${COOKBOOK_SOURCE}/include/uapi/linux/input-event-codes.h" \
+${COOKBOOK_CP} "${COOKBOOK_SOURCE}/include/uapi/linux/input-event-codes.h" \
    "${COOKBOOK_STAGE}/usr/include/linux/input-event-codes.h"
-ln -s "input-event-codes.h" "${COOKBOOK_STAGE}/usr/include/linux/input.h"
+${COOKBOOK_LN} -s "input-event-codes.h" "${COOKBOOK_STAGE}/usr/include/linux/input.h"
 """

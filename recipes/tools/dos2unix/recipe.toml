@@ -12,7 +12,7 @@ script = """
 DYNAMIC_INIT
 rsync -av --delete "${COOKBOOK_SOURCE}/" "${COOKBOOK_BUILD}/"
 
-make AR="${AR}" \
+${COOKBOOK_MAKE} AR="${AR}" \
     CC="${CC}" \
     RANLIB="${RANLIB}" \
     LDFLAGS="${LDFLAGS} -lintl" \

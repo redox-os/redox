@@ -6,6 +6,6 @@ rev = "4a77bca5d95ae755ab5ac129c2db2025feab217b"
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/bin
-cp "${COOKBOOK_SOURCE}"/ani-cli "${COOKBOOK_STAGE}"/usr/bin/ani-cli
+${COOKBOOK_CP} "${COOKBOOK_SOURCE}"/ani-cli "${COOKBOOK_STAGE}"/usr/bin/ani-cli
 chmod +x "${COOKBOOK_STAGE}"/usr/bin/ani-cli
 """

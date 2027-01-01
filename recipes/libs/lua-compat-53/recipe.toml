@@ -13,6 +13,6 @@ ${CC} -O2 -fPIC ${CPPFLAGS} -c "${COOKBOOK_SOURCE}/c-api/compat-5.3.c" -o compat
 ${AR} rcs libcompat53.a compat-5.3.o
 
 mkdir -p "${COOKBOOK_STAGE}/usr/lib" "${COOKBOOK_STAGE}/usr/include"
-cp libcompat53.a "${COOKBOOK_STAGE}/usr/lib/"
-cp "${COOKBOOK_SOURCE}/c-api/compat-5.3.h" "${COOKBOOK_STAGE}/usr/include/"
+${COOKBOOK_CP} libcompat53.a "${COOKBOOK_STAGE}/usr/lib/"
+${COOKBOOK_CP} "${COOKBOOK_SOURCE}/c-api/compat-5.3.h" "${COOKBOOK_STAGE}/usr/include/"
 """

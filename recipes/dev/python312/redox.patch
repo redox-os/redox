@@ -133,9 +133,19 @@ diff -ruwN source/Modules/fcntlmodule.c source-new/Modules/fcntlmodule.c
      Py_buffer pstr;
      char *str;
 diff -ruwN source/Modules/resource.c source-new/Modules/resource.c
---- source/Modules/resource.c	2026-10-25 18:24:37.000000000 +0000
-+++ source-new/Modules/resource.c	2026-11-02 11:01:28.810598051 +0000
-@@ -216,7 +216,7 @@
+--- source/Modules/resource.c.orig	2026-10-25 19:24:37.000000000 +0100
++++ source/Modules/resource.c	2026-12-29 22:40:38.272886000 +0100
+@@ -202,6 +202,9 @@
+     return Py_BuildValue("ll", (long) rl.rlim_cur, (long) rl.rlim_max);
+ }
+ 
++#ifndef RLIMIT_NLIMITS
++#define RLIMIT_NLIMITS RLIM_NLIMITS
++#endif
+ /*[clinic input]
+ resource.getrlimit
+ 
+@@ -216,7 +219,7 @@
  {
      struct rlimit rl;
  
@@ -144,7 +154,7 @@ diff -ruwN source/Modules/resource.c source-new/Modules/resource.c
          PyErr_SetString(PyExc_ValueError,
                          "invalid resource specified");
          return NULL;
-@@ -244,7 +244,7 @@
+@@ -244,7 +247,7 @@
  {
      struct rlimit rl;
  
@@ -153,7 +163,7 @@ diff -ruwN source/Modules/resource.c source-new/Modules/resource.c
          PyErr_SetString(PyExc_ValueError,
                          "invalid resource specified");
          return NULL;
-@@ -292,7 +292,7 @@
+@@ -292,7 +295,7 @@
      struct rlimit old_limit, new_limit;
      int retval;
  
@@ -162,3 +172,4 @@ diff -ruwN source/Modules/resource.c source-new/Modules/resource.c
          PyErr_SetString(PyExc_ValueError,
                          "invalid resource specified");
          return NULL;
+

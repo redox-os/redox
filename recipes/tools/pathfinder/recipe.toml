@@ -21,5 +21,5 @@ cargo rustc \
     -L "${COOK_SYSROOT}/lib" \
     -C link-args="-Wl,-Bstatic $("${TARGET}-pkg-config" --libs osmesa) -lz -lstdc++ -lc -lgcc"
 mkdir -pv "${COOKBOOK_STAGE}/bin"
-cp -v "target/${TARGET}/release/canvas_glutin_minimal" "${COOKBOOK_STAGE}/bin/pathfinder"
+${COOKBOOK_CP} -v "target/${TARGET}/release/canvas_glutin_minimal" "${COOKBOOK_STAGE}/bin/pathfinder"
 """

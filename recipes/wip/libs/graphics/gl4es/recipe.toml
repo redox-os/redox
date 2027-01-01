@@ -24,6 +24,6 @@ COOKBOOK_CMAKE_FLAGS+=(
     -DCMAKE_C_FLAGS=-DEGL_NO_X11
 )
 cookbook_cmake
-ln -s gl4es/libGL.so.1 "${COOKBOOK_STAGE}"/usr/lib/libGL.so.1
-ln -s libGL.so.1 "${COOKBOOK_STAGE}"/usr/lib/libGL.so
+${COOKBOOK_LN} -s gl4es/libGL.so.1 "${COOKBOOK_STAGE}"/usr/lib/libGL.so.1
+${COOKBOOK_LN} -s libGL.so.1 "${COOKBOOK_STAGE}"/usr/lib/libGL.so
 """

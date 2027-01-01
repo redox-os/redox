@@ -21,5 +21,5 @@ cargo rustc \
     -L "${COOKBOK_SYSROOT}/lib" \
     -C link-args="-Wl,-Bstatic $("${TARGET}-pkg-config" --libs osmesa) -lz -lstdc++ -lc -lgcc"
 mkdir -pv "${COOKBOOK_STAGE}/bin"
-cp -v "target/${TARGET}/release/hematite" "${COOKBOOK_STAGE}/bin/hematite"
+${COOKBOOK_CP} -v "target/${TARGET}/release/hematite" "${COOKBOOK_STAGE}/bin/hematite"
 """

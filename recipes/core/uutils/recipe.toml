@@ -114,6 +114,6 @@ BINS=(
 
 for bin in "${BINS[@]}"
 do
-  ln -sv coreutils "${COOKBOOK_STAGE}/usr/bin/$bin"
+  ${COOKBOOK_LN} -sv coreutils "${COOKBOOK_STAGE}/usr/bin/$bin"
 done
 """

@@ -5,5 +5,5 @@ description = "When creating a customized Redox image from Redox build system, a
 template = "custom"
 script = """
 mkdir -pv "${COOKBOOK_STAGE}/home/user"
-cp -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user"
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/* "${COOKBOOK_STAGE}/home/user"
 """

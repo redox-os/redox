@@ -20,7 +20,7 @@ COOKBOOK_CONFIGURE_FLAGS+=(
 
 "${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}"
 
-sed -i -e 's|#define USE_TIOCSTI 1|/* #undef USE_TIOCSTI */|g' config.h
+${COOKBOOK_SED} -i -e 's|#define USE_TIOCSTI 1|/* #undef USE_TIOCSTI */|g' config.h
 
 "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}"
 "${COOKBOOK_MAKE}" install DESTDIR="${COOKBOOK_STAGE}"

@@ -8,6 +8,6 @@ script = """
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/fonts/Noto
 for f in "${COOKBOOK_SOURCE}"/fonts/*; do 
 mkdir "${COOKBOOK_STAGE}/usr/share/fonts/Noto/$(basename ${f})/"
-cp -rv "${f}/googlefonts/ttf"/* "${COOKBOOK_STAGE}/usr/share/fonts/Noto/$(basename ${f})/" || true
+${COOKBOOK_CP} -rv "${f}/googlefonts/ttf"/* "${COOKBOOK_STAGE}/usr/share/fonts/Noto/$(basename ${f})/" || true
 done
 """

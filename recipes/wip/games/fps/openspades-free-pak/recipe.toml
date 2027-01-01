@@ -7,5 +7,5 @@ template = "custom"
 script = """
 zip -r pak001-Free.pak "${COOKBOOK_SOURCE}"/*
 mkdir -p ${COOKBOOK_STAGE}/usr/share/openspades/Resources
-cp pak001-Free.pak ${COOKBOOK_STAGE}/usr/share/openspades/Resources/
+${COOKBOOK_CP} pak001-Free.pak ${COOKBOOK_STAGE}/usr/share/openspades/Resources/
 """

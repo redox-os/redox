@@ -23,8 +23,8 @@ DYNAMIC_INIT
 export CPPFLAGS+=" -DUSE_FILE32API=1 -DBOXEDWINE_64=1 -D_GNU_SOURCE=1 -DGLEW_OSMESA=1 -DBOXEDWINE_ES=1"
 rsync -a "${COOKBOOK_SOURCE}/" ./
 cd "./project/linux"
-make release
+${COOKBOOK_MAKE} release
 
 mkdir -p "${COOKBOOK_STAGE}/usr/bin"
-cp -v "./Build/Release/boxedwine" "${COOKBOOK_STAGE}/usr/bin/boxedwine"
+${COOKBOOK_CP} -v "./Build/Release/boxedwine" "${COOKBOOK_STAGE}/usr/bin/boxedwine"
 """

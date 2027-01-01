@@ -64,7 +64,7 @@ fi
 # Also copy the shared libraries if they exist
 if [ -f src/.libs/libXcursor.so.1.0.2 ]; then
     mkdir -p "${COOKBOOK_STAGE}/usr/lib"
-    cp -P src/.libs/libXcursor.so* "${COOKBOOK_STAGE}/usr/lib/"
+    ${COOKBOOK_CP} -P src/.libs/libXcursor.so* "${COOKBOOK_STAGE}/usr/lib/"
 fi
 """
 

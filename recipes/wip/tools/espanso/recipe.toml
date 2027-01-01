@@ -22,7 +22,7 @@ package=espanso
             --no-default-features \
             --features=vendored-tls,modulo
         mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-        cp -v \
+        ${COOKBOOK_CP} -v \
             "target/${TARGET}/release/${package}" \
             "${COOKBOOK_STAGE}/usr/bin/${package}"
 """

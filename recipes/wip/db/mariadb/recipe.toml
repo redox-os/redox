@@ -32,7 +32,7 @@ mkdir -p host
 pushd host
 # todo: should use native generate_cookbook_cmake_file if possible
 (unset CC CXX AR && cmake ${COOKBOOK_SOURCE} -DWITH_SSL=system -DCMAKE_CROSSCOMPILING=False -DCMAKE_FIND_ROOT_PATH=${COOKBOOK_TOOLCHAIN})
-make import_executables
+${COOKBOOK_MAKE} import_executables
 popd
 
 export LDFLAGS+=" -lcurl -lnghttp2 -lssl -lcrypto"

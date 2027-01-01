@@ -13,7 +13,7 @@ unrar x -u jazzdemo.rar
 mkdir -p "${ASSETS_DIR}" "${APP_DIR}"
 unzip -uL Jazz/JAZZ.ZIP -d "${ASSETS_DIR}"
 
-cp -v manifest "${APP_DIR}/openjazz"
+${COOKBOOK_CP} -v manifest "${APP_DIR}/openjazz"
 """
 
 [package]

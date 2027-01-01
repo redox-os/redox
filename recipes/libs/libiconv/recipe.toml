@@ -9,12 +9,12 @@ patches = [
 ]
 script = """
 DYNAMIC_INIT
-cp ${COOKBOOK_HOST_SYSROOT}/share/aclocal/libtool.m4 ./m4/
-cp ${COOKBOOK_HOST_SYSROOT}/share/aclocal/libtool.m4 ./libcharset/m4/
-cp -fp ${COOKBOOK_HOST_SYSROOT}/share/libtool/build-aux/ltmain.sh ./build-aux/
-cp -fp ${COOKBOOK_HOST_SYSROOT}/share/libtool/build-aux/ltmain.sh ./libcharset/build-aux/
-cp ${COOKBOOK_HOST_SYSROOT}/share/aclocal/ltversion.m4 ./m4/
-cp ${COOKBOOK_HOST_SYSROOT}/share/aclocal/ltversion.m4 ./libcharset/m4/
+${CP:-cp} ${COOKBOOK_HOST_SYSROOT}/share/aclocal/libtool.m4 ./m4/
+${CP:-cp} ${COOKBOOK_HOST_SYSROOT}/share/aclocal/libtool.m4 ./libcharset/m4/
+${CP:-cp} -fp ${COOKBOOK_HOST_SYSROOT}/share/libtool/build-aux/ltmain.sh ./build-aux/
+${CP:-cp} -fp ${COOKBOOK_HOST_SYSROOT}/share/libtool/build-aux/ltmain.sh ./libcharset/build-aux/
+${CP:-cp} ${COOKBOOK_HOST_SYSROOT}/share/aclocal/ltversion.m4 ./m4/
+${CP:-cp} ${COOKBOOK_HOST_SYSROOT}/share/aclocal/ltversion.m4 ./libcharset/m4/
 
 autotools_recursive_regenerate -I$(realpath ./m4) -I$(realpath ./srcm4)
 """

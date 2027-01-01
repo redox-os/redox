@@ -21,19 +21,19 @@ server desktop demo: FORCE
 	export $(CI_COOKBOOK_CONFIG) REPO_NONSTOP=0 && \
 		$(MAKE) CONFIG_NAME=$@ build/$(ARCH)/$@/harddrive.img build/$(ARCH)/$@/redox-live.iso
 	mkdir -p $(IMG_DIR)
-	cp "build/$(ARCH)/$@/harddrive.img" "$(IMG_DIR)/redox_$(@)$(IMG_SEPARATOR)$(IMG_TAG)_harddrive.img"
-	cp "build/$(ARCH)/$@/redox-live.iso" "$(IMG_DIR)/redox_$(@)$(IMG_SEPARATOR)$(IMG_TAG)_livedisk.iso"
+	$(CP) "build/$(ARCH)/$@/harddrive.img" "$(IMG_DIR)/redox_$(@)$(IMG_SEPARATOR)$(IMG_TAG)_harddrive.img"
+	$(CP) "build/$(ARCH)/$@/redox-live.iso" "$(IMG_DIR)/redox_$(@)$(IMG_SEPARATOR)$(IMG_TAG)_livedisk.iso"
 
 ci-os-test: FORCE
-	make CONFIG_NAME=os-test unmount
+	$(MAKE) CONFIG_NAME=os-test unmount
 	rm -f "build/$(ARCH)/os-test/harddrive.img"
 	$(MAKE) CONFIG_NAME=os-test qemu gpu=no
 	rm -rf $(OS_TEST_DIR)
 	mkdir -p $(OS_TEST_DIR)
 	$(MAKE) CONFIG_NAME=os-test mount
-	cp -rv build/$(ARCH)/os-test/filesystem/home/user/os-test/html $(OS_TEST_DIR)
-	cp -v build/$(ARCH)/os-test/filesystem/home/user/os-test/os-test.json $(OS_TEST_DIR)
-	tar \
+	$(CP) -rv build/$(ARCH)/os-test/filesystem/home/user/os-test/html $(OS_TEST_DIR)
+	$(CP) -v build/$(ARCH)/os-test/filesystem/home/user/os-test/os-test.json $(OS_TEST_DIR)
+	$(TAR) \
 		--create \
 		--gzip \
 		--file "$(OS_TEST_DIR)/out.tar.gz" \
@@ -44,7 +44,7 @@ ci-os-test: FORCE
 # CI packaging target
 ci-pkg: prefix $(FSTOOLS_TAG) $(CONTAINER_TAG) FORCE
 ifeq ($(PODMAN_BUILD),1)
-	$(PODMAN_RUN) make $@
+	$(PODMAN_RUN) $(MAKE) $@
 else
 	$(HOST_CARGO) build --manifest-path Cargo.toml --release
 	export $(CI_COOKBOOK_CONFIG) REPO_NONSTOP=1 PATH="$(PREFIX_PATH):$$PATH" COOKBOOK_HOST_SYSROOT="$(ROOT)/$(PREFIX_INSTALL)" && \
@@ -54,7 +54,7 @@ endif
 # CI toolchain
 ci-toolchain: $(CONTAINER_TAG) FORCE
 ifeq ($(PODMAN_BUILD),1)
-	$(PODMAN_RUN) make $@
+	$(PODMAN_RUN) $(MAKE) $@
 else
 	$(MAKE) PREFIX_BINARY=0 \
 		"prefix/$(TARGET)/gcc-install.tar.gz" \
@@ -63,9 +63,9 @@ else
 		"prefix/$(TARGET)/relibc-install.tar.gz"
 	rm -rf "build/toolchain/$(HOST_TARGET)/$(TARGET)"
 	mkdir -p "build/toolchain/$(HOST_TARGET)/$(TARGET)"
-	cp "prefix/$(TARGET)/gcc-install.tar.gz" "build/toolchain/$(HOST_TARGET)/$(TARGET)/gcc-install.tar.gz"
-	cp "prefix/$(TARGET)/rust-install.tar.gz" "build/toolchain/$(HOST_TARGET)/$(TARGET)/rust-install.tar.gz"
-	cp "prefix/$(TARGET)/clang-install.tar.gz" "build/toolchain/$(HOST_TARGET)/$(TARGET)/clang-install.tar.gz"
-	cp "prefix/$(TARGET)/relibc-install.tar.gz" "build/toolchain/$(HOST_TARGET)/$(TARGET)/relibc-install.tar.gz"
+	$(CP) "prefix/$(TARGET)/gcc-install.tar.gz" "build/toolchain/$(HOST_TARGET)/$(TARGET)/gcc-install.tar.gz"
+	$(CP) "prefix/$(TARGET)/rust-install.tar.gz" "build/toolchain/$(HOST_TARGET)/$(TARGET)/rust-install.tar.gz"
+	$(CP) "prefix/$(TARGET)/clang-install.tar.gz" "build/toolchain/$(HOST_TARGET)/$(TARGET)/clang-install.tar.gz"
+	$(CP) "prefix/$(TARGET)/relibc-install.tar.gz" "build/toolchain/$(HOST_TARGET)/$(TARGET)/relibc-install.tar.gz"
 	cd "build/toolchain/$(HOST_TARGET)/$(TARGET)" && sha256sum -b * > SHA256SUM
 endif

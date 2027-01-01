@@ -10,10 +10,10 @@ template = "custom"
 script = """
 rsync -av --delete "${COOKBOOK_SOURCE}/" ./
 
-sed -i "s/= gcc/= ${TARGET}-gcc/g" Makefile.cmdline
+${COOKBOOK_SED} -i "s/= gcc/= ${TARGET}-gcc/g" Makefile.cmdline
 
 "${COOKBOOK_MAKE}" -f Makefile.cmdline -j"$COOKBOOK_MAKE_JOBS"
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-cp ./duk "${COOKBOOK_STAGE}/usr/bin/duk"
+${COOKBOOK_CP} ./duk "${COOKBOOK_STAGE}/usr/bin/duk"
 """

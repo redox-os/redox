@@ -7,5 +7,5 @@ script = """
 # Netsurf does not currently support out-of-tree builds :(
 rsync -av --delete "${COOKBOOK_SOURCE}/" ./
 
-make install PREFIX=/usr DESTDIR="${COOKBOOK_STAGE}"
+${COOKBOOK_MAKE} install PREFIX=/usr DESTDIR="${COOKBOOK_STAGE}"
 """

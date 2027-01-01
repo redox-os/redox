@@ -18,11 +18,11 @@ DYNAMIC_INIT
 export LDFLAGS="$LDFLAGS -lorbital"
 export SDL_CONFIG="pkg-config sdl"
 rsync -a --delete "${COOKBOOK_SOURCE}/" ./
-make
+${COOKBOOK_MAKE}
 mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/syobonaction"
-cp -Rv ./SyobonAction "${COOKBOOK_STAGE}/usr/bin/syobonaction"
-cp -Rv ./BGM "${COOKBOOK_STAGE}/usr/share/syobonaction"
-cp -Rv ./res "${COOKBOOK_STAGE}/usr/share/syobonaction"
-cp -Rv ./SE "${COOKBOOK_STAGE}/usr/share/syobonaction"
+${COOKBOOK_CP} -Rv ./SyobonAction "${COOKBOOK_STAGE}/usr/bin/syobonaction"
+${COOKBOOK_CP} -Rv ./BGM "${COOKBOOK_STAGE}/usr/share/syobonaction"
+${COOKBOOK_CP} -Rv ./res "${COOKBOOK_STAGE}/usr/share/syobonaction"
+${COOKBOOK_CP} -Rv ./SE "${COOKBOOK_STAGE}/usr/share/syobonaction"
 """

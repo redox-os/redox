@@ -5,8 +5,8 @@ script = """
 DYNAMIC_INIT
 mkdir -p m4
 autotools_recursive_regenerate
-sed -i 's|#include <sys/fcntl.h>|#include <fcntl.h>|g' libmenu-cache/menu-cache.c
-sed -i 's|#include <sys/fcntl.h>|#include <fcntl.h>|g' menu-cache-daemon/menu-cached.c
+${COOKBOOK_SED} -i 's|#include <sys/fcntl.h>|#include <fcntl.h>|g' libmenu-cache/menu-cache.c
+${COOKBOOK_SED} -i 's|#include <sys/fcntl.h>|#include <fcntl.h>|g' menu-cache-daemon/menu-cached.c
 """
 
 [build]

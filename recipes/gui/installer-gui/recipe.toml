@@ -11,5 +11,5 @@ DYNAMIC_INIT
 COOKBOOK_CARGO_PATH="gui" cookbook_cargo
 
 mkdir -pv "${COOKBOOK_STAGE}/usr/share/ui/apps"
-cp -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/redox-installer-gui"
+${COOKBOOK_CP} -v "${COOKBOOK_RECIPE}/manifest" "${COOKBOOK_STAGE}/usr/share/ui/apps/redox-installer-gui"
 """

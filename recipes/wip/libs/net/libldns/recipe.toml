@@ -4,7 +4,7 @@ shallow_clone = true
 rev = "1.9.2"
 script = """
 autotools_recursive_regenerate
-cp drill/install-sh .
+${CP:-cp} drill/install-sh .
 """
 
 [build]

@@ -41,7 +41,7 @@ ${COOKBOOK_SYSROOT}/lib/crtn.o \
 ${COOKBOOK_SYSROOT}/lib/libc.a \
 "
 
-make OS=${OS} CC="${CC}" CFLAGS="${CFLAGS}" CPPFLAGS= \
+${COOKBOOK_MAKE} OS=${OS} CC="${CC}" CFLAGS="${CFLAGS}" CPPFLAGS= \
         LDFLAGS= EXTRA_LDFLAGS= \
         CC_FOR_BUILD="${CC_WRAPPER} cc" CFLAGS_FOR_BUILD= CPPFLAGS_FOR_BUILD= \
         LDFLAGS_FOR_BUILD= -j ${COOKBOOK_MAKE_JOBS} all
@@ -69,22 +69,22 @@ do
     echo "skipped" > out.known/${os}/"${skip}.out"
 done
 
-cp -t out -R out.known/${os}
+${COOKBOOK_CP} -t out -R out.known/${os}
 
 postinstall () {
-make OS=${OS} CC_FOR_BUILD="${CC_WRAPPER} cc" \
+${COOKBOOK_MAKE} OS=${OS} CC_FOR_BUILD="${CC_WRAPPER} cc" \
         CFLAGS_FOR_BUILD= CPPFLAGS_FOR_BUILD= \
         LDFLAGS_FOR_BUILD= html json jsonl
 
     mkdir -p ${COOKBOOK_STAGE}/share/os-test
-    cp -a out ${COOKBOOK_STAGE}/share/os-test/out
-    cp -a html ${COOKBOOK_STAGE}/share/os-test/html
-    cp -a os-test.json ${COOKBOOK_STAGE}/share/os-test/os-test.json
-    cp -a os-test.jsonl ${COOKBOOK_STAGE}/share/os-test/os-test.jsonl
+    ${COOKBOOK_CP} -a out ${COOKBOOK_STAGE}/share/os-test/out
+    ${COOKBOOK_CP} -a html ${COOKBOOK_STAGE}/share/os-test/html
+    ${COOKBOOK_CP} -a os-test.json ${COOKBOOK_STAGE}/share/os-test/os-test.json
+    ${COOKBOOK_CP} -a os-test.jsonl ${COOKBOOK_STAGE}/share/os-test/os-test.jsonl
 }
 
 if [ "$TARGET" = "$COOKBOOK_HOST_TARGET" ]; then
-    make test
+    ${COOKBOOK_MAKE} test
     postinstall
 else
     # bash: gnu-make crashes randomly but can continue

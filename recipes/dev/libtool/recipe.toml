@@ -21,7 +21,7 @@ DYNAMIC_INIT
 # libtool saves absolute path to sysroot which contains nothing
 unset CFLAGS
 
-cp -r "${COOKBOOK_SOURCE}"/. ./
+${COOKBOOK_CP} -r "${COOKBOOK_SOURCE}"/. ./
 COOKBOOK_CONFIGURE="./configure"
 cookbook_configure
 """

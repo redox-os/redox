@@ -13,7 +13,7 @@ dependencies = [
 script = """
 DYNAMIC_INIT
 mkdir -pv "${COOKBOOK_STAGE}"/usr/share/wayland-sessions
-cp -rv "${COOKBOOK_SOURCE}"/res/fht-compositor.desktop "${COOKBOOK_STAGE}"/usr/share/wayland-sessions
+${COOKBOOK_CP} -rv "${COOKBOOK_SOURCE}"/res/fht-compositor.desktop "${COOKBOOK_STAGE}"/usr/share/wayland-sessions
 package=fht-compositor
 "${COOKBOOK_CARGO}" build \
             --manifest-path "${COOKBOOK_SOURCE}/Cargo.toml" \
@@ -21,7 +21,7 @@ package=fht-compositor
             --release
             --winit-backend
         mkdir -pv "${COOKBOOK_STAGE}/usr/bin"
-        cp -v \
+        ${COOKBOOK_CP} -v \
             "target/${TARGET}/release/${package}" \
             "${COOKBOOK_STAGE}/usr/bin/${package}"
 """
