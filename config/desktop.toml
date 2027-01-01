@@ -1,4 +1,4 @@
-# Default build system configuration
+# Default Redox variant and filesystem configuration
 
 include = ["desktop-minimal.toml", "server.toml"]
 
@@ -21,6 +21,7 @@ installer-gui = {}
 netsurf = {}
 patchelf = {}
 pop-icon-theme = {}
+rustfilt = {}
 shared-mime-info = {}
 # orbterm from desktop-minimal should be ignored
 orbterm = "ignore"
