@@ -1,5 +1,5 @@
 [source]
-git = "https://gitlab.redox-os.org/redox-os/gcc"
+git = "https://gitlab.redox-os.org/redox-os/gcc.git"
 branch = "redox-13.2.0"
 shallow_clone = true
 script = """
@@ -52,6 +52,7 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --with-gmp="${COOKBOOK_SYSROOT}/usr"
     --with-mpfr="${COOKBOOK_SYSROOT}/usr"
     --with-mpc="${COOKBOOK_SYSROOT}/usr"
+    gcc_cv_sys_sdt_h=no
 )
 fi
 
@@ -88,13 +89,14 @@ COOKBOOK_CONFIGURE_FLAGS+=(
     --with-bugurl="https://gitlab.redox-os.org/redox-os/gcc/-/issues"
 )
 
-"${COOKBOOK_CONFIGURE}" "${COOKBOOK_CONFIGURE_FLAGS[@]}"
+"${COOKBOOK_CONFIGURE}" ${COOKBOOK_CONFIGURE_FLAGS[@]}
 "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" all-gcc
 "${COOKBOOK_MAKE}" install-gcc DESTDIR="${COOKBOOK_STAGE}"
 
 # requires relibc which is not available on bootstrapping
 if [ "${COOKBOOK_HOST_SYSROOT}" != "/usr" ]; then
 
+rm "${COOKBOOK_BUILD}/gcc/config.cache"
 "${COOKBOOK_MAKE}" -j "${COOKBOOK_MAKE_JOBS}" all-target-libgcc all-target-libstdc++-v3
 "${COOKBOOK_MAKE}" install-target-libgcc install-target-libstdc++-v3 DESTDIR="${COOKBOOK_STAGE}"
 ${COOKBOOK_LN} -s "gcc" "${COOKBOOK_STAGE}/usr/bin/cc"

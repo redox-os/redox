@@ -18,6 +18,10 @@ tryfromenv() {
 		getenv ev "$2"
 	fi
 
+	if [ -n "$CC_WRAPPER" ]; then
+		ev="$(echo "$ev" | ${SED:-sed} "s|$CC_WRAPPER||g")"
+	fi
+
 	if [ -n "$ev" ]; then
 		tryprog $1 "$ev" && return 0
 		die "Supplied $ev is not usable"
@@ -33,7 +37,7 @@ tryfromenv() {
 # Figuring out gcc is necessary to make sure -fwrapv fix gets applied.
 
 detect_cc_version() {
-	_v=`sed -ne '/^gcc version \([0-9][0-9.]*\).*/s//\1/p' try.out`
+	_v=`${SED:-sed} -ne '/^gcc version \([0-9][0-9.]*\).*/s//\1/p' try.out`
 
 	if [ -n "$_v" ]; then
 		define cctype 'gcc'
@@ -43,7 +47,7 @@ detect_cc_version() {
 		return
 	fi
 
-	_v=`sed -ne '/^clang version \([0-9][0-9.]*\).*/s//\1/p' try.out`
+	_v=`${SED:-sed} -ne '/^clang version \([0-9][0-9.]*\).*/s//\1/p' try.out`
 
 	if [ -n "$_v" ]; then
 		define cctype 'clang'
@@ -238,7 +242,7 @@ if not hinted 'osname'; then
 	run $cc -v > try.out 2>&1
 	try_dump_out
 
-	_ct=`sed -ne '/^Target: /s///p' try.out`
+	_ct=`${SED:-sed} -ne '/^Target: /s///p' try.out`
 	test -z "$_ct" && _ct="$targetarch"
 
 	case "$_ct" in

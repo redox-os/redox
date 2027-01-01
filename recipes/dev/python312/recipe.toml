@@ -63,8 +63,8 @@ if [ "$TARGET" != "$COOKBOOK_HOST_TARGET" ]; then
     # monkey patching to make paths working in target system
     PYTHON_INIT
     CONF="$COOKBOOK_STAGE/usr/lib/$COOKBOOK_PYTHON_V/$_PYTHON_SYSCONFIGDATA_NAME.py"
-    sed -i "s/sccache //g" "$CONF"
-    sed -i "s|${COOKBOOK_SYSROOT}|/usr|g" "$CONF"
+    ${COOKBOOK_SED} -i "s/sccache //g" "$CONF"
+    ${COOKBOOK_SED} -i "s|${COOKBOOK_SYSROOT}|/usr|g" "$CONF"
 fi
 """
 
