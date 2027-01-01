@@ -10,7 +10,7 @@
 #
 # Each share gets its own host-side virtiofsd daemon (started and stopped by
 # scripts/virtiofs-run.sh), a vhost-user-fs device, and a virtio-fsd scheme
-# process on Redox. In the guest, a share appears at /scheme/virtio-fsd.<tag>.
+# process on Redox. In the guest, a share appears at /scheme/virtio-fs.<tag>.
 # The emulator flags for each share are added in mk/qemu.mk and mk/ch.mk.
 # Shared directories must exist. The guest cannot change anything in a :ro share.
 #
